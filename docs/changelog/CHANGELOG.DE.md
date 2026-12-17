@@ -23,6 +23,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Kreeper Mail| Menüs und Drehung auf Mobilgeräten, Adresssuche, Seitennavigation, doppelte Anmeldungen und Statistiken mit älteren Workern korrigiert. Tastatursteuerung sowie Lese- und Schreibansicht in beiden Designs verbessert.
 - fix: |Verwaltung| Nach dem Neuladen zuerst die Benutzerrolle prüfen, bevor der Dialog für das Admin-Passwort angezeigt wird.
 - fix: |Gesendete E-Mails| Bereinigt HTML vor der Anzeige gesendeter E-Mails in der Desktop- und Mobilvorschau.
 - fix: |Telegram| Unterstützt die optionale Authentifizierung für Telegram-Webhooks unter der bisherigen URL. Bot-API-Antworten in der Webhook-Response bleiben erhalten.

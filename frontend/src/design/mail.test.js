@@ -35,7 +35,7 @@ describe('page readiness', () => {
   })
 })
 
-vi.mock('./panel', () => ({ usePanel: () => {} }))
+vi.mock('./panel', async importOriginal => ({ ...await importOriginal(), usePanel: () => {} }))
 describe('mail selector', () => {
   let app
   afterEach(() => {
@@ -78,6 +78,22 @@ describe('mail selector', () => {
     expect(value.value).toEqual(['one'])
     await key('Escape')
     expect(input.getAttribute('aria-expanded')).toBe('false')
+  })
+  it('toggles a selected field, goes to the last enabled option and preserves focus', async () => {
+    const { input, key, value } = mount({ options: [
+      { value: 20, label: '20' }, { value: 50, label: '50' }, { value: 100, label: '100', disabled: true },
+    ] }, 20)
+    input.click()
+    await nextTick()
+    expect(input.getAttribute('aria-expanded')).toBe('true')
+    input.click()
+    await nextTick()
+    expect(input.getAttribute('aria-expanded')).toBe('false')
+    await key('ArrowDown')
+    await key('End')
+    await key('Enter')
+    expect(value.value).toBe(50)
+    expect(document.activeElement).toBe(input)
   })
   it('keeps numeric zero, handles clearing and leaves disabled choices unchanged', async () => {
     const { input, value } = mount({ clearable: true, options: [{ value: 0, label: 'zero' }, { value: 1, label: 'one', disabled: true }] }, 0)

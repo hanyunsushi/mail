@@ -5,6 +5,7 @@ import { useAsyncState } from '@vueuse/core'
 import { useThemeVars } from 'naive-ui'
 import { DateRangeOutlined, KeyboardArrowDownOutlined, RefreshOutlined } from '@vicons/material'
 import { useScopedI18n } from '@/i18n/app'
+import { dashboardData, totalMetrics } from './statistics-data'
 import { api } from '../../api'
 const StatisticsTrend = defineAsyncComponent(() => import('./StatisticsTrend.vue'))
 const chartGroup = `statistics-${useId()}`
@@ -21,11 +22,13 @@ const range = ref(presetRange(7))
 const preset = ref(presets[1])
 const showTime = ref(false)
 const draftRange = ref([...range.value])
-const totalMetrics = ['mailCount', 'addressCount', 'userCount', 'sendMailCount',
-    'activeAddressCount7days', 'activeAddressCount30days', 'activeUserCount7days', 'activeUserCount30days']
 const from = computed(() => range.value[0])
 const to = computed(() => range.value[1])
-const validRange = dates => dates && Date.parse(dates[1]) - Date.parse(dates[0]) < 30 * DAY
+const validRange = dates => {
+    if (!dates) return false
+    const duration = Date.parse(dates[1]) - Date.parse(dates[0])
+    return duration >= 0 && duration < 30 * DAY
+}
 const draftError = computed(() => validRange(draftRange.value) ? '' : t('rangeLimit'))
 const rangeLabel = computed(() => preset.value ? t(preset.value.label) : range.value.join(' – '))
 const panels = computed(() => [
@@ -40,19 +43,14 @@ const colors = computed(() => ({
 
 const fetchDashboard = async (params, previousTotals) => {
     const data = await api.fetch(`/admin/statistics?${new URLSearchParams(params)}`, { showLoading: false })
-    const counts = Object.entries(data.trends).map(([key, rows]) => [key, new Map(rows.map(row => [row.day, row.count]))])
-    const start = Date.parse(params.from.slice(0, 10))
-    const length = (Date.parse(params.to.slice(0, 10)) - start) / DAY
-    const daily = Array.from({ length }, (_, i) => {
-        const day = new Date(start + i * DAY).toISOString().slice(0, 10)
-        return { day, ...Object.fromEntries(counts.map(([key, values]) => [key, values.get(day) ?? 0])) }
-    })
-    return { daily, totals: data.totals ?? previousTotals }
+    return dashboardData(data, params, previousTotals, t('loadError'))
 }
 const { state: statistics, isLoading: loading, error, executeImmediate: loadStatistics } = useAsyncState(
     fetchDashboard, null, { immediate: false, resetOnExecute: false, onError: () => {} },
 )
 const totals = computed(() => statistics.value?.totals)
+const visibleMetrics = computed(() => totalMetrics.filter(key => !totals.value || totals.value[key] != null))
+const wideTotals = computed(() => totals.value && visibleMetrics.value.some(key => format(totals.value[key]).length > 9))
 const fetchStatistics = (refresh = false) => {
     const endDay = new Date(Date.parse(to.value) + DAY).toISOString().slice(0, 10)
     const params = { from: `${from.value} 00:00:00`, to: `${endDay} 00:00:00`, granularity: 'day' }
@@ -93,7 +91,7 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = []) =>
     <section class="dashboard" :style="colors" :aria-busy="loading">
         <div class="filters">
             <div class="toolbar-actions">
-                <MailPanel v-model:show="showTime">
+                <MailPanel v-if="statistics?.supportsTrends" v-model:show="showTime">
                     <template #trigger>
                         <n-button data-testid="admin-statistics-n-button" :disabled="loading" :aria-label="t('dateRange')" :aria-expanded="showTime" aria-haspopup="dialog" :title="`${from} – ${to}`">
                             <template #icon><n-icon :component="DateRangeOutlined" /></template>
@@ -121,14 +119,14 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = []) =>
             </div>
         </div>
         <n-alert v-if="loadError" type="error" class="error">{{ loadError }}</n-alert>
-        <div class="totals">
-            <n-card v-for="key in totalMetrics" :key="key" size="small">
+        <div class="totals" :class="{ legacy: statistics?.supportsTrends === false, wide: wideTotals }">
+            <n-card v-for="key in visibleMetrics" :key="key" size="small">
                 <n-statistic :label="t(key)" :value="totals?.[key] != null ? format(totals[key]) : undefined" tabular-nums>
-                    <template v-if="totals?.[key] == null" #default><n-skeleton v-if="loading" height="30px" width="100px" /><span v-else>—</span></template>
+                    <template v-if="totals?.[key] == null" #default><n-skeleton v-if="loading" height="30px" width="70%" /><span v-else>—</span></template>
                 </n-statistic>
             </n-card>
         </div>
-        <div v-if="loading" class="charts"><n-skeleton v-for="panel in panels" :key="panel.metric" height="322px" /></div>
+        <div v-if="loading && statistics?.supportsTrends" class="charts"><n-skeleton v-for="panel in panels" :key="panel.metric" height="322px" /></div>
         <div v-else-if="!loadError && statistics?.daily.length" class="charts">
             <StatisticsTrend v-for="panel in panels" :key="panel.metric" v-bind="panel" :points="statistics.daily" :group="chartGroup" />
         </div>
@@ -141,17 +139,24 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = []) =>
 .toolbar-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .time-panel { max-width: calc(100vw - 24px); }
 .time-panel :deep(.n-scrollbar-container) { overscroll-behavior: contain; }
-.quick-ranges { display: flex; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--n-divider-color); }
+.quick-ranges { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--n-divider-color); }
 .range-help { font-size: 12px; }
 .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; }
+.totals :deep(.n-statistic) { container-type: inline-size; }
+.totals :deep(.n-statistic-value) { font-size: clamp(16px, 19cqi, 26px); }
+.totals :deep(.n-statistic-value__content) { white-space: nowrap; font-size: inherit; }
 .error { margin-bottom: 20px; }
+@media (min-width: 651px) {
+    .totals.legacy { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 1024px) {
-    .dashboard { padding-inline: 16px; }
+    .totals { gap: 12px; }
 }
 @media (max-width: 650px) {
     .charts { grid-template-columns: 1fr; gap: 16px; }
-    .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .totals.wide { grid-template-columns: 1fr; }
     .time-panel :deep(.n-date-panel--daterange) { grid-template-areas: "left-calendar" "right-calendar" "footer" "action"; }
     .time-panel :deep(.n-date-panel__vertical-divider) { display: none; }
 }

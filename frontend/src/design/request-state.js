@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 // 加载反馈。每次请求只释放自己的等待，保留上游手动加载状态。
 export function createRequestState() {
@@ -27,4 +27,21 @@ export function shareRead(read) {
     pending ??= read(...args).finally(() => { pending = undefined })
     return pending
   }
+}
+
+// Keep a single indicator across dependent requests and asynchronous mounts.
+// Button locks and data readiness continue to follow the actual request count.
+export function useLoadingIndicator(loading) {
+  const visible = ref(loading.value)
+  watch(loading, (active, _, onCleanup) => {
+    if (active) {
+      visible.value = true
+      return
+    }
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => { visible.value = false })
+    })
+    onCleanup(() => cancelAnimationFrame(frame))
+  }, { flush: 'sync' })
+  return visible
 }

@@ -1,9 +1,13 @@
 <script setup>
+import { usePagedQuery } from '@/design/paged-query'
+import { useElementSize } from '@vueuse/core'
 import MailPagination from '@/design/MailPagination.vue'
-import { computed, ref, h, onMounted, watch } from 'vue';
+import { computed, ref, h, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
+import { getNaiveLocaleConfig } from '@/i18n/naive-locale'
 import { useRouter } from 'vue-router';
-import { NBadge, NPopconfirm, NButton } from 'naive-ui'
+import RowActions from '@/design/RowActions.vue'
+import { NBadge } from 'naive-ui'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -21,12 +25,7 @@ const { locale, t } = useScopedI18n('views.user.AddressManagement')
 const { t: credentialT } = useScopedI18n('components.AddressCredentialModal')
 const nowMs = useNowMs()
 
-const data = ref([])
-const count = ref(0)
-const page = ref(1)
-const pageSize = ref(20)
 const addressQuery = ref('')
-const activeQuery = ref('')
 const showTranferAddress = ref(false)
 const currentAddress = ref("")
 const currentAddressId = ref(0)
@@ -113,25 +112,10 @@ const transferAddress = async () => {
     }
 }
 
-const fetchData = async () => {
-    try {
-        const params = new URLSearchParams({
-            limit: String(pageSize.value),
-            offset: String((page.value - 1) * pageSize.value),
-        });
-        if (activeQuery.value) params.set('query', activeQuery.value);
-        const { results, count: addressCount } = await api.fetch(
-            `/user_api/bind_address?${params.toString()}`
-        );
-        data.value = results;
-        if (page.value === 1) {
-            count.value = addressCount;
-        }
-    } catch (error) {
-        console.log(error)
-        message.error(error.message || "error");
-    }
-}
+const { data, count, page, pageSize, fetchData, search } = usePagedQuery(
+    params => api.fetch(`/user_api/bind_address?${params}`),
+    error => message.error(error.message || 'error'),
+)
 
 const searchData = () => {
     const query = addressQuery.value.trim();
@@ -140,22 +124,31 @@ const searchData = () => {
         return;
     }
     addressQuery.value = query;
-    activeQuery.value = addressQuery.value;
-    if (page.value === 1) {
-        fetchData();
-    } else {
-        page.value = 1;
-    }
+    search({ query })
 }
 
+const cancelLabel = computed(() => getNaiveLocaleConfig(locale.value).locale.Popconfirm.negativeText)
+const confirmAction = ref(null)
+async function confirmAddress() {
+    if (loading.value || !confirmAction.value) return
+    const { row, unbind } = confirmAction.value
+    confirmAction.value = null
+    if (unbind) await unbindAddress(row.id)
+    else await changeMailAddress(row.id)
+}
+
+const tableRegion = ref(null)
+const { width: resultsWidth } = useElementSize(tableRegion)
+const narrowTable = computed(() => resultsWidth.value > 0 && resultsWidth.value < 640)
+const actionWidth = computed(() => narrowTable.value ? 64 : 100)
 const columns = computed(() => [
     {
         title: t('emailAddress'),
-        key: "name"
+        key: "name", width: narrowTable.value ? Math.max(152, resultsWidth.value - actionWidth.value) : 240
     },
     {
         title: t('mail_count'),
-        key: "mail_count",
+        key: "mail_count", width: 108,
         render(row) {
             return h(NBadge, {
                 value: row.mail_count,
@@ -167,7 +160,7 @@ const columns = computed(() => [
     },
     {
         title: t('send_count'),
-        key: "send_count",
+        key: "send_count", width: 114,
         render(row) {
             return h(NBadge, {
                 value: row.send_count,
@@ -179,82 +172,58 @@ const columns = computed(() => [
     },
     ...(openSettings.value.enableAddressExpiry ? [{
         title: t('expires_at'),
-        key: "expires_at",
+        key: "expires_at", width: 180,
         render(row) {
             return renderAddressExpiryCell(row.expires_at, useUTCDate.value, t, nowMs.value);
         }
     }] : []),
     {
         title: t('actions'),
-        key: 'actions',
+        key: 'actions', width: actionWidth.value, fixed: 'right',
         render(row) {
-            return h('div', [
-                h(NButton,
-                    {'data-testid': 'address-management-row-button-1',
-                        tertiary: true,
-                        type: "primary",
-                        onClick: () => showCredential(row)
-                    },
-                    { default: () => credentialT(openSettings.value.addressPasswordLoginOnly ? 'sessionToken' : 'addressCredential') }
-                ),
-                h(NPopconfirm,
-                    {
-                        onPositiveClick: () => changeMailAddress(row.id)
-                    },
-                    {
-                        trigger: () => h(NButton,
-                            {'data-testid': 'address-management-row-button-2',
-                                tertiary: true,
-                                type: "primary",
-                            },
-                            { default: () => t('openMailbox') }
-                        ),
-                        default: () => `${t('openMailbox')}?`
-                    }
-                ),
-                h(NButton,
-                    {'data-testid': 'address-management-row-button-3',
-                        tertiary: true,
-                        type: "primary",
-                        onClick: () => {
-                            currentAddressId.value = row.id;
-                            currentAddress.value = row.name;
-                            showTranferAddress.value = true;
-                        }
-                    },
-                    { default: () => t('transferAddress') }
-                ),
-                h(NPopconfirm,
-                    {
-                        onPositiveClick: () => unbindAddress(row.id)
-                    },
-                    {
-                        trigger: () => h(NButton,
-                            {'data-testid': 'address-management-row-button-4',
-                                tertiary: true,
-                                type: "error",
-                            },
-                            { default: () => t('unbindAddress') }
-                        ),
-                        default: () => t(openSettings.value.addressPasswordLoginOnly ? 'unbindPasswordTip' : 'unbindAddressTip')
-                    }
-                ),
-            ])
+            return h(RowActions, {
+                'data-row-id': row.id,
+                label: t('actions'),
+                actions: [
+                    { key: 'credential', label: credentialT(openSettings.value.addressPasswordLoginOnly ? 'sessionToken' : 'addressCredential'), run: () => showCredential(row) },
+                    { key: 'open', label: t('openMailbox'), run: () => confirmAction.value = { row, unbind: false } },
+                    { key: 'transfer', label: t('transferAddress'), run: () => {
+                        currentAddressId.value = row.id
+                        currentAddress.value = row.name
+                        showTranferAddress.value = true
+                    } },
+                    { key: 'unbind', label: t('unbindAddress'), danger: true, run: () => confirmAction.value = { row, unbind: true } },
+                ],
+            })
         }
     }
 ])
+// 展示信息模块。宽度与实际可见列同步，避免可选列挤压地址和操作。
+const tableWidth = computed(() => columns.value.reduce((sum, column) => sum + column.width, 0))
 
 onMounted(async () => {
     await fetchData()
 })
 
-watch([page, pageSize], async () => {
-    await fetchData();
-})
 </script>
 
 <template>
     <div>
+        <n-modal :show="!!confirmAction" preset="dialog" :show-icon="false"
+            :title="confirmAction?.unbind ? t('unbindAddress') : t('openMailbox')"
+            @update:show="value => { if (!value) confirmAction = null }">
+            <template v-if="confirmAction">
+                <p>{{ confirmAction.row.name }}</p>
+                <p v-if="confirmAction.unbind">{{ t(openSettings.addressPasswordLoginOnly ? 'unbindPasswordTip' : 'unbindAddressTip') }}</p>
+            </template>
+            <template #action>
+                <n-button data-testid="cancel-address-action" @click="confirmAction = null">{{ cancelLabel }}</n-button>
+                <n-button data-testid="confirm-address-action" :disabled="loading" @click="confirmAddress"
+                    :class="{ 'mail-primary': !confirmAction?.unbind }" :type="confirmAction?.unbind ? 'error' : 'primary'">
+                    {{ confirmAction?.unbind ? t('unbindAddress') : t('openMailbox') }}
+                </n-button>
+            </template>
+        </n-modal>
         <AddressCredentialModal v-model:show="showAddressCredential" :address="credentialAddress"
             :jwt="currentAddressCredential" />
         <n-modal v-model:show="showTranferAddress" preset="dialog" :title="t('transferAddress')">
@@ -269,7 +238,7 @@ watch([page, pageSize], async () => {
                 </n-button>
             </template>
         </n-modal>
-        <n-tabs type="segment">
+        <n-tabs v-visible-tab type="segment">
             <n-tab-pane name="address" :tab="t('address')">
                 <n-input-group style="margin-top: 10px;">
                     <n-input v-model:value="addressQuery" data-testid="user-address-search" clearable :placeholder="t('addressQueryTip')"
@@ -278,14 +247,15 @@ watch([page, pageSize], async () => {
                         {{ t('query') }}
                     </n-button>
                 </n-input-group>
-                <div class="address-table-scroll">
+                <div ref="tableRegion" class="address-results">
                     <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
                         :page-sizes="[20, 50, 100]">
                         <template #prefix="{ itemCount }">
                             {{ t('itemCount') }}: {{ itemCount }}
                         </template>
                     </MailPagination>
-                    <n-data-table :columns="columns" :data="data" :bordered="false" embedded />
+                    <n-data-table class="mail-table" :class="{ 'mail-table--compact': narrowTable }" :scroll-x="data.length ? tableWidth : undefined" :scrollbar-props="{ trigger: 'none' }"
+                        :columns="columns" :data="data" :bordered="false" embedded />
                 </div>
             </n-tab-pane>
             <n-tab-pane name="create_or_bind" :tab="t('create_or_bind')">
@@ -294,19 +264,3 @@ watch([page, pageSize], async () => {
         </n-tabs>
     </div>
 </template>
-
-<style scoped>
-.n-data-table {
-    min-width: 640px;
-}
-
-.address-table-scroll {
-    max-width: 100%;
-    overflow-x: auto;
-}
-
-.n-pagination {
-    margin-top: 10px;
-    margin-bottom: 10px;
-}
-</style>

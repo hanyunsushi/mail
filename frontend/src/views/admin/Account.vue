@@ -1,19 +1,20 @@
 <script setup>
+import { usePagedQuery } from '@/design/paged-query'
+import { useElementSize } from '@vueuse/core'
 import RowActions from '@/design/RowActions.vue'
 import MailPagination from '@/design/MailPagination.vue'
 import { ref, h, onMounted, watch, computed } from 'vue';
-import { NBadge, useMessage } from 'naive-ui'
+import { NBadge, NButton, useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { hashPassword, utcToLocalDate } from '../../utils'
 import { renderAddressExpiryCell, useNowMs } from '../../utils/address-expiry-cell'
-import { NButton } from 'naive-ui';
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 
 const {
-    loading, adminTab, openSettings,
+    loading, beginRequest, adminTab, adminMailView, openSettings,
     adminMailTabAddress, adminSendBoxTabAddress,
     useUTCDate
 } = useGlobalState()
@@ -45,10 +46,6 @@ const addressQuery = ref("")
 const sortBy = ref("")
 const sortOrder = ref("")
 
-const data = ref([])
-const count = ref(0)
-const page = ref(1)
-const pageSize = ref(20)
 const showDeleteAccount = ref(false)
 const showClearInbox = ref(false)
 const showClearSentItems = ref(false)
@@ -143,8 +140,9 @@ const executeBatchOperation = async ({
     title,
     operationName = 'operation'
 }) => {
+    if (loading.value) return
+    const finish = beginRequest()
     try {
-        loading.value = true;
         const selectedAddresses = data.value.filter((item) =>
             checkedRowKeys.value.includes(item.id)
         );
@@ -180,19 +178,24 @@ const executeBatchOperation = async ({
         }
 
         await fetchData();
-        checkedRowKeys.value = failedIds;
-        message.success(t("success"));
+        checkedRowKeys.value = failedIds.filter(id => data.value.some(row => row.id === id))
+        if (failedIds.length) {
+            multiActionTitle.value = t('batchFailed', { count: failedIds.length, total: totalCount })
+            message.error(multiActionTitle.value)
+        } else {
+            message.success(t('success'))
+        }
     } catch (error) {
         message.error(error.message || "error");
     } finally {
-        loading.value = false;
+        finish()
     }
 }
 
 const multiActionDeleteAccounts = async () => {
     await executeBatchOperation({
         apiCall: (id) => api.adminDeleteAddress(id),
-        title: t('multiDelete') + ' ' + t('success'),
+        title: t('multiDelete'),
         operationName: 'Delete'
     });
 }
@@ -203,7 +206,7 @@ const multiActionClearInbox = async () => {
         apiCall: (id) => api.fetch(`/admin/clear_inbox/${id}`, {
             method: 'DELETE'
         }),
-        title: t('multiClearInbox') + ' ' + t('success'),
+        title: t('multiClearInbox'),
         operationName: 'ClearInbox'
     });
 }
@@ -214,69 +217,51 @@ const multiActionClearSentItems = async () => {
         apiCall: (id) => api.fetch(`/admin/clear_sent_items/${id}`, {
             method: 'DELETE'
         }),
-        title: t('multiClearSentItems') + ' ' + t('success'),
+        title: t('multiClearSentItems'),
         operationName: 'ClearSentItems'
     });
 }
 
-const fetchData = async () => {
-    try {
-        addressQuery.value = addressQuery.value.trim()
-        const { results, count: addressCount } = await api.fetch(
-            `/admin/address`
-            + `?limit=${pageSize.value}`
-            + `&offset=${(page.value - 1) * pageSize.value}`
-            + (addressQuery.value ? `&query=${addressQuery.value}` : "")
-            + (sortBy.value ? `&sort_by=${sortBy.value}` : "")
-            + (sortOrder.value ? `&sort_order=${sortOrder.value}` : "")
-        );
-        data.value = results;
-        if (page.value === 1 || addressCount > 0) {
-            count.value = addressCount ?? 0;
-        }
-    } catch (error) {
-        console.error(error);
-        message.error(error.message || "error");
-    }
-}
+const { data, count, page, pageSize, fetchData, search } = usePagedQuery(
+    params => api.fetch(`/admin/address?${params}`),
+    error => message.error(error.message || 'error'),
+)
 
+watch(data, () => { checkedRowKeys.value = [] })
 const searchData = () => {
-    if (page.value === 1) {
-        fetchData();
-    } else {
-        page.value = 1;
-    }
+    addressQuery.value = addressQuery.value.trim()
+    search({ query: addressQuery.value, sort_by: sortBy.value, sort_order: sortOrder.value })
 }
 
 const handleSorterChange = (sorter) => {
-    sortBy.value = sorter.columnKey || "";
-    sortOrder.value = sorter.order || "";
-    if (page.value === 1) {
-        fetchData();
-    } else {
-        page.value = 1;
-    }
+    sortBy.value = sorter?.columnKey || ""
+    sortOrder.value = sorter?.order || ""
+    searchData()
 }
 
+const tableRegion = ref(null)
+const { width: resultsWidth } = useElementSize(tableRegion)
+const narrowTable = computed(() => resultsWidth.value > 0 && resultsWidth.value < 640)
+const actionWidth = computed(() => narrowTable.value ? 64 : 100)
 const columns = computed(() => [
     {
-        type: 'selection'
+        type: 'selection', width: 44
     },
     {
         title: "ID",
-        key: "id",
+        key: "id", width: 76,
         sorter: true,
         sortOrder: sortBy.value === 'id' ? sortOrder.value : false
     },
     {
         title: t('emailAddress'),
-        key: "name",
+        key: "name", width: narrowTable.value ? Math.max(104, resultsWidth.value - actionWidth.value - 120) : 242,
         sorter: true,
         sortOrder: sortBy.value === 'name' ? sortOrder.value : false
     },
     {
         title: t('created_at'),
-        key: "created_at",
+        key: "created_at", width: 174,
         sorter: true,
         sortOrder: sortBy.value === 'created_at' ? sortOrder.value : false,
         render(row) {
@@ -285,7 +270,7 @@ const columns = computed(() => [
     },
     {
         title: t('updated_at'),
-        key: "updated_at",
+        key: "updated_at", width: 174,
         sorter: true,
         sortOrder: sortBy.value === 'updated_at' ? sortOrder.value : false,
         render(row) {
@@ -294,14 +279,14 @@ const columns = computed(() => [
     },
     ...(openSettings.value.enableAddressExpiry ? [{
         title: t('expires_at'),
-        key: "expires_at",
+        key: "expires_at", width: 168,
         render(row) {
             return renderAddressExpiryCell(row.expires_at, useUTCDate.value, t, nowMs.value);
         }
     }] : []),
     {
         title: t('source_meta'),
-        key: "source_meta",
+        key: "source_meta", width: 144,
         sorter: true,
         sortOrder: sortBy.value === 'source_meta' ? sortOrder.value : false,
         render(row) {
@@ -321,7 +306,7 @@ const columns = computed(() => [
     },
     {
         title: t('mail_count'),
-        key: "mail_count",
+        key: "mail_count", width: 136,
         sorter: true,
         sortOrder: sortBy.value === 'mail_count' ? sortOrder.value : false,
         render(row) {
@@ -331,7 +316,8 @@ const columns = computed(() => [
                     onClick: () => {
                         if (row.mail_count > 0) {
                             adminMailTabAddress.value = row.name;
-                            adminTab.value = "mails";
+                            adminMailView.value = 'mails';
+                            adminTab.value = 'mails';
                         }
                     }
                 },
@@ -349,7 +335,7 @@ const columns = computed(() => [
     },
     {
         title: t('send_count'),
-        key: "send_count",
+        key: "send_count", width: 142,
         sorter: true,
         sortOrder: sortBy.value === 'send_count' ? sortOrder.value : false,
         render(row) {
@@ -359,7 +345,8 @@ const columns = computed(() => [
                     onClick: () => {
                         if (row.send_count > 0) {
                             adminSendBoxTabAddress.value = row.name;
-                            adminTab.value = "sendBox";
+                            adminMailView.value = 'sendBox';
+                            adminTab.value = 'mails';
                         }
                     }
                 },
@@ -377,7 +364,7 @@ const columns = computed(() => [
     },
     {
         title: t('actions'),
-        key: 'actions',
+        key: 'actions', width: actionWidth.value, fixed: 'right',
         render(row) {
             return h(RowActions, {
                 'data-row-id': row.id,
@@ -392,7 +379,8 @@ const columns = computed(() => [
                         show: row.mail_count > 0,
                         run: () => {
                             adminMailTabAddress.value = row.name;
-                            adminTab.value = "mails";
+                            adminMailView.value = 'mails';
+                            adminTab.value = 'mails';
                         }
                     },
                     {
@@ -400,7 +388,8 @@ const columns = computed(() => [
                         show: row.send_count > 0,
                         run: () => {
                             adminSendBoxTabAddress.value = row.name;
-                            adminTab.value = "sendBox";
+                            adminMailView.value = 'sendBox';
+                            adminTab.value = 'mails';
                         }
                     },
                     {
@@ -439,10 +428,8 @@ const columns = computed(() => [
         }
     }
 ])
-
-watch([page, pageSize], async () => {
-    await fetchData()
-})
+// 展示信息模块。宽度与实际可见列同步，避免可选列挤压地址和操作。
+const tableWidth = computed(() => columns.value.reduce((sum, column) => sum + column.width, 0))
 
 onMounted(async () => {
     await fetchData()
@@ -526,16 +513,15 @@ onMounted(async () => {
                 {{ t('selectedItems') }}: {{ selectedCount }}
             </n-tag>
         </n-space>
-        <div style="overflow: auto;">
-            <div style="display: inline-block;">
-                <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
-                    :page-sizes="[20, 50, 100]">
-                    <template #prefix="{ itemCount }">
-                        {{ t('itemCount') }}: {{ itemCount }}
-                    </template>
-                </MailPagination>
-            </div>
-            <n-data-table v-model:checked-row-keys="checkedRowKeys" :columns="columns" :data="data" :bordered="false"
+        <div ref="tableRegion" class="mail-results">
+            <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
+                :page-sizes="[20, 50, 100]">
+                <template #prefix="{ itemCount }">
+                    {{ t('itemCount') }}: {{ itemCount }}
+                </template>
+            </MailPagination>
+            <n-data-table class="mail-table" :class="{ 'mail-table--compact': narrowTable }" :scroll-x="data.length ? tableWidth : undefined" :scrollbar-props="{ trigger: 'none' }"
+                v-model:checked-row-keys="checkedRowKeys" :columns="columns" :data="data" :bordered="false"
                 :row-key="row => row.id" remote @update:sorter="handleSorterChange" embedded />
         </div>
 
@@ -552,14 +538,3 @@ onMounted(async () => {
 
     </div>
 </template>
-
-<style scoped>
-.n-pagination {
-    margin-top: 10px;
-    margin-bottom: 10px;
-}
-
-.n-data-table {
-    min-width: 1000px;
-}
-</style>

@@ -1,57 +1,54 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { useRoute, useRouter } from 'vue-router';
-
+import { useRoute, useRouter } from 'vue-router'
 import { useGlobalState } from '../../store'
-import { api } from '../../api';
+import { api } from '../../api'
+import { getRouterPathWithLang } from '../../utils'
 
-const {
-    userJwt, userOauth2SessionState, userOauth2SessionClientID
-} = useGlobalState()
-
-const message = useMessage();
+const { userJwt, userOauth2SessionState, userOauth2SessionClientID } = useGlobalState()
 const route = useRoute()
 const router = useRouter()
 const errorInfo = ref('')
-const { t } = useScopedI18n('views.user.UserOauth2Callback')
+const { t, locale } = useScopedI18n('views.user.UserOauth2Callback')
+const { t: headerT } = useScopedI18n('views.Header')
+const returnToUser = () => router.replace(getRouterPathWithLang('/user', locale.value))
 
 onMounted(async () => {
-    try {
-        const state = route.query.state;
-        if (state != userOauth2SessionState.value) {
-            console.error('state not match');
-            message.error(t('stateNotMatch'));
-            return;
-        }
-        const code = route.query.code;
-        if (!code) {
-            console.error('code not found');
-            message.error(t('codeNotFound'));
-            return;
-        }
-        const res = await api.fetch(`/user_api/oauth2/callback`, {
-            method: 'POST',
-            body: JSON.stringify({
-                code: code,
-                clientID: userOauth2SessionClientID.value
-            })
-        });
-        userJwt.value = res.jwt;
-        router.push('/user');
-    } catch (error) {
-        console.error(error);
-        message.error(error.message || 'error');
-    } finally {
-        userOauth2SessionState.value = '';
-        userOauth2SessionClientID.value = '';
+    const { state, code } = route.query
+    if (!state || state !== userOauth2SessionState.value) {
+        errorInfo.value = t('stateNotMatch')
+        return
     }
-});
+    const clientID = userOauth2SessionClientID.value
+    userOauth2SessionState.value = ''
+    userOauth2SessionClientID.value = ''
+    if (!code || typeof code !== 'string') {
+        errorInfo.value = t('codeNotFound')
+        return
+    }
+    try {
+        const res = await api.fetch('/user_api/oauth2/callback', {
+            method: 'POST',
+            body: JSON.stringify({ code, clientID }),
+        })
+        userJwt.value = res.jwt
+        await returnToUser()
+    } catch (error) {
+        errorInfo.value = error.message || t('codeNotFound')
+    }
+})
 </script>
 
 <template>
-    <n-card :bordered="false" embedded>
-        <n-result status="info" :title="t('logging')" :description="errorInfo">
+    <n-card v-if="errorInfo" :bordered="false" embedded>
+        <n-result status="error" role="alert" :title="errorInfo">
+            <template #footer>
+                <n-button data-testid="oauth-return-user" class="mail-primary" type="primary" @click="returnToUser">
+                    {{ headerT('userCenter') }}
+                </n-button>
+            </template>
         </n-result>
     </n-card>
+    <span v-else role="status">{{ t('logging') }}</span>
 </template>

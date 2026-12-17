@@ -12,13 +12,13 @@ const { openSettings } = useGlobalState()
 
 const { t } = useScopedI18n('views.user.UserMailBox')
 
-const mailBoxKey = ref("")
+const mailBoxKey = ref(0)
 const addressFilter = ref();
 const addressFilterOptions = ref([]);
 
 const queryMail = () => {
     addressFilter.value = addressFilter.value ? addressFilter.value.trim() : addressFilter.value;
-    mailBoxKey.value = Date.now();
+    mailBoxKey.value++
 }
 
 const fetchMailData = async (limit, offset) => {
@@ -26,44 +26,43 @@ const fetchMailData = async (limit, offset) => {
         `/user_api/mails`
         + `?limit=${limit}`
         + `&offset=${offset}`
-        + (addressFilter.value ? `&address=${addressFilter.value}` : '')
+        + (addressFilter.value ? `&address=${encodeURIComponent(addressFilter.value)}` : '')
     );
 }
 
-const fetchAddresData = async () => {
+const addressLoading = ref(false)
+const addressCount = ref(Infinity)
+const fetchAddresses = async () => {
+    if (addressLoading.value || addressFilterOptions.value.length >= addressCount.value) return
+    addressLoading.value = true
     try {
-        const { results } = await api.fetch(
-            `/user_api/bind_address?limit=100&offset=0`
-        );
-        addressFilterOptions.value = results.map((item) => {
-            return {
-                label: item.name,
-                value: item.name
-            }
-        });
+        const offset = addressFilterOptions.value.length
+        const { results, count } = await api.fetch(`/user_api/bind_address?limit=100&offset=${offset}`)
+        addressFilterOptions.value.push(...results.map(({ name }) => ({ label: name, value: name })))
+        if (offset === 0) addressCount.value = count ?? results.length
+        if (!results.length) addressCount.value = offset
     } catch (error) {
-        console.log(error)
-        message.error(error.message || "error");
+        message.error(error.message || 'error')
+    } finally {
+        addressLoading.value = false
     }
+}
+function loadMore({ currentTarget }) {
+    if (currentTarget.scrollTop + currentTarget.clientHeight >= currentTarget.scrollHeight - 24) fetchAddresses()
 }
 
 const deleteMail = async (curMailId) => {
     await api.fetch(`/user_api/mails/${curMailId}`, { method: 'DELETE' });
 };
 
-watch(addressFilter, async (newValue) => {
-    queryMail();
-});
-
-onMounted(() => {
-    fetchAddresData();
-});
+watch(addressFilter, queryMail)
+onMounted(fetchAddresses)
 </script>
 
 <template>
     <div style="margin-top: 10px;">
         <n-input-group>
-            <MailSelect data-testid="user-user-mail-box-address-filter" v-model:value="addressFilter" :options="addressFilterOptions" clearable
+            <MailSelect data-testid="user-user-mail-box-address-filter" class="mail-address-select" :loading="addressLoading" @scroll="loadMore" v-model:value="addressFilter" :options="addressFilterOptions" clearable
                 :placeholder="t('addressQueryTip')" />
             <n-button data-testid="user-user-mail-box-query-mail" @click="queryMail" type="primary" tertiary>
                 {{ t('query') }}

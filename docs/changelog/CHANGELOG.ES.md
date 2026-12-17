@@ -23,6 +23,7 @@
 
 ### Correcciones de errores
 
+- fix: |Kreeper Mail| Corrige los menús y la rotación en móviles, la búsqueda de direcciones, la paginación, los envíos duplicados al iniciar sesión y las estadísticas con versiones anteriores de Workers. Mejora la navegación por teclado, la lectura y la redacción en ambos temas.
 - fix: |Administración| Tras recargar, espera a verificar el rol de la cuenta antes de mostrar el diálogo de contraseña de administrador.
 - fix: |Correo enviado| Sanea el HTML antes de mostrar las vistas previas del correo enviado en equipos de escritorio y móviles.
 - fix: |Telegram| Añade autenticación opcional para el webhook de Telegram y conserva su URL actual. Conserva las respuestas a la API del bot incluidas en la respuesta del webhook.

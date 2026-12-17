@@ -4,14 +4,12 @@ import { watch, onMounted, ref, computed } from "vue";
 import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
-import { useIsMobile } from '../utils/composables'
+import { useReader } from '@/design/reader'
 import { sanitizeHtml } from '../utils/sanitize-html'
-import { utcToLocalDate } from '../utils';
+import SentSummary from './SentSummary.vue'
 import { SendRound } from '@vicons/material'
 
 const message = useMessage()
-const isMobile = useIsMobile()
-
 const props = defineProps({
   enableUserDeleteEmail: {
     type: Boolean,
@@ -34,7 +32,8 @@ const props = defineProps({
   },
 })
 
-const { isDark, mailboxSplitSize, loading, useUTCDate } = useGlobalState()
+const { mailboxSplitSize, beginRequest, loading } = useGlobalState()
+const { pane, isMobile, range, curMail, drawer, read } = useReader(mailboxSplitSize)
 const data = ref([])
 
 const count = ref(0)
@@ -42,13 +41,14 @@ const fetched = ref(false)
 const page = ref(1)
 const pageSize = ref(20)
 
-const curMail = ref(null);
+
 const sanitizedMailContent = computed(() => sanitizeHtml(curMail.value?.content));
 const showCode = ref(false)
 
 const multiActionMode = ref(false)
-const showMultiActionDelete = ref(false)
-const multiActionDeleteProgress = ref({ percentage: 0, tip: '0/0' })
+watch(isMobile, mobile => {
+  if (mobile && multiActionMode.value) multiActionModeClick(false)
+})
 
 const { t } = useScopedI18n('components.SendBox')
 
@@ -58,11 +58,14 @@ watch([page, pageSize], async ([page, pageSize], [oldPage, oldPageSize]) => {
   }
 })
 
+let generation = 0
 const refresh = async () => {
+  const request = ++generation
   try {
     const { results, count: totalCount } = await props.fetchMailData(
       pageSize.value, (page.value - 1) * pageSize.value
     );
+    if (request !== generation) return
     data.value = results.map((item) => {
       try {
         const data = JSON.parse(item.raw);
@@ -86,23 +89,25 @@ const refresh = async () => {
       }
       return item;
     });
-    if (totalCount >= 0) count.value = totalCount
+    if (page.value === 1 || totalCount > 0) count.value = totalCount ?? 0
     fetched.value = true
-    if (!isMobile.value && !curMail.value && data.value.length > 0) {
-      curMail.value = data.value[0];
-    }
+    const current = data.value.find(row => row.id === curMail.value?.id)
+    if (!current) curMail.value = null
+    curMail.value = current || (!isMobile.value && data.value[0]) || null
   } catch (error) {
+    if (request !== generation) return
     message.error(error.message || "error");
-    console.error(error);
   }
 };
 
-const clickRow = async (row) => {
-  curMail.value = row;
-};
+const clickRow = (row) => {
+  if (multiActionMode.value) row.checked = !row.checked
+  else read(row)
+}
+watch(() => curMail.value?.id, () => { showCode.value = false })
 
 const mailItemClass = (row) => {
-  return curMail.value && row.id == curMail.value.id ? (isDark.value ? 'overlay overlay-dark-backgroud' : 'overlay overlay-light-backgroud') : '';
+  return curMail.value && row.id == curMail.value.id ? 'overlay' : '';
 };
 
 const onSpiltSizeChange = (size) => {
@@ -145,32 +150,28 @@ const multiActionSelectAll = (checked) => {
 }
 
 const multiActionDeleteMail = async () => {
+  if (loading.value) return
+  const finish = beginRequest()
+  const deletedIds = new Set()
   try {
-    loading.value = true;
     const selectedMails = data.value.filter((item) => item.checked);
     if (selectedMails.length === 0) {
       message.error(t('pleaseSelectMail'));
       return;
     }
-    multiActionDeleteProgress.value = {
-      percentage: 0,
-      tip: `0/${selectedMails.length}`
-    };
-    for (const [index, mail] of selectedMails.entries()) {
-      await props.deleteMail(mail.id);
-      showMultiActionDelete.value = true;
-      multiActionDeleteProgress.value = {
-        percentage: Math.floor((index + 1) / selectedMails.length * 100),
-        tip: `${index + 1}/${selectedMails.length}`
-      };
+    for (const mail of selectedMails) {
+      await props.deleteMail(mail.id)
+      deletedIds.add(mail.id)
     }
-    message.success(t("success"));
-    await refresh();
+    message.success(t("success"))
+    await refresh()
   } catch (error) {
-    message.error(error.message || "error");
+    data.value = data.value.filter(mail => !deletedIds.has(mail.id))
+    count.value = Math.max(0, count.value - deletedIds.size)
+    if (deletedIds.has(curMail.value?.id)) curMail.value = null
+    message.error(error.message || "error")
   } finally {
-    loading.value = false;
-    showMultiActionDelete.value = true;
+    finish()
   }
 }
 
@@ -180,7 +181,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div>
+  <div ref="pane" class="mail-reader" data-design-id="mail-reader">
     <div v-if="!isMobile" class="left">
       <div style="margin-bottom: 10px;">
         <n-space v-if="multiActionMode">
@@ -200,70 +201,43 @@ onMounted(async () => {
             {{ t('deleteMailTip') }}
           </n-popconfirm>
         </n-space>
-        <n-space v-else>
+        <div v-else class="mail-tools">
           <n-button data-testid="send-box-multi-action-mode-click-2" v-if="showMultiActionMode" @click="multiActionModeClick(true)" type="primary" tertiary>
             {{ t('multiAction') }}
           </n-button>
-          <div style="display: inline-block; margin-right: 10px;">
-            <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
+          <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
               :page-sizes="[20, 50, 100]" />
-          </div>
           <n-button data-testid="send-box-refresh" @click="refresh" type="primary" tertiary>
             {{ t('refresh') }}
           </n-button>
-        </n-space>
+        </div>
       </div>
-      <n-split direction="horizontal" :max="0.75" :min="0" :resize-trigger-size="8"
-        :default-size="mailboxSplitSize" :on-update:size="onSpiltSizeChange">
+      <n-split direction="horizontal" :max="range.max" :min="range.min" :resize-trigger-size="8"
+        :size="range.size" :on-update:size="onSpiltSizeChange">
         <template #resize-trigger>
           <div class="split-handle">
             <div class="split-handle__grip" />
           </div>
         </template>
         <template #1>
-          <div style="overflow: auto; min-height: 60vh; max-height: 100vh;">
+          <div class="mail-list-scroll mail-list-compact">
             <n-list hoverable clickable>
-              <n-list-item data-testid="send-box-n-list-item" v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
+              <n-list-item data-testid="send-box-n-list-item" v-for="row in data" :key="row.id" :data-row-id="row.id" role="button" tabindex="0"
+                :aria-pressed="curMail?.id === row.id" @click="clickRow(row)"
+                @keydown.enter.self.prevent="clickRow(row)" @keydown.space.self.prevent="clickRow(row)"
                 :class="mailItemClass(row)">
                 <template #prefix v-if="multiActionMode">
-                  <n-checkbox data-testid="send-box-row-checked" v-model:checked="row.checked" />
+                  <n-checkbox data-testid="send-box-row-checked" v-model:checked="row.checked" @click.stop />
                 </template>
-                <n-thing :title="row.subject">
-                  <template #description>
-                    <n-tag type="info">
-                      ID: {{ row.id }}
-                    </n-tag>
-                    <n-tag type="info">
-                      {{ utcToLocalDate(row.created_at, useUTCDate) }}
-                    </n-tag>
-                    <n-tag v-if="showEMailFrom" type="info">
-                      FROM: {{ row.address }}
-                    </n-tag>
-                    <n-tag type="info">
-                      TO: {{ row.to_mail }}
-                    </n-tag>
-                  </template>
-                </n-thing>
+                <SentSummary :mail="row" :show-sender="showEMailFrom" />
               </n-list-item>
             </n-list>
           </div>
         </template>
         <template #2>
-          <n-card :bordered="false" embedded v-if="curMail" class="mail-item" :title="curMail.subject"
-            style="overflow: auto; max-height: 100vh;">
+          <n-card :bordered="false" embedded v-if="curMail" class="mail-item" :title="curMail.subject">
+            <SentSummary :mail="curMail" show-sender detail />
             <n-space>
-              <n-tag type="info">
-                ID: {{ curMail.id }}
-              </n-tag>
-              <n-tag type="info">
-                {{ utcToLocalDate(curMail.created_at, useUTCDate) }}
-              </n-tag>
-              <n-tag type="info">
-                FROM: {{ curMail.address }}
-              </n-tag>
-              <n-tag type="info">
-                TO: {{ curMail.to_mail }}
-              </n-tag>
               <n-button data-testid="send-box-show-code" size="small" tertiary type="info" @click="showCode = !showCode">
                 {{ t('showCode') }}
               </n-button>
@@ -276,7 +250,7 @@ onMounted(async () => {
             </n-space>
             <pre v-if="showCode" style="margin-top: 10px;">{{ curMail.raw }}</pre>
             <pre v-else-if="!curMail.is_html" style="margin-top: 10px;">{{ curMail.content }}</pre>
-            <div v-else v-html="sanitizedMailContent" style="margin-top: 10px;"></div>
+            <div v-else class="sent-html" v-html="sanitizedMailContent"></div>
           </n-card>
           <n-card :bordered="false" embedded class="mail-item" v-else>
             <n-result v-if="fetched" status="info" :title="count === 0 ? t('emptySent') : t('pleaseSelectMail')">
@@ -289,54 +263,27 @@ onMounted(async () => {
       </n-split>
     </div>
     <div class="left" v-else>
-      <div class="center">
-        <div style="display: inline-block; margin-right: 10px;">
-          <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
-        </div>
-        <n-button data-testid="send-box-refresh-2" class="mail-primary" @click="refresh" size="small" type="primary">
+      <div class="mail-tools mobile-tools">
+        <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple />
+        <n-button data-testid="send-box-refresh-2" text @click="refresh" size="small">
           {{ t('refresh') }}
         </n-button>
       </div>
-      <div style="overflow: auto; min-height: 60vh; max-height: 100vh;">
+      <div class="mail-list-scroll mail-list-compact">
         <n-empty v-if="fetched && !data.length" class="mail-empty" :description="t('emptySent')" />
         <n-list hoverable clickable>
-          <n-list-item data-testid="send-box-n-list-item-2" v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)">
-            <n-thing :title="row.subject">
-              <template #description>
-                <n-tag type="info">
-                  ID: {{ row.id }}
-                </n-tag>
-                <n-tag type="info">
-                  {{ utcToLocalDate(row.created_at, useUTCDate) }}
-                </n-tag>
-                <n-tag v-if="showEMailFrom" type="info">
-                  FROM: {{ row.address }}
-                </n-tag>
-                <n-tag type="info">
-                  TO: {{ row.to_mail }}
-                </n-tag>
-              </template>
-            </n-thing>
+          <n-list-item data-testid="send-box-n-list-item-2" v-for="row in data" :key="row.id" :data-row-id="row.id" role="button" tabindex="0"
+                :aria-pressed="curMail?.id === row.id" @click="clickRow(row)"
+                @keydown.enter.self.prevent="clickRow(row)" @keydown.space.self.prevent="clickRow(row)">
+            <SentSummary :mail="row" :show-sender="showEMailFrom" />
           </n-list-item>
         </n-list>
       </div>
-      <n-drawer v-model:show="curMail" width="100%" placement="bottom" :trap-focus="false" :block-scroll="false"
-        style="height: 80vh;">
+      <n-drawer v-model:show="drawer" class="mail-sheet" placement="bottom" height="min(90dvh, 920px)">
         <n-drawer-content :title="curMail ? curMail.subject : ''" closable>
-          <n-card :bordered="false" embedded style="overflow: auto;">
+          <n-card v-if="curMail" :bordered="false" embedded style="overflow: auto;">
+            <SentSummary :mail="curMail" show-sender detail />
             <n-space>
-              <n-tag type="info">
-                ID: {{ curMail.id }}
-              </n-tag>
-              <n-tag type="info">
-                {{ utcToLocalDate(curMail.created_at, useUTCDate) }}
-              </n-tag>
-              <n-tag type="info">
-                FROM: {{ curMail.address }}
-              </n-tag>
-              <n-tag type="info">
-                TO: {{ curMail.to_mail }}
-              </n-tag>
               <n-button data-testid="send-box-show-code-2" size="small" tertiary type="info" @click="showCode = !showCode">
                 {{ t('showCode') }}
               </n-button>
@@ -349,7 +296,7 @@ onMounted(async () => {
             </n-space>
             <pre v-if="showCode" style="margin-top: 10px;">{{ curMail.raw }}</pre>
             <pre v-else-if="!curMail.is_html" style="margin-top: 10px;">{{ curMail.content }}</pre>
-            <div v-else v-html="sanitizedMailContent" style="margin-top: 10px;"></div>
+            <div v-else class="sent-html" v-html="sanitizedMailContent"></div>
           </n-card>
         </n-drawer-content>
       </n-drawer>
@@ -362,49 +309,8 @@ onMounted(async () => {
   text-align: left;
 }
 
-.center {
-  text-align: center;
-}
 
-.overlay {
-  width: 100%;
-  height: 100%;
-  z-index: 1000;
-}
-
-.overlay-dark-backgroud {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-.overlay-light-backgroud {
-  background-color: rgba(0, 0, 0, 0.1);
-}
-
-.mail-item {
-  height: 100%;
-}
-
-pre {
-  white-space: pre-wrap;
-  word-wrap: break-word;
-}
-
-.split-handle {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.split-handle__grip {
-  width: 4px;
-  height: 32px;
-  border-radius: 2px;
-  background-color: var(--n-resize-trigger-color);
-  transition: background-color 0.2s;
-}
-
-.split-handle:hover .split-handle__grip {
-  background-color: var(--n-resize-trigger-color-hover);
-}
+pre {white-space:pre-wrap;overflow-wrap:anywhere}
+.sent-html {margin-top:10px;overflow:auto;overflow-wrap:anywhere}
+.sent-html :deep(img) {max-width:100%;height:auto}
 </style>

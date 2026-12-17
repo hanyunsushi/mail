@@ -1,17 +1,15 @@
 <script setup>
 import { onMounted } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
-import { useRouter } from 'vue-router'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import UserLogin from './UserLogin.vue'
 
 const message = useMessage()
-const router = useRouter()
 
 const {
-    userSettings, userJwt, userOpenSettings
+    userSettings, userJwt
 } = useGlobalState()
 
 const { t: tHeader } = useScopedI18n('views.Header')
@@ -28,12 +26,10 @@ onMounted(async () => {
 <template>
     <div>
         <div v-if="!userSettings.fetched" aria-busy="true" />
-        <div v-else-if="userSettings.user_email">
-            <n-alert type="success" :show-icon="false" :bordered="false">
-                <span>
-                    <b>{{ t('currentUser') }} <b>{{ userSettings.user_email }}</b></b>
-                </span>
-            </n-alert>
+        <!-- 区分-身份牌。邮箱属于身份信息，长地址可选中并换行。 -->
+        <div v-else-if="userSettings.user_email" class="user-identity" data-design-id="user-identity">
+            <span>{{ t('currentUser') }}</span>
+            <bdi>{{ userSettings.user_email }}</bdi>
         </div>
         <div v-else class="mail-auth" data-design-id="mail-auth">
             <aside class="mail-art" aria-hidden="true"><img src="/brand/letter.svg" alt="" /></aside>
@@ -55,11 +51,14 @@ onMounted(async () => {
     text-align: center;
 }
 
-.center {
+.user-identity {
     display: flex;
-    text-align: center;
-    place-items: center;
-    justify-content: center;
-    margin: 20px;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin-bottom: 16px;
+    text-align: left;
 }
+.user-identity span { font-size: 13px; color: var(--muted); }
+.user-identity bdi { overflow-wrap: anywhere; font-weight: 500; }
 </style>

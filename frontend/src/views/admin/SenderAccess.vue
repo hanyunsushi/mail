@@ -1,6 +1,7 @@
 <script setup>
+import { usePagedQuery } from '@/design/paged-query'
 import MailPagination from '@/design/MailPagination.vue'
-import { ref, h, onMounted, watch } from 'vue';
+import { computed, ref, h, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../../store'
@@ -11,10 +12,6 @@ const { loading, useUTCDate } = useGlobalState()
 const message = useMessage()
 
 const { t } = useScopedI18n('views.admin.SenderAccess')
-const data = ref([])
-const count = ref(0)
-const page = ref(1)
-const pageSize = ref(20)
 
 const curRow = ref({})
 const showModal = ref(false)
@@ -42,48 +39,38 @@ const updateData = async () => {
   }
 }
 
-const fetchData = async () => {
-  try {
-    addressQuery.value = addressQuery.value.trim();
-    const { results, count: addressCount } = await api.fetch(
-      `/admin/address_sender`
-      + `?limit=${pageSize.value}`
-      + `&offset=${(page.value - 1) * pageSize.value}`
-      + (addressQuery.value ? `&address=${addressQuery.value}` : '')
-    );
-    data.value = results;
-    if (addressCount > 0) {
-      count.value = addressCount;
-    }
-  } catch (error) {
-    console.log(error)
-    message.error(error.message || "error");
-  }
+const { data, count, page, pageSize, fetchData, search } = usePagedQuery(
+  params => api.fetch(`/admin/address_sender?${params}`),
+  error => message.error(error.message || 'error'),
+)
+const searchData = () => {
+  addressQuery.value = addressQuery.value.trim()
+  search({ address: addressQuery.value })
 }
 
-const columns = [
+const columns = computed(() => [
   {
     title: "ID",
-    key: "id"
+    key: "id", width: 76
   },
   {
     title: t('address'),
-    key: "address"
+    key: "address", width: 250
   },
   {
     title: t('created_at'),
-    key: "created_at",
+    key: "created_at", width: 180,
     render(row) {
       return utcToLocalDate(row.created_at, useUTCDate.value);
     }
   },
   {
     title: t('balance'),
-    key: "balance"
+    key: "balance", width: 112
   },
   {
     title: t('is_enabled'),
-    key: "enabled",
+    key: "enabled", width: 110,
     render(row) {
       return h('div', [
         h('span', row.enabled ? t('enable') : t('disable'))
@@ -92,7 +79,7 @@ const columns = [
   },
   {
     title: t('action'),
-    key: 'actions',
+    key: 'actions', width: 162,
     render(row) {
       return h('div', [
         h(NButton,
@@ -129,12 +116,9 @@ const columns = [
       ])
     }
   }
-]
-
-watch([page, pageSize], async () => {
-  await fetchData()
-})
-
+])
+// 展示信息模块。宽度与实际可见列同步，避免可选列挤压地址和操作。
+const tableWidth = computed(() => columns.value.reduce((sum, column) => sum + column.width, 0))
 
 onMounted(async () => {
   await fetchData()
@@ -161,31 +145,17 @@ onMounted(async () => {
       </template>
     </n-modal>
     <n-input-group>
-      <n-input data-testid="admin-sender-access-address-query" v-model:value="addressQuery" @keydown.enter="fetchData" />
-      <n-button data-testid="admin-sender-access-fetch-data" @click="fetchData" type="primary" tertiary>
+      <n-input data-testid="admin-sender-access-address-query" v-model:value="addressQuery" clearable @keydown.enter="searchData" />
+      <n-button data-testid="admin-sender-access-fetch-data" @click="searchData" type="primary" tertiary>
         {{ t('query') }}
       </n-button>
     </n-input-group>
-    <div style="overflow: auto;">
-      <div style="display: inline-block;">
-        <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]">
-          <template #prefix="{ itemCount }">
-            {{ t('itemCount') }}: {{ itemCount }}
-          </template>
-        </MailPagination>
-      </div>
-      <n-data-table :columns="columns" :data="data" :bordered="false" embedded />
-    </div>
+    <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]">
+      <template #prefix="{ itemCount }">
+        {{ t('itemCount') }}: {{ itemCount }}
+      </template>
+    </MailPagination>
+    <n-data-table class="mail-table" :scroll-x="data.length ? tableWidth : undefined" :scrollbar-props="{ trigger: 'none' }"
+            :columns="columns" :data="data" :bordered="false" embedded />
   </div>
 </template>
-
-<style scoped>
-.n-pagination {
-  margin-top: 10px;
-  margin-bottom: 10px;
-}
-
-.n-data-table {
-  min-width: 700px;
-}
-</style>

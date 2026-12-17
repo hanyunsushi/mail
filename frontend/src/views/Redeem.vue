@@ -411,7 +411,7 @@ onMounted(loadContext)
                             </n-button>
                             <n-form v-else-if="codeInfo.status === 'unused'">
                                 <n-form-item :label="t('address')">
-                                    <n-input-group>
+                                    <n-input-group class="mail-domain-group">
                                         <n-input-group-label v-if="codeInfo.value">{{ codeInfo.value }}</n-input-group-label>
                                         <n-input v-if="!openSettings.disableCustomAddressName" data-testid="redeem-address-name"
                                             v-model:value="emailName"

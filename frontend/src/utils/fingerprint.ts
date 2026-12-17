@@ -2,6 +2,7 @@ import FingerprintJS from '@fingerprintjs/fingerprintjs';
 import { useGlobalState } from '../store';
 
 const { browserFingerprint } = useGlobalState();
+let pending: Promise<string> | undefined;
 
 /**
  * Get browser fingerprint
@@ -14,8 +15,15 @@ export const getFingerprint = async (): Promise<string> => {
         return browserFingerprint.value;
     }
 
+    if (!pending) {
+        pending = computeFingerprint().finally(() => { pending = undefined; });
+    }
+    return pending;
+};
+
+async function computeFingerprint(): Promise<string> {
     try {
-        const fp = await FingerprintJS.load();
+        const fp = await FingerprintJS.load({ monitoring: false });
         const result = await fp.get();
         browserFingerprint.value = result.visitorId;
         return browserFingerprint.value;
@@ -26,5 +34,4 @@ export const getFingerprint = async (): Promise<string> => {
         browserFingerprint.value = errorValue;
         return errorValue;
     }
-};
-
+}

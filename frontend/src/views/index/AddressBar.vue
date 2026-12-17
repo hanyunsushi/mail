@@ -39,7 +39,7 @@ onMounted(async () => {
     <div>
         <div v-if="!settings.fetched" aria-busy="true" />
         <div v-else-if="settings.address">
-            <n-alert type="info" :show-icon="false" :bordered="false">
+            <section class="mail-address-bar" data-design-id="mail-address-bar">
                 <AddressSelect>
                     <template #actions>
                         <n-button data-testid="index-address-bar-show-address-manage" class="address-manage" size="small" tertiary type="primary"
@@ -49,7 +49,7 @@ onMounted(async () => {
                         </n-button>
                     </template>
                 </AddressSelect>
-            </n-alert>
+            </section>
         </div>
         <div v-else-if="isTelegram">
             <TelegramAddress />

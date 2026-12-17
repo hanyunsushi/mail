@@ -23,6 +23,7 @@
 
 ### Correções de erros
 
+- fix: |Kreeper Mail| Corrige os menus e a rotação no celular, a busca de endereços, a paginação, os envios duplicados no login e as estatísticas com Workers antigos. Melhora a navegação pelo teclado, a leitura e a redação nos dois temas.
 - fix: |Administração| Após recarregar, aguarda a verificação da função da conta antes de exibir a janela de senha do administrador.
 - fix: |E-mails enviados| Sanitiza o HTML antes de exibir prévias de e-mails enviados no desktop e em dispositivos móveis.
 - fix: |Telegram| Adiciona autenticação opcional ao webhook do Telegram e mantém a URL existente. Preserva as respostas à API do bot enviadas na resposta do webhook.

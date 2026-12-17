@@ -71,6 +71,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.MailBox": {
+    "noMatches": { "en": "No matching messages on this page", "zh": "本页没有匹配的邮件" },
     "attachments": {
       "en": "Show Attachments",
       "zh": "查看附件"
@@ -215,6 +216,12 @@ export const MESSAGE_REGISTRY = {
     failed: { zh: '无法处理邮件，请重试。', en: 'Could not process the email. Try again.' },
   },
   "components.MailContentRenderer": {
+    "read": { "en": "Read", "zh": "已读" },
+    "unread": { "en": "Unread", "zh": "未读" },
+    "status": { "en": "Status", "zh": "状态" },
+    "smtpFrom": { "en": "SMTP envelope sender", "zh": "信封发件人" },
+    "receivedAt": { "en": "Received at", "zh": "收件时间" },
+    "subject": { "en": "Subject", "zh": "主题" },
     "from": {
       "en": "From",
       "zh": "发件人"
@@ -562,6 +569,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Footer": {
+    "backToTop": { "en": "Back to top", "zh": "返回顶部" },
     "copyright": {
       "en": "Copyright",
       "zh": "版权所有"
@@ -1496,6 +1504,9 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.index.SimpleIndex": {
+    "copyFailed": {"en": "Could not copy the address", "zh": "复制地址失败"},
+    "deleteFailed": {"en": "Could not delete the message", "zh": "删除邮件失败"},
+    "fetchFailed": {"en": "Could not load mail", "zh": "邮件加载失败"},
     "mailboxSettings": {
       "en": "Mailbox Settings",
       "zh": "邮箱设置"
@@ -1772,6 +1783,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.admin.Account": {
+    "batchFailed": {"en": "{count} of {total} actions failed", "zh": "共 {total} 项，{count} 项失败"},
     "expires_at": {
       "en": "Expires At",
       "zh": "过期时间"
@@ -1833,7 +1845,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "确定要删除这个邮箱吗？"
     },
     "itemCount": {
-      "en": "itemCount",
+      "en": "Total",
       "zh": "总数"
     },
     "mail_count": {
@@ -2073,7 +2085,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "是否启用"
     },
     "itemCount": {
-      "en": "itemCount",
+      "en": "Total",
       "zh": "总数"
     },
     "modalTip": {
@@ -2387,7 +2399,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "用户邮箱"
     },
     "itemCount": {
-      "en": "itemCount",
+      "en": "Total",
       "zh": "总数"
     },
     "password": {

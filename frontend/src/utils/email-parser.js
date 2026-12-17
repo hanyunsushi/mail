@@ -5,6 +5,12 @@ function humanFileSize(size) {
     return parseFloat((size / Math.pow(1024, i)).toFixed(2)) + ' ' + ['B', 'KB', 'MB', 'GB', 'TB'][i];
 }
 
+export function releaseAttachments(mail) {
+    for (const attachment of mail?.attachments ?? []) {
+        if (attachment.blob && attachment.url?.startsWith('blob:')) URL.revokeObjectURL(attachment.url)
+    }
+}
+
 export async function processItem(item) {
     // Try to parse the email using mail-parser-wasm
     item.originalSource = item.source;
@@ -53,6 +59,7 @@ export async function processItem(item) {
         item.text = parsedEmail.text || '';
         item.bodyFormat = parsedEmail.html ? 'html' : undefined;
         if (parsedEmail.text) item.bodyFormat = parsedEmail.html ? 'both' : 'text';
+        releaseAttachments(item)
         item.attachments = parsedEmail.attachments?.map((a_item) => {
             const blob = new Blob(
                 [a_item.content],

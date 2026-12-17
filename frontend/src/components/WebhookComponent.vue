@@ -2,6 +2,7 @@
 import MailSelect from '@/design/MailSelect.vue'
 import MailPanel from '@/design/MailPanel.vue'
 import { computed, onMounted, ref, h } from 'vue'
+import { useGlobalState } from '@/store'
 import { useScopedI18n } from '@/i18n/app'
 import type { DropdownOption } from 'naive-ui'
 import FilterEditor from './FilterEditor.vue'
@@ -176,6 +177,11 @@ const showTestModal = ref(false)
 const testMode = ref('random')
 const testMailId = ref<number | null>(null)
 const testing = ref(false)
+const { openSettings } = useGlobalState()
+const supportsFilters = computed(() => {
+    const version = /^v?(\d+)\.(\d+)\b/.exec(openSettings.value.version ?? '')
+    return !version || Number(version[1]) > 1 || (Number(version[1]) === 1 && Number(version[2]) >= 13)
+})
 const filterValid = ref(true)
 const savedFilter = ref<FilterExpression | null>(null)
 const showFilterCheckModal = ref(false)
@@ -207,7 +213,7 @@ const fetchData = async () => {
 }
 
 const saveSettings = async () => {
-    if (webhookSettings.value.enabled && !filterValid.value) return
+    if (supportsFilters.value && webhookSettings.value.enabled && !filterValid.value) return
     if (!webhookSettings.value.url) {
         message.error(t('urlMissing'))
         return
@@ -216,6 +222,7 @@ const saveSettings = async () => {
         ...webhookSettings.value,
         filter: webhookSettings.value.enabled ? webhookSettings.value.filter : savedFilter.value,
     }
+    if (!supportsFilters.value) delete settings.filter
     try {
         await props.saveSettings(settings)
         savedFilter.value = settings.filter ?? null
@@ -226,7 +233,7 @@ const saveSettings = async () => {
 }
 
 const checkFilter = async () => {
-    if (checkingFilter.value || !filterValid.value) return
+    if (!supportsFilters.value || checkingFilter.value || !filterValid.value) return
     if (filterCheckMode.value === 'specified' && (!Number.isSafeInteger(filterCheckMailId.value) || (filterCheckMailId.value ?? 0) <= 0)) {
         message.error(t('invalidMailId'))
         return
@@ -259,10 +266,12 @@ const testSettings = async () => {
     }
     testing.value = true
     try {
-        await props.testSettings({
+        const settings = {
             ...webhookSettings.value,
             ...(testMode.value === 'specified' ? { mail_id: testMailId.value } : {}),
-        })
+        }
+        if (!supportsFilters.value) delete settings.filter
+        await props.testSettings(settings)
         message.success(t('successTip'))
         showTestModal.value = false
     } catch (error) {
@@ -291,14 +300,14 @@ onMounted(async () => {
                 <n-button data-testid="webhook-component-show-test-modal" v-if="webhookSettings.enabled" @click="showTestModal = true" secondary>
                     {{ t('test') }}
                 </n-button>
-                <n-button data-testid="webhook-component-save-settings" class="mail-primary" @click="saveSettings" type="primary" :disabled="webhookSettings.enabled && !filterValid">
+                <n-button data-testid="webhook-component-save-settings" class="mail-primary" @click="saveSettings" type="primary" :disabled="supportsFilters && webhookSettings.enabled && !filterValid">
                     {{ t('save') }}
                 </n-button>
             </n-flex>
             <n-form-item-row :label="t('enable')">
                 <n-switch data-testid="webhook-component-webhook-settings-enabled" v-model:value="webhookSettings.enabled" :round="false" />
             </n-form-item-row>
-            <n-form-item-row v-show="webhookSettings.enabled" :label="t('filter')">
+            <n-form-item-row v-if="supportsFilters" v-show="webhookSettings.enabled" :label="t('filter')">
                 <div class="webhook-filter">
                     <FilterEditor v-model="webhookSettings.filter" :fields="fields" :operators="operators" allow-custom-fields
                         :is-field-allowed="isFieldAllowed" @validity-change="filterValid = $event" />
@@ -318,10 +327,10 @@ onMounted(async () => {
                     ]' />
                 </n-form-item-row>
                 <n-form-item-row label="HEADERS">
-                    <n-input data-testid="webhook-component-webhook-settings-headers" v-model:value="webhookSettings.headers" type="textarea" :autosize="{ minRows: 3 }" />
+                    <n-input data-testid="webhook-component-webhook-settings-headers" v-model:value="webhookSettings.headers" type="textarea" class="mail-multiline" autosize />
                 </n-form-item-row>
                 <n-form-item-row label="BODY">
-                    <n-input data-testid="webhook-component-webhook-settings-body" v-model:value="webhookSettings.body" type="textarea" :autosize="{ minRows: 3 }" />
+                    <n-input data-testid="webhook-component-webhook-settings-body" v-model:value="webhookSettings.body" type="textarea" class="mail-multiline" autosize />
                 </n-form-item-row>
             </div>
         </n-card>

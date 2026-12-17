@@ -131,7 +131,7 @@ onMounted(async () => {
 
 <template>
     <div>
-        <n-tabs type="segment">
+        <n-tabs v-visible-tab type="segment">
             <n-tab-pane name="address" :tab="t('address')">
                 <div class="address-table-scroll">
                     <n-data-table :columns="columns" :data="data" :bordered="false" embedded />

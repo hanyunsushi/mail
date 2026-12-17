@@ -1,6 +1,6 @@
 <script setup>
 import { ref, nextTick, useId } from 'vue'
-import { usePanel } from './panel'
+import { panelTarget, usePanel } from './panel'
 
 const props = defineProps({ options: Array, selected: [Number, String], label: String })
 const emit = defineEmits(['select'])
@@ -53,8 +53,8 @@ function select(key) {
   <span data-testid="design-mail-panel-toggle" ref="anchor" class="mail-trigger" @click="toggle" @keydown="move" @keydown.esc.stop="close(true)">
     <slot name="trigger" :expanded="open" :controls="id" />
   </span>
-  <Teleport to="body">
-    <div v-if="open" :id="id" ref="panel" class="mail-panel" :role="options ? 'menu' : undefined"
+  <Teleport v-if="open" :to="panelTarget(anchor)">
+    <div :id="id" ref="panel" class="mail-panel" :role="options ? 'menu' : undefined"
       :aria-label="label" @keydown.esc.stop.prevent="close(true)" @keydown="move">
       <template v-if="options">
         <button v-for="option in options" :key="option.key" class="mail-option" :class="{ 'mail-danger': option.danger }"

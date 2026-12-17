@@ -2,13 +2,13 @@
 import DotMatrix from './DotMatrix.vue'
 import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { usePanel } from './panel'
+import { panelTarget, usePanel } from './panel'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps({
   value: null, options: { type: Array, default: () => [] }, placeholder: String, size: String,
   multiple: Boolean, tag: Boolean, filterable: Boolean, clearable: Boolean, disabled: Boolean,
-  loading: Boolean, renderLabel: Function, inputProps: Object,
+  loading: Boolean, displayValue: String, renderLabel: Function, inputProps: Object,
   consistentMenuWidth: { type: Boolean, default: true },
 })
 const emit = defineEmits(['update:value', 'scroll'])
@@ -45,10 +45,24 @@ function close() {
   open.value = false
   search.value = ''
 }
-usePanel(anchor, panel, close, () => props.consistentMenuWidth)
+usePanel(anchor, panel, close, () => props.consistentMenuWidth, () => revealActive())
+function revealActive() {
+  const el = panel.value?.querySelector('[data-active]')
+  if (!el) return
+  if (el.offsetTop < panel.value.scrollTop) panel.value.scrollTop = el.offsetTop
+  else if (el.offsetTop + el.offsetHeight > panel.value.scrollTop + panel.value.clientHeight) {
+    panel.value.scrollTop = el.offsetTop + el.offsetHeight - panel.value.clientHeight
+  }
+}
 function focusOption(i) {
   active.value = i ?? -1
-  nextTick(() => panel.value?.querySelector('[data-active]')?.scrollIntoView?.({ block: 'nearest' }))
+  nextTick(revealActive)
+}
+function toggle() {
+  if (props.disabled) return
+  field.value?.focus({ preventScroll: true })
+  if (open.value && (!editable.value || !search.value)) close()
+  else show()
 }
 function show(back = false) {
   if (props.disabled || open.value) return
@@ -103,20 +117,23 @@ watch(rows, () => { if (open.value && !enabled.value.includes(active.value)) foc
   <!-- 选择下拉菜单。业务值留在内存，凭据和地址对象不写入 DOM 标识。 -->
   <div ref="anchor" class="mail-select" :class="attrs.class" :style="attrs.style"
     :data-testid="attrs['data-testid']" :data-disabled="disabled || undefined" :data-size="size"
-    @click="field?.focus(); open && !editable ? close() : show()">
+    @click="toggle">
     <template v-if="multiple">
       <button v-for="(item, i) in chosen" :key="i" type="button" class="mail-chip"
-        data-testid="remove-tag" :disabled="disabled" @click.stop="remove(item.value)">
+        data-testid="remove-tag" :aria-label="words[2] + ' ' + item.label" :disabled="disabled" @click.stop="remove(item.value)">
         <Label :option="item" /> ×
       </button>
     </template>
     <span class="mail-select-input">
-      <span v-if="!multiple && !search && chosen.length" class="mail-value"><Label :option="chosen[0]" /></span>
+      <span v-if="!multiple && !search && (chosen.length || displayValue)" class="mail-value" :title="chosen[0]?.label || displayValue">
+        <Label v-if="chosen.length" :option="chosen[0]" />
+        <template v-else>{{ displayValue }}</template>
+      </span>
       <input ref="field" v-model="search" v-bind="inputProps" type="text" autocomplete="off" role="combobox"
         data-testid="selector-input" :aria-label="attrs['aria-label'] || placeholder || words[0]"
         :aria-expanded="open" :aria-controls="open ? id : undefined"
         :aria-activedescendant="open && active >= 0 ? id + '-' + active : undefined"
-        :disabled="disabled" :readonly="!editable" :placeholder="chosen.length ? '' : (placeholder ?? words[0])"
+        :disabled="disabled" :readonly="!editable" :placeholder="chosen.length || displayValue ? '' : (placeholder ?? words[0])"
         @keydown="keydown" @input="show()" />
     </span>
     <button v-if="clearable && chosen.length" class="mail-clear" type="button" data-testid="clear-choice"
@@ -124,8 +141,8 @@ watch(rows, () => { if (open.value && !enabled.value.includes(active.value)) foc
     <DotMatrix v-else-if="loading" />
     <span v-else class="mail-chevron" aria-hidden="true" />
   </div>
-  <Teleport to="body">
-    <div v-if="open" :id="id" ref="panel" class="mail-panel" role="listbox" :aria-multiselectable="multiple"
+  <Teleport v-if="open" :to="panelTarget(anchor)">
+    <div :id="id" ref="panel" class="mail-panel" role="listbox" :aria-multiselectable="multiple"
       @mousedown.prevent @scroll="emit('scroll', $event)">
       <template v-for="(option, i) in rows" :key="i">
         <div v-if="option.group && option.group !== rows[i - 1]?.group" class="mail-group">{{ option.group }}</div>

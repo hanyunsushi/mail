@@ -1,4 +1,5 @@
 <script setup>
+import { useFormAction } from '@/design/form-action'
 import MailSelect from '@/design/MailSelect.vue'
 import { ref, onMounted, computed, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
@@ -45,7 +46,7 @@ const notification = useNotification()
 const router = useRouter()
 
 const {
-    jwt, loading, openSettings,
+    jwt, openSettings,
     showAddressCredential, userSettings, addressPassword
 } = useGlobalState()
 
@@ -82,61 +83,34 @@ const initLoginMethod = () => {
     }
 }
 
-const login = async () => {
-    if (loginMethod.value === 'password') {
-        // Password login
-        if (!loginAddress.value || !loginPassword.value) {
-            message.error(t('emailPasswordRequired'));
-            return;
-        }
-        try {
-            const res = await api.fetch('/api/address_login', {
-                method: 'POST',
-                body: JSON.stringify({
-                    email: loginAddress.value,
-                    password: await hashPassword(loginPassword.value),
-                    cf_token: loginCfToken.value
-                })
-            });
-            jwt.value = res.jwt;
-            await api.getSettings();
-            try {
-                await props.bindUserAddress();
-            } catch (error) {
-                message.error(`${t('bindUserAddressError')}: ${error.message}`);
-            }
-            await router.push(getRouterPathWithLang("/", locale.value));
-        } catch (error) {
-            message.error(error.message || "error");
-            loginTurnstileRef.value?.refresh?.();
-        }
-        return;
+const { pending, formError, submit } = useFormAction([
+    tabValue, loginMethod, loginAddress, loginPassword, credential, emailName, emailDomain,
+    subdomainMode, customSubdomain, expiryMode, expiresAt,
+])
+
+const login = () => submit(async () => {
+    const passwordLogin = loginMethod.value === 'password'
+    const token = credential.value
+    if (passwordLogin ? !loginAddress.value || !loginPassword.value : !token) {
+        formError.value = t(passwordLogin ? 'emailPasswordRequired' : 'credentialInput')
+        return
     }
-    if (!credential.value) {
-        message.error(t('credentialInput'));
-        return;
-    }
+    const credentials = passwordLogin
+        ? { email: loginAddress.value, password: await hashPassword(loginPassword.value) }
+        : { credential: token }
+    const res = await api.fetch(passwordLogin ? '/api/address_login' : '/open_api/credential_login', {
+        method: 'POST',
+        body: JSON.stringify({ ...credentials, cf_token: loginCfToken.value }),
+    })
+    jwt.value = passwordLogin ? res.jwt : token
+    await api.getSettings()
     try {
-        await api.fetch('/open_api/credential_login', {
-            method: 'POST',
-            body: JSON.stringify({
-                credential: credential.value,
-                cf_token: loginCfToken.value
-            })
-        });
-        jwt.value = credential.value;
-        await api.getSettings();
-        try {
-            await props.bindUserAddress();
-        } catch (error) {
-            message.error(`${t('bindUserAddressError')}: ${error.message}`);
-        }
-        await router.push(getRouterPathWithLang("/", locale.value));
+        await props.bindUserAddress()
     } catch (error) {
-        message.error(error.message || "error");
-        loginTurnstileRef.value?.refresh?.();
+        message.error(`${t('bindUserAddressError')}: ${error.message}`)
     }
-}
+    await router.push(getRouterPathWithLang("/", locale.value))
+}, () => loginTurnstileRef.value?.refresh?.())
 
 const { locale, t } = useScopedI18n('views.common.Login')
 
@@ -183,42 +157,38 @@ const generateName = async () => {
 
 const expiryEnabled = computed(() => props.enableExpiry && openSettings.value.enableAddressExpiry);
 
-const newEmail = async () => {
-    try {
-        let expiryPayload = {};
-        if (expiryEnabled.value) {
-            expiryPayload = resolveExpiryPayload(expiryMode.value, expiresAt.value);
-            if (!expiryPayload) {
-                message.error(t('invalidExpiryDateTime'));
-                return;
-            }
+const newEmail = () => submit(async () => {
+    let expiryPayload = {};
+    if (expiryEnabled.value) {
+        expiryPayload = resolveExpiryPayload(expiryMode.value, expiresAt.value);
+        if (!expiryPayload) {
+            formError.value = t('invalidExpiryDateTime');
+            return;
         }
-        // If custom names are disabled, send empty name to trigger backend auto-generation
-        const nameToSend = openSettings.value.disableCustomAddressName ? "" : emailName.value;
-        const domainToSend = subdomainMode.value === "custom"
-            ? `${customSubdomain.value.trim()}.${emailDomain.value}`
-            : emailDomain.value;
-        const res = await props.newAddressPath(
-            nameToSend,
-            domainToSend,
-            cfToken.value,
-            subdomainMode.value === "random",
-            expiryPayload
-        );
-        jwt.value = res["jwt"];
-        addressPassword.value = res["password"] || '';
-        await api.getSettings();
-        await router.push(getRouterPathWithLang("/", locale.value));
-        showAddressCredential.value = true;
-        try {
-            await props.bindUserAddress();
-        } catch (error) {
-            message.error(`${t('bindUserAddressError')}: ${error.message}`);
-        }
-    } catch (error) {
-        message.error(error.message || "error");
     }
-};
+    // If custom names are disabled, send empty name to trigger backend auto-generation
+    const nameToSend = openSettings.value.disableCustomAddressName ? "" : emailName.value;
+    const domainToSend = subdomainMode.value === "custom"
+        ? `${customSubdomain.value.trim()}.${emailDomain.value}`
+        : emailDomain.value;
+    const res = await props.newAddressPath(
+        nameToSend,
+        domainToSend,
+        cfToken.value,
+        subdomainMode.value === "random",
+        expiryPayload
+    );
+    jwt.value = res["jwt"];
+    addressPassword.value = res["password"] || '';
+    await api.getSettings();
+    await router.push(getRouterPathWithLang("/", locale.value));
+    showAddressCredential.value = true;
+    try {
+        await props.bindUserAddress();
+    } catch (error) {
+        message.error(`${t('bindUserAddressError')}: ${error.message}`);
+    }
+})
 
 const openRedeemPage = async () => {
     await router.push(getRouterPathWithLang('/redeem', locale.value));
@@ -288,22 +258,22 @@ onMounted(async () => {
         <n-alert v-if="userSettings.user_email" :show-icon="false" :bordered="false" closable>
             <span>{{ t('bindUserInfo') }}</span>
         </n-alert>
-        <n-tabs v-if="openSettings.fetched" v-model:value="tabValue" size="large" justify-content="space-evenly">
+        <n-tabs v-visible-tab v-if="openSettings.fetched" v-model:value="tabValue" size="large" justify-content="space-evenly">
             <n-tab-pane name="signin" :tab="loginAndBindTag">
                 <n-form>
                     <div v-if="loginMethod === 'password'">
                         <n-form-item-row :label="t('email')" required>
-                            <n-input data-testid="mailbox-address" v-model:value="loginAddress" :input-props="{ autocomplete: 'username' }" />
+                            <n-input data-testid="mailbox-address" v-model:value="loginAddress" :disabled="pending" :input-props="{ autocomplete: 'username' }" />
                         </n-form-item-row>
                         <n-form-item-row :label="t('password')" required>
-                            <n-input data-testid="mailbox-password" v-model:value="loginPassword" :input-props="{ autocomplete: 'current-password' }" type="password" show-password-on="click"
+                            <n-input data-testid="mailbox-password" v-model:value="loginPassword" :disabled="pending" :input-props="{ autocomplete: 'current-password' }" type="password" show-password-on="click"
                                 @keyup.enter="login" />
                         </n-form-item-row>
                     </div>
 
                     <div v-else>
                         <n-form-item-row :label="t('credential')" required>
-                            <n-input data-testid="mailbox-credential" v-model:value="credential" type="textarea" :autosize="{ minRows: 3 }" />
+                            <n-input data-testid="mailbox-credential" :disabled="pending" @keydown.ctrl.enter.prevent="login" @keydown.meta.enter.prevent="login" v-model:value="credential" type="textarea" class="mail-multiline" autosize />
                         </n-form-item-row>
                     </div>
 
@@ -311,14 +281,15 @@ onMounted(async () => {
                         v-model:value="loginCfToken" />
 
                     <div class="switch-login-button">
-                        <n-button data-testid="common-login-login-method" v-if="openSettings?.enableAddressPassword && !openSettings.addressPasswordLoginOnly"
+                        <n-button data-testid="common-login-login-method" :disabled="pending" v-if="openSettings?.enableAddressPassword && !openSettings.addressPasswordLoginOnly"
                             @click="loginMethod === 'password' ? loginMethod = 'credential' : loginMethod = 'password'"
                             type="info" quaternary size="tiny">
                             {{ loginMethod === 'password' ? t('credentialLogin') : t('passwordLogin') }}
                         </n-button>
                     </div>
 
-                    <n-button class="mail-primary" data-testid="mailbox-login" @click="login" :loading="loading" type="primary" block secondary strong>
+                    <p v-if="formError" class="mail-form-error" role="alert">{{ formError }}</p>
+                    <n-button class="mail-primary" data-testid="mailbox-login" @click="login" :disabled="pending" type="primary" block secondary strong>
                         <template #icon>
                             <n-icon :component="EmailOutlined" />
                         </template>
@@ -355,7 +326,7 @@ onMounted(async () => {
                             style="margin-bottom: 10px;">
                             {{ t('generateName') }}
                         </n-button>
-                        <n-input-group>
+                        <n-input-group class="mail-domain-group">
                             <n-input-group-label v-if="addressPrefix">
                                 {{ addressPrefix }}
                             </n-input-group-label>
@@ -395,8 +366,9 @@ onMounted(async () => {
                             </div>
                         </n-form-item-row>
                         <Turnstile v-model:value="cfToken" />
-                        <n-button class="mail-primary" data-testid="create-mailbox" type="primary" block secondary strong @click="newEmail" :loading="loading"
-                            :disabled="(subdomainMode === 'custom' && !customSubdomain.trim()) || (expiryEnabled && expiryMode === 'custom' && !expiresAt)">
+                        <p v-if="formError" class="mail-form-error" role="alert">{{ formError }}</p>
+                        <n-button class="mail-primary" data-testid="create-mailbox" type="primary" block secondary strong @click="newEmail"
+                            :disabled="pending || (subdomainMode === 'custom' && !customSubdomain.trim()) || (expiryEnabled && expiryMode === 'custom' && !expiresAt)">
                             <template #icon>
                                 <n-icon :component="NewLabelOutlined" />
                             </template>

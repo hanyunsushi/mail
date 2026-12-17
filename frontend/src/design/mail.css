@@ -22,7 +22,7 @@
 body {margin:0; background:var(--paper); color:var(--ink); font-family:var(--body)}
 ::selection {background:color-mix(in srgb,var(--ink) 16%,transparent)}
 .mail-app {padding-inline:env(safe-area-inset-left) env(safe-area-inset-right); padding-bottom:env(safe-area-inset-bottom)}
-.mail-app .main {display:flex;flex-direction:column;min-height:100dvh;text-align:center;min-width:0}
+.mail-app .main {display:flex;flex-direction:column;min-height:calc(100dvh - var(--bar) - env(safe-area-inset-bottom));text-align:center;min-width:0}
 .mail-workspace {flex:1; min-width:0; padding:24px var(--gap) 40px}
 .mail-app .side {height:100dvh}
 .mail-app .n-grid,.mail-app .n-grid > * {min-width:0}
@@ -61,7 +61,7 @@ body .n-checkbox-box .n-checkbox-box__border {border-radius:50%}
 /* 纯文本按钮 / 删除按钮 / 强调按钮。次要操作只变前景色。 */
 body .n-button {
   font:400 13px/20px var(--body); min-height:var(--hit); height:auto;
-  max-width:100%;padding:6px 10px; border:0; border-radius:8px; color:var(--ink);
+  max-width:100%;padding:6px 10px;box-sizing:border-box; border:0; border-radius:8px; color:var(--ink);
   background:transparent; box-shadow:none; transition:color .3s ease,background-color .3s ease;
 }
 body .n-button .n-button__content {font-weight:inherit;gap:4px;min-width:0;white-space:normal;overflow-wrap:anywhere}
@@ -71,22 +71,36 @@ body .n-button.n-button--error-type {color:var(--error)}
 body .n-button.n-button--error-type:not(:disabled):is(:hover,:active) {color:color-mix(in srgb,var(--error) 76%,var(--ink))}
 body .n-button.mail-primary,body .n-button.address-copy {font-weight:500;color:var(--paper);background:var(--ink)}
 body .n-button.mail-primary:not(:disabled):is(:hover,:active,:focus-visible),body .n-button.address-copy:not(:disabled):is(:hover,:active,:focus-visible) {color:var(--paper);background:var(--raised)}
-body .mail-auth-form .n-button.mail-primary,body .n-button.address-copy {border-radius:18px}
-body .n-button:disabled {cursor:not-allowed;opacity:.42}
+body .mail-auth-form .n-button.mail-primary,body .n-button.address-copy,body .n-dialog .n-button.mail-primary {border-radius:18px}
+body .n-button:is(:disabled,.n-button--disabled) {cursor:not-allowed;opacity:.48}
 body :is(.n-button,.mail-option,.mail-brand,.mail-chip,.mail-clear):focus-visible {outline:2px solid var(--ink);outline-offset:2px}
-body .mail-nav .n-button {white-space:nowrap;padding-inline:6px;border-radius:12px}
+body .mail-nav .n-button {white-space:nowrap;padding:0 6px;height:var(--hit);border-radius:12px}
 body .mail-nav .n-button__content {white-space:nowrap}
 body .n-data-table-td .n-button:not(.mail-primary) {padding-inline:4px}
 body .n-input-group {align-items:stretch;max-width:100%;min-width:0}
 body .n-input-group > .n-input {min-width:0}
+body .n-input-group > .n-input-group-label {max-width:50%;overflow-wrap:anywhere;white-space:normal;line-height:1.3;height:auto}
 body .n-input-group > .n-button.mail-primary {border-radius:0 18px 18px 0;flex:none}
 body .n-input-group > .mail-select:last-child {border-radius:0 18px 18px 0}
 body .n-input-group > .n-input-group-label {display:flex;align-items:center}
 body .n-input .n-input__input-el,body .n-input .n-input__textarea-el {font-family:var(--body)}
+body .n-input:not(.n-input-number .n-input,.n-pagination .n-input) {text-align:start}
+body .n-input .n-input__placeholder {color:var(--muted);opacity:.82}
 /* 二级切换路由 / 路由切换组件 */
 body .n-tabs .n-tabs-tab {font-weight:500;font-size:13px;line-height:20px;min-height:var(--hit);box-sizing:border-box}
-body .n-tabs .n-tabs-bar {height:2px}
-body .n-tabs.n-tabs--card-type > .n-tabs-nav .n-tabs-nav-scroll-content {background:var(--track);border-radius:16px;padding:4px;gap:2px}
+body .n-tabs .n-tabs-nav:is(.n-tabs-nav--top,.n-tabs-nav--bottom) .n-tabs-bar {height:2px}
+body .n-tabs.n-tabs--card-type > .n-tabs-nav .n-tabs-nav-scroll-content {padding:4px;gap:2px}
+body .n-tabs.n-tabs--card-type > .n-tabs-nav .n-tabs-nav-scroll-wrapper {background:var(--track);border-radius:16px}
+body .n-tabs.n-tabs--card-type > .n-tabs-nav {--n-tab-border-color:transparent!important}
+body .n-tabs.n-tabs--card-type > .n-tabs-nav :is(.n-tabs-nav__prefix,.n-tabs-nav__suffix,.n-tabs-pad,.n-tabs-tab-wrapper,.n-tabs-scroll-padding) {border:0!important}
+body .n-tabs .n-tabs-tab:focus-visible {outline:2px solid var(--ink);outline-offset:-2px}
+body .n-tabs .v-x-scroll {
+  --start:0px; --end:0px;
+  mask-image:linear-gradient(to right,transparent,#000 var(--start),#000 calc(100% - var(--end)),transparent);
+  scrollbar-width:none;
+}
+body .n-tabs .v-x-scroll[data-more-before] {--start:14px}
+body .n-tabs .v-x-scroll[data-more-after] {--end:14px}
 body .n-tabs.n-tabs--card-type > .n-tabs-nav .n-tabs-tab {background:transparent;border:0;border-radius:12px;padding:6px 14px;margin:0}
 body .n-tabs.n-tabs--card-type > .n-tabs-nav .n-tabs-tab--active {background:var(--paper)!important;color:var(--ink)!important}
 body .n-tabs.n-tabs--card-type > .n-tabs-nav .n-tabs-tab-pad {display:none}
@@ -116,9 +130,17 @@ body .n-tabs.n-tabs--card-type > .n-tab-pane {padding-top:20px}
 .mail-auth-form .n-form .n-button--block {min-height:44px}
 .mail-auth-form .n-input-group {margin-block:6px 20px}
 .mail-auth-form .n-tab-pane {padding-top:24px!important}
-.mail-auth-form .n-form p {font-size:13px;color:var(--muted);margin:2px 0;overflow-wrap:anywhere}
+.mail-auth-form .n-form p:not(.mail-form-error) {font-size:13px;color:var(--muted);margin:2px 0;overflow-wrap:anywhere}
 .mail-auth-form .n-form .switch-login-button {margin:0 0 10px;justify-content:flex-end}
 .mail-auth-form .n-divider {margin:14px 0}
+.mail-auth-form .user-auth .reset-link {display:flex;margin:8px auto 0}
+.mail-auth-form .n-form-item-blank {width:100%}
+.mail-auth-form .n-form-item-row {max-width:100%}
+.mail-auth-form h1 {overflow-wrap:anywhere}
+body .n-dialog .n-dialog__action {gap:8px;flex-wrap:wrap}
+body .n-dialog .n-dialog__content {overflow-wrap:anywhere}
+body :is(.n-modal,.n-dialog) {max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+body .n-modal.n-card {border-radius:18px;border:1px solid var(--line);box-shadow:0 4px 16px #00000029}
 .mail-app:has(.mail-auth) .footer-divider {display:none}
 /* 下拉选择菜单 / 悬浮下拉菜单 */
 .mail-panel {
@@ -155,8 +177,14 @@ body .n-tabs.n-tabs--card-type > .n-tab-pane {padding-top:20px}
   padding:0;outline:0;color:inherit;background:none;font:inherit;min-height:22px;cursor:inherit
 }
 .mail-select-input input:not(:read-only) {cursor:text}
+.mail-select:not([data-disabled]) .mail-select-input:has(.mail-value) input:not(:focus) {caret-color:transparent}
+.mail-select input::placeholder {color:var(--muted);opacity:.9}
+.mail-select .mail-clear {margin-block:-4px;width:max(24px,var(--hit));height:var(--hit)}
+.mail-select .mail-chip {min-height:26px}
+.mail-panel .mail-option {min-width:0;max-width:100%}
+.mail-panel .mail-option > span {min-width:0;overflow-wrap:anywhere}
 .mail-value {position:absolute;inset-inline:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
-.mail-value:has(+ input:focus:not(:read-only)) {opacity:.5}
+.mail-value:has(+ input:focus[aria-expanded=true]:not(:read-only)) {opacity:.6}
 .mail-clear,.mail-chip {font:inherit;background:none;border:0;color:inherit;cursor:pointer;padding:0}
 .mail-chip {background:var(--track);border-radius:8px;padding:2px 6px;overflow-wrap:anywhere;max-width:100%}
 .mail-clear {width:20px;font-size:18px}
@@ -189,9 +217,16 @@ body .n-base-loading:has(.n-base-loading__icon):not(:has(.n-base-loading__placeh
 }
 @keyframes mail-pulse {0%,100% {opacity:.3} 50% {opacity:1}}
 body:has(.mail-app.is-busy) .n-base-loading:has(.n-base-loading__icon):not(:has(.n-base-loading__placeholder))::after,
-body:has(.mail-app.is-busy) .mail-select .mail-dots {visibility:hidden}
-body:has(.n-modal-container .n-button--loading) .mail-loading {display:none}
+body:has(.mail-app.is-busy) :is(.mail-select,.mail-panel) .mail-dots {visibility:hidden}
+body:has(.n-modal-container :is(.n-button--loading,[data-testid="admin-login"],[data-testid="header-auth-func"])) .mail-loading {display:none}
 body:has(.n-modal-container .n-button--loading) .n-modal-container .n-button .n-base-loading::after {visibility:visible}
+/* 返回顶部。空间不足时放在页尾，不覆盖发送、保存或表格操作。 */
+#mail-page-end {display:flex;justify-content:center}
+#mail-page-end .n-back-top:focus-visible {outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:1120px) {
+  #mail-page-end .n-back-top {position:static;margin-bottom:16px}
+}
+body:has(.composer-page) #mail-page-end .n-back-top {position:static;margin-bottom:16px}
 /* 响应式 / 页面滚动条 */
 @media (min-width:769px) {html {scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--line) transparent}}
 @media (pointer:coarse) {
@@ -220,20 +255,13 @@ body:has(.n-modal-container .n-button--loading) .n-modal-container .n-button .n-
 }
 /* 分页 / 展示信息模块 */
 .mail-panel .mail-option.mail-danger {color:var(--error)}
-.n-pagination .n-pagination-suffix {display:flex;align-items:center;gap:6px}
 .mail-select.mail-page-size {width:118px;flex:none;font-size:13px}
-.n-pagination-prefix {white-space:nowrap}
 .mail-page-size .mail-select-input {flex:1 0 60px}
 .mail-empty {min-height:180px;justify-content:center;padding-block:26px}
 .n-switch.n-switch--active .n-switch__rail {color:var(--paper)}
 .n-switch.n-switch--active .n-switch__checked {color:var(--paper)}
-.n-switch:not(.n-switch--active) .n-switch__rail {background-color:var(--track)}
+.n-switch:not(.n-switch--active) .n-switch__rail {background-color:var(--track);box-shadow:inset 0 0 0 1px var(--line)}
 .n-switch:not(.n-switch--active) .n-switch__unchecked {color:var(--muted)}
-body .address-row .address-select {flex:1 1 220px;max-width:420px}
-
-body .n-tabs.n-tabs--card-type > .n-tabs-nav .n-tabs-pad {border:0}
-body .n-tabs.n-tabs--card-type > .n-tabs-nav .n-tabs-nav-scroll-wrapper {border-radius:16px}
-body .n-tabs.n-tabs--card-type > .n-tabs-nav .n-tabs-tab-wrapper {border:0}
 
 /* 填写框。透明查询动作不占据输入框右侧的圆角。 */
 body .n-input-group:has(> .n-button:last-child:not(.mail-primary)) > .n-input:nth-last-child(2) {border-start-end-radius:18px!important;border-end-end-radius:18px!important}
@@ -241,5 +269,169 @@ body .n-input-group:has(> .n-button:last-child:not(.mail-primary)) > .n-input:nt
 .mail-panel .mail-option.mail-danger:is(:hover,:focus-visible) {background:none;color:color-mix(in srgb,var(--error) 76%,var(--ink))}
 @media (width < 480px) {
   .mail-app .address-row .mail-select {flex-basis:100%;max-width:100%}
-  .mail-nav .header-locale-button .n-button__content {max-width:106px;text-overflow:ellipsis;overflow:hidden}
+  .mail-nav .locale-name {white-space:nowrap}
+}
+/* 展示信息模块 / 分页。宽表的横向滚动限制在内容内，操作列固定在右。 */
+body .mail-table {min-width:0;width:100%;text-align:left;--n-th-padding:12px;--n-td-padding:12px}
+body .mail-table .n-data-table-wrapper {border-radius:18px;overflow:hidden}
+body .mail-table .n-data-table-th {vertical-align:middle;overflow-wrap:break-word}
+body .mail-table .n-data-table-th__title {word-break:normal}
+body .mail-table .n-data-table-td {line-height:1.55;vertical-align:middle}
+body .n-data-table :is(.n-data-table-th--fixed-right,.n-data-table-td--fixed-right)::before {
+  width:1px!important;left:-1px!important;box-shadow:none!important;background:var(--line)
+}
+body .mail-table .n-data-table-th--fixed-right,body .mail-table .n-data-table-td--fixed-right {text-align:center}
+body .mail-table--compact .mail-action-name {display:none}
+body .mail-table--compact .n-button.mail-row-action .n-button__icon {margin:0}
+body .mail-table--compact .n-data-table-th--fixed-right {padding-inline:4px;font-size:12px;hyphens:auto}
+body .mail-table--compact .n-data-table-td--fixed-right {padding-inline:4px}
+body .mail-table .n-data-table-th--selection,body .mail-table .n-data-table-td--selection {padding-inline:0}
+body .mail-table .n-data-table-th__title {hyphens:auto}
+body .n-data-table .n-data-table-td--fixed-right {background:var(--paper)}
+body .n-data-table tr:nth-child(even) .n-data-table-td--fixed-right {background:var(--surface)}
+body .mail-table .mail-row-action {white-space:nowrap;min-width:var(--hit)}
+body .mail-table .n-data-table-empty {min-height:180px;display:grid;place-items:center}
+body .n-data-table .n-tag {max-width:100%;height:auto;min-height:24px;white-space:normal}
+body .n-data-table .n-tag__content {white-space:normal;overflow-wrap:anywhere}
+body .mail-app .n-input-group .n-button:not(.mail-primary) {flex:none;max-width:40%;margin-inline-start:4px}
+body .mail-app .n-input-group .n-input__input-el {text-align:start}
+body .mail-workspace .n-card .n-card-header {padding:16px 18px 12px;min-width:0}
+body .mail-workspace .n-card .n-card__content {padding:14px 18px 18px}
+body .n-card-header__main {min-width:0;overflow-wrap:anywhere}
+body .n-card-header__extra {max-width:100%;min-width:0}
+body .composer-card .n-card-header {flex-wrap:wrap;gap:8px 16px}
+body .composer-card .n-card-header__extra .n-tag {
+  max-width:100%;white-space:normal;height:auto;min-height:26px;overflow-wrap:anywhere;
+  background:var(--track);color:var(--ink);padding:4px 10px;line-height:1.45;border-radius:10px;font-size:13px
+}
+.composer-card .n-tag__content {white-space:normal;overflow-wrap:anywhere}
+.composer-card :is(.editor-controls,.format-options,.composer-actions) {min-width:0;flex-wrap:wrap;gap:6px}
+body .composer-card .format-options {height:auto;gap:2px;border-radius:14px;padding:3px;background:var(--track)}
+body .composer-card .format-options .n-radio-button {
+  background:none;border:0;min-width:0;white-space:normal;height:auto;padding-inline:10px;
+  min-height:var(--hit);display:flex;align-items:center;justify-content:center;line-height:1.45;font-size:13px
+}
+body .composer-card .format-options .n-radio-button__state-border {display:none}
+body .composer-card .format-options .n-radio-button:has(:focus-visible) {outline:2px solid var(--ink);outline-offset:1px}
+body .composer-card .rich-editor {
+  background:var(--paper);
+  --w-e-textarea-bg-color:var(--paper);--w-e-textarea-color:var(--ink);
+  --w-e-textarea-border-color:var(--line);--w-e-textarea-slight-color:var(--muted);
+  --w-e-textarea-slight-bg-color:var(--surface);--w-e-textarea-slight-border-color:var(--line);
+  --w-e-toolbar-color:var(--ink);--w-e-toolbar-bg-color:var(--paper);--w-e-toolbar-border-color:var(--line);
+  --w-e-toolbar-active-color:var(--ink);--w-e-toolbar-active-bg-color:var(--track);
+  --w-e-modal-button-bg-color:var(--surface);--w-e-modal-button-border-color:var(--line);
+}
+body .composer-card .n-radio-button__label {width:auto;overflow-wrap:anywhere}
+body .composer-card .format-options .n-radio-button.n-radio-button--checked {background:var(--ink);color:var(--paper);border-radius:12px}
+body .composer-card .n-radio-group__splitor {display:none}
+/* 复制栏 / 展示信息模块。当前地址允许换行，不截去域名。 */
+.mail-address-bar {background:var(--surface);border-radius:18px;padding:14px 18px;margin-bottom:16px}
+body .address-row .address-select {flex:1 1 220px;min-width:0;max-width:none;text-align:start}
+body .address-select .mail-select-input:has(.mail-value) {display:grid;grid-template-columns:minmax(0,1fr)}
+body .address-select .mail-select-input :is(.mail-value,input) {grid-area:1/1}
+body .address-select .mail-value {position:static;white-space:normal;overflow-wrap:anywhere}
+body .address-select .mail-value span {white-space:normal!important;overflow-wrap:anywhere}
+body .address-select .mail-value > span {align-items:baseline!important}
+body .address-select .mail-select-input input {min-width:0;position:relative}
+body .mail-address-bar .address-row {gap:8px!important}
+body .mail-address-bar .address-copy {padding-inline:14px}
+/* 展示卡片。相同收发列表几何、触控与阅读分区。 */
+.mail-reader {min-width:0;max-width:100%;text-align:left}
+.mail-tools {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;min-width:0}
+.mail-reader .mail-tools .mail-pages {margin:0;flex:1 1 320px;justify-content:flex-start}
+.mail-reader .mail-tools .mail-pages-track {max-width:416px}
+.mail-tools .mail-filter {flex:1 1 160px;max-width:240px;min-width:0}
+.mail-tools.mobile-tools {justify-content:space-between;gap:4px;margin-bottom:10px}
+.mail-reader .mobile-tools .mail-pages {flex:0 0 auto}
+.mail-tools .refresh-control {display:flex;align-items:center;gap:8px;min-height:var(--hit);cursor:pointer;font:400 13px/1.4 var(--body);font-variant-numeric:tabular-nums}
+.mail-tools .refresh-control .n-switch {margin:0}
+.mail-tools .refresh-group {display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between;max-width:100%}
+.mobile-tools .refresh-group {flex:1 1 auto}
+.mobile-tools .refresh-control {min-width:0;flex:1 1 100px;overflow-wrap:anywhere}
+.mobile-filter {margin-bottom:12px}
+.mail-reader .n-split {height:clamp(380px,calc(100dvh - var(--bar) - 248px),960px);min-width:0}
+.mail-reader .n-split-pane-2 {display:flex;flex-direction:column;min-height:0;min-width:0}
+.mail-reader .n-split-pane-1 {min-width:0}
+.mail-reader .n-split .mail-list-scroll {height:100%;overflow:auto;overscroll-behavior:contain}
+.mail-reader .mail-stepper {padding:0 0 8px;flex:none}
+.mail-reader .mail-item {overflow:auto;min-height:0;flex:1;overscroll-behavior:contain}
+.mail-reader .mail-item:has(.n-result) .n-card__content {display:grid;place-items:center}
+.split-handle {height:100%;display:flex;align-items:center;justify-content:center}
+.split-handle__grip {height:32px;width:3px;border-radius:2px;background:var(--line);transition:background-color .2s}
+.split-handle:hover .split-handle__grip {background:var(--muted)}
+.mail-list-compact {border-radius:18px;overflow:hidden}
+.mail-list-compact .n-list {background:var(--surface);padding:4px}
+body .mail-list-compact .n-list-item {
+  padding:12px 14px;border-radius:14px;height:auto;cursor:pointer;
+  background:transparent;position:relative;transition:background-color .18s var(--curve)
+}
+.mail-list-compact .n-list-item__main {min-width:0;max-width:100%}
+.mail-list-compact .n-list-item__divider {display:none}
+body .mail-list-compact .n-list-item.overlay {background:var(--paper);box-shadow:0 1px 5px #00000012}
+body .mail-list-compact .n-list-item:not(.overlay):hover {background:var(--track)}
+body .mail-list-compact .n-list-item:focus-visible {outline:2px solid var(--ink);outline-offset:-2px}
+.mail-list-compact .mail-summary-subject .n-text {font-weight:400}
+.mail-list-compact .mail-list-unread .mail-summary-subject .n-text {font-weight:600}
+.mail-list-compact .mail-summary-date {white-space:nowrap}
+.mail-list-compact .mail-summary .mail-summary-muted {color:var(--muted)}
+.mail-list-compact .n-list-item:not(.overlay) + .n-list-item:not(.overlay)::before {content:"";position:absolute;top:0;inset-inline:14px;border-top:1px solid var(--line)}
+/* 填写框。镜像与正文同步设置行高，避免首次测量后回写尺寸触发 WebKit 二次排版。 */
+body .mail-multiline .n-input__textarea-mirror {min-height:calc(3lh + 2 * var(--n-padding-vertical))}
+body .compose-textarea :is(.n-input__textarea-el,.n-input__placeholder,.n-input__textarea-mirror) {line-height:1.7;text-align:start}
+body .compose-textarea .n-input__textarea-mirror {
+  min-height:calc(14lh + 2 * var(--n-padding-vertical));
+  max-height:calc(24lh + 2 * var(--n-padding-vertical));
+}
+/* 提示信息 / 悬浮菜单按钮。阅读抽屉遵循可视高度并隔离滚动。 */
+body .mail-sheet {max-height:calc(100dvh - env(safe-area-inset-top));overscroll-behavior:contain}
+body .mail-sheet .n-drawer-header {box-sizing:border-box;max-width:100%;align-items:center;padding:12px 16px}
+body .mail-sheet .n-drawer-header__main {min-width:0;max-height:24dvh;overflow:auto;overflow-wrap:anywhere;line-height:1.4}
+body .mail-sheet .n-drawer-header__close {width:var(--hit);height:var(--hit);flex-shrink:0}
+body .mail-sheet .n-drawer-body-content-wrapper {padding:16px 16px calc(20px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+.mail-content-renderer {container:mail-body / inline-size}
+.mail-actions .n-button {padding-inline:7px}
+@container mail-body (width < 336px) {
+  body .mail-actions .mail-forward {display:none}
+}
+@container mail-body (max-width: 540px) {
+  body .mail-actions .n-button {width:var(--hit);height:var(--hit);padding:0}
+  body .mail-actions .n-button__icon {margin:0;font-size:18px}
+  body .mail-actions .n-button__content {width:1px;height:1px;position:absolute;overflow:hidden;clip-path:inset(50%)}
+}
+@media (max-width:768px) {
+  body .mail-workspace .n-card .n-card-header {padding:14px 14px 10px}
+  body .mail-workspace .n-card .n-card__content {padding:12px 14px 14px}
+  .mail-address-bar {padding:12px;margin-bottom:12px}
+  body .mail-address-bar .address-select {flex-basis:100%}
+  body .mail-table .n-data-table-td,body .mail-table .n-data-table-th {padding:10px}
+  .mail-tools.mobile-tools .n-button {padding-inline:4px}
+  .mail-reader .n-split {height:clamp(320px,calc(100dvh - 280px),760px)}
+}
+@media (max-width:360px) {
+  body .mail-nav .header-locale-button .locale-name {display:none}
+  .mail-auth-form h1 {font-size:30px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .mail-list-compact .n-list-item,.split-handle__grip {transition:none}
+}
+
+/* 填写框 / 选择下拉菜单。域名和本地名称在窄容器下分成两行，保留前缀与 @。 */
+body .mail-domain-group {container:domain / inline-size;flex-wrap:wrap}
+body .mail-domain-group > .mail-select {flex:1 1 0;width:auto}
+body .mail-domain-group > .n-input {flex:1 1 0}
+body :is(.mail-domain-group,.translation-language-select,.mail-address-select) .mail-value {position:static;white-space:normal;overflow-wrap:anywhere}
+body :is(.mail-domain-group,.translation-language-select,.mail-address-select) .mail-select-input:has(.mail-value) {display:grid;grid-template-columns:minmax(0,1fr)}
+body :is(.mail-domain-group,.translation-language-select,.mail-address-select) .mail-select-input :is(.mail-value,input) {grid-area:1/1;min-width:0}
+@container domain (max-width:380px) {
+  body .mail-app .mail-domain-group > .n-input {flex:1 0 50%;border-end-end-radius:18px!important;border-start-end-radius:18px!important}
+  body .mail-app .mail-domain-group > .n-input :is(.n-input__border,.n-input__state-border) {border-end-end-radius:18px!important;border-start-end-radius:18px!important}
+  body .mail-app .mail-domain-group > .mail-select {flex:1 0 70%;margin-top:8px}
+  body .mail-app .mail-domain-group > .n-input-group-label:has(+ .mail-select) {border-radius:18px 0 0 18px;margin-top:8px;margin-left:0}
+}
+body .mail-select.mail-page-size .mail-value {font-size:13px}
+body .mail-table .mail-pages-count {text-align:start}
+.mail-form-error {margin:6px 0 14px;color:color-mix(in srgb,var(--error) 75%,var(--ink));font:400 13px/1.6 var(--body);text-align:start;overflow-wrap:anywhere}
+@media (width < 430px) {
+  html[lang="pt-BR"] .header-locale-button .locale-name {display:none}
 }

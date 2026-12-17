@@ -15,12 +15,12 @@ import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import Login from '../common/Login.vue'
 import AccountSettings from './AccountSettings.vue'
-import { processItem } from '../../utils/email-parser'
+import { processItem, releaseAttachments } from '../../utils/email-parser'
 import MailContentRenderer from '../../components/MailContentRenderer.vue'
 import AddressSelect from '../../components/AddressSelect.vue'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 
-const { jwt, settings, useSimpleIndex, showAddressCredential, openSettings, loading } = useGlobalState()
+const { jwt, settings, useSimpleIndex, showAddressCredential, openSettings, loading, beginRequest } = useGlobalState()
 const message = useMessage()
 
 // 邮件数据
@@ -30,7 +30,8 @@ const currentMail = ref(null)
 const mailTranslation = ref(null)
 watch(() => currentMail.value?.id, () => { mailTranslation.value = null; })
 const showAccountSettingsCard = ref(false)
-const accountSettingsCard = ref(null)
+let disposed = false
+let generation = 0
 const currentAutoRefreshInterval = ref(60)
 const timer = ref(null)
 
@@ -47,22 +48,31 @@ const copyAddress = async () => {
         await navigator.clipboard.writeText(settings.value.address)
         message.success(t('addressCopied'))
     } catch (error) {
-        message.error('复制失败')
+        message.error(t('copyFailed'))
     }
 }
 
 // 获取邮件数据
 const fetchMails = async () => {
-    if (!settings.value.address) return
+    if (!settings.value.address || disposed) return
+    const request = ++generation
+    const finish = beginRequest()
     try {
         const { results, count } = await api.fetch(`/api/mails?limit=1&offset=${currentPage.value - 1}`)
-        totalCount.value = count > 0 ? count : totalCount.value;
-        const rawMail = results && results.length > 0 ? results[0] : null
-        currentMail.value = rawMail ? await processItem(rawMail) : null
+        if (request !== generation) return
+        const mail = results?.length ? await processItem(results[0]) : null
+        if (request !== generation) {
+            releaseAttachments(mail)
+            return
+        }
+        if (currentPage.value === 1 || count > 0) totalCount.value = count ?? 0
+        releaseAttachments(currentMail.value)
+        currentMail.value = mail
         return true
-    } catch (error) {
-        console.error('Failed to fetch mails:', error)
-        message.error('获取邮件失败')
+    } catch {
+        if (request === generation) message.error(t('fetchFailed'))
+    } finally {
+        finish()
     }
 }
 
@@ -90,11 +100,12 @@ const deleteMail = async () => {
     try {
         await api.fetch(`/api/mails/${currentMail.value.id}`, { method: 'DELETE' });
         message.success(t('deleteSuccess'));
+        releaseAttachments(currentMail.value)
         currentMail.value = null;
         await refreshMails();
     } catch (error) {
         console.error('Failed to delete mail:', error);
-        message.error('删除邮件失败');
+        message.error(t('deleteFailed'));
     }
 }
 
@@ -118,31 +129,29 @@ const isFirstPage = computed(() => currentPage.value === 1)
 const prevPage = async () => {
     if (canGoPrev.value) {
         currentPage.value--
+        await fetchMails()
     }
 }
 
 const nextPage = async () => {
     if (canGoNext.value) {
         currentPage.value++
+        await fetchMails()
     }
 }
-
-// 监听页面变化
-watch(currentPage, () => {
-    fetchMails()
-})
 
 onMounted(async () => {
     await api.getSettings()
     await fetchMails()
 
+    if (disposed) return
     // 启动自动刷新
     timer.value = setInterval(async () => {
         if (!isFirstPage.value) {
             currentAutoRefreshInterval.value = 60
             return
         }
-        if (accountSettingsCard.value?.$el.querySelector('[data-custom-model-editing]')) return
+        if (showAccountSettingsCard.value || loading.value) return
 
         if (--currentAutoRefreshInterval.value <= 0) {
             await refreshMails()
@@ -151,6 +160,9 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+    disposed = true
+    generation++
+    releaseAttachments(currentMail.value)
     clearInterval(timer.value)
 })
 </script>
@@ -210,7 +222,7 @@ onBeforeUnmount(() => {
             </n-card>
 
             <!-- 账户设置卡片 -->
-            <n-card v-if="showAccountSettingsCard" ref="accountSettingsCard" :bordered="false" embedded closable
+            <n-card v-if="showAccountSettingsCard" :bordered="false" embedded closable
                 @close="showAccountSettingsCard = false" :title="t('mailboxSettings')">
                 <AccountSettings />
             </n-card>
@@ -242,7 +254,7 @@ onBeforeUnmount(() => {
                 </div>
 
                 <div v-if="!currentMail" class="no-mail">
-                    <n-empty :description="t('noMails')" />
+                    <n-empty v-if="!loading" :description="t('noMails')" />
                 </div>
                 <div v-else>
                     <h3 v-if="mailTranslation?.subject ?? currentMail.subject"

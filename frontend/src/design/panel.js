@@ -1,6 +1,12 @@
 import { autoUpdate, computePosition, flip, hide, offset, shift, size } from '@floating-ui/dom'
 import { watch } from 'vue'
 
+// Keep teleported content inside the active dialog's focus trap. The native
+// popover still renders in the top layer outside the scrolling container.
+export function panelTarget(anchor) {
+  return anchor?.closest('.n-drawer, .n-modal, .n-dialog') ?? 'body'
+}
+
 // 悬浮下拉菜单。优先居中，空间不足时同侧对齐、上翻并收进可见视口。
 export function usePanel(anchor, panel, close, matchWidth = () => false, onReady) {
   watch([anchor, panel], ([trigger, el], _, onCleanup) => {

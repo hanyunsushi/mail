@@ -20,7 +20,7 @@ const modelDialogTitleId = useId()
     <n-card embedded>
         <details :data-custom-model-editing="available && showCustomModel || undefined">
             <summary class="mail-ai-settings-heading"><n-text strong>{{ t('mailAiAssistant') }}</n-text></summary>
-            <n-form-item class="mail-ai-language" :label="t('translationLanguage')" label-placement="left" label-align="left" :show-feedback="false"
+            <n-form-item class="mail-ai-language" :label="t('translationLanguage')" label-placement="top" :show-feedback="false"
                 :label-props="{ for: 'mail-translation-language' }">
                 <MailSelect data-testid="mail-ai-processing-mailbox-ai-settings-mail-translation-language" v-model:value="mailTranslationLanguage" filterable class="translation-language-select"
                     :input-props="{ id: 'mail-translation-language' }"
@@ -57,7 +57,6 @@ const modelDialogTitleId = useId()
 
 .translation-language-select {
     min-width: 0;
-    max-width: 220px;
-    margin-inline-start: auto;
+    width: 100%;
 }
 </style>

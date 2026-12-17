@@ -97,7 +97,7 @@ onMounted(async () => {
                     {{ t('save') }}
                 </n-button>
             </n-flex>
-            <n-tabs type="segment" style="margin-top: 16px;">
+            <n-tabs v-visible-tab type="segment" style="margin-top: 16px;">
                 <n-tab-pane name="basic" :tab="t('basicCleanup')">
                     <n-form :model="cleanupModel">
                         <n-form-item-row :label="t('mailBoxLabel')">

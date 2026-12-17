@@ -1,4 +1,5 @@
 <script setup>
+import { useWorkspaceTabs } from '@/design/tabs'
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../store'
@@ -14,6 +15,16 @@ const {
     userTab, globalTabplacement, userSettings, openSettings, showUserSystem
 } = useGlobalState()
 
+const tabPlacement = useWorkspaceTabs(userTab, globalTabplacement, openSettings, 'address_management', {
+  address_management: () => true,
+  user_mail_box_tab: () => true,
+  user_sendbox: s => s.enableSendMail,
+  user_send_mail: s => s.enableSendMail,
+  user_settings: () => true,
+  bind_address: () => true,
+})
+
+
 const { t } = useScopedI18n('views.User')
 const { t: userMailT } = useScopedI18n('views.user.UserSendBox')
 
@@ -22,7 +33,7 @@ const { t: userMailT } = useScopedI18n('views.user.UserSendBox')
 <template>
     <div v-if="showUserSystem">
         <UserBar />
-        <n-tabs v-if="userSettings.user_email" type="card" v-model:value="userTab" :placement="globalTabplacement">
+        <n-tabs v-visible-tab v-if="userSettings.user_email" type="card" v-model:value="userTab" :placement="tabPlacement">
             <n-tab-pane name="address_management" :tab="t('address_management')">
                 <AddressMangement />
             </n-tab-pane>

@@ -217,30 +217,43 @@ const getUserOpenSettings = async (message) => {
     }
 }
 
-const getUserSettings = async (message) => {
-    if (!openSettings.value.fetched) return;
+// Merge only concurrent reads for the same session. Login and sign-out must
+// never consume a response initiated with a different identity.
+let userRead
+const getUserSettings = (message) => {
+    if (!openSettings.value.fetched) return
+    const token = userJwt.value
+    if (userRead && userRead.token === token) return userRead.promise
+    const request = { token }
+    userRead = request
+    request.promise = readUserSettings(token, message).finally(() => {
+        if (userRead === request) userRead = undefined
+    })
+    return request.promise
+}
 
+const readUserSettings = async (token, message) => {
     try {
         if (!showUserSystem.value || !userJwt.value) return;
         const res = await api.fetch("/user_api/settings")
+        if (userJwt.value !== token) return
         Object.assign(userSettings.value, res)
         // auto refresh user jwt
-        if (userSettings.value.new_user_token) {
+        if (res.new_user_token) {
             try {
                 await api.fetch("/user_api/settings", {
-                    userJwt: userSettings.value.new_user_token,
+                    userJwt: res.new_user_token,
                 })
-                userJwt.value = userSettings.value.new_user_token;
-                console.log("User JWT updated successfully");
+                if (userJwt.value === token) userJwt.value = res.new_user_token
             }
             catch (error) {
                 console.error("Failed to update user JWT", error);
             }
         }
     } catch (error) {
-        message?.error(error.message || "error");
+        if (userJwt.value === token) message?.error(error.message || "error")
     } finally {
-        userSettings.value.fetched = true;
+        if (userRead?.token === token) userSettings.value.fetched = true
     }
 }
 

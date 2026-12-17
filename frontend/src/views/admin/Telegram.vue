@@ -91,20 +91,20 @@ onMounted(async () => {
                 <n-button data-testid="admin-telegram-fetch-status" @click="fetchStatus" secondary>
                     {{ t('status') }}
                 </n-button>
-                <n-button data-testid="admin-telegram-init" class="mail-primary" @click="init" type="primary">
+                <n-button data-testid="admin-telegram-init" @click="init" type="primary">
                     {{ t('init') }}
                 </n-button>
                 <n-button data-testid="admin-telegram-save-settings" class="mail-primary" @click="saveSettings" type="primary">
                     {{ t('save') }}
                 </n-button>
             </n-flex>
-            <n-card :bordered="false" embedded>
+            <div class="telegram-fields">
                 <n-form-item-row :label="t('enableTelegramAllowList')">
-                    <n-input-group>
-                        <n-checkbox data-testid="admin-telegram-settings-enable-allow-list" v-model:checked="settings.enableAllowList" style="width: 20%;">
+                    <div class="telegram-list">
+                        <n-checkbox data-testid="admin-telegram-settings-enable-allow-list" v-model:checked="settings.enableAllowList">
                             {{ t('enable') }}
                         </n-checkbox>
-                        <MailSelect data-testid="admin-telegram-settings-allow-list" v-model:value="settings.allowList" filterable multiple tag style="width: 80%;"
+                        <MailSelect data-testid="admin-telegram-settings-allow-list" v-model:value="settings.allowList" filterable multiple tag
                             :placeholder="t('telegramAllowList')">
                             <template #empty>
                                 <n-text depth="3">
@@ -112,34 +112,32 @@ onMounted(async () => {
                                 </n-text>
                             </template>
                         </MailSelect>
-                    </n-input-group>
+                    </div>
                 </n-form-item-row>
-                <br />
                 <n-form-item-row :label="t('enableGlobalMailPush')">
-                    <n-input-group>
-                        <n-checkbox data-testid="admin-telegram-settings-enable-global-mail-push" v-model:checked="settings.enableGlobalMailPush" style="width: 20%;">
+                    <div class="telegram-list">
+                        <n-checkbox data-testid="admin-telegram-settings-enable-global-mail-push" v-model:checked="settings.enableGlobalMailPush">
                             {{ t('enable') }}
                         </n-checkbox>
                         <MailSelect data-testid="admin-telegram-settings-global-mail-push-list" v-model:value="settings.globalMailPushList" filterable multiple tag
-                            style="width: 80%;" :placeholder="t('globalMailPushList')">
+                            :placeholder="t('globalMailPushList')">
                             <template #empty>
                                 <n-text depth="3">
                                     {{ t('manualInputPrompt') }}
                                 </n-text>
                             </template>
                         </MailSelect>
-                    </n-input-group>
+                    </div>
                     <template #feedback>
                         <n-text depth="3">
                             {{ t('globalMailPushListTip') }}
                         </n-text>
                     </template>
                 </n-form-item-row>
-                <br />
                 <n-form-item-row :label="t('miniAppUrl')">
                     <n-input data-testid="admin-telegram-settings-mini-app-url" v-model:value="settings.miniAppUrl"></n-input>
                 </n-form-item-row>
-            </n-card>
+            </div>
             <pre v-if="status.fetched">{{ JSON.stringify(status, null, 2) }}</pre>
         </n-card>
     </div>
@@ -152,4 +150,8 @@ onMounted(async () => {
     place-items: center;
     justify-content: center;
 }
+.telegram-fields { margin-block-start: 16px; }
+.telegram-list { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; width: 100%; }
+.telegram-list .mail-select { flex: 1 1 230px; min-width: 0; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

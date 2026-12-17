@@ -176,7 +176,7 @@ onMounted(async () => {
                         <n-button data-testid="admin-create-account-generate-name" v-if="creationMode === 'single'" :disabled="busy" @click="generateName" style="margin-bottom: 10px;">
                             {{ t('generateName') }}
                         </n-button>
-                        <n-input-group>
+                        <n-input-group class="mail-domain-group">
                             <n-input-group-label v-if="creationMode === 'single' && enablePrefix && openSettings.prefix">
                                 {{ openSettings.prefix }}
                             </n-input-group-label>

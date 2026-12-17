@@ -1,77 +1,64 @@
 <script setup>
+import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-
+import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
-import { onMounted, watch } from 'vue';
-import { processItem } from '../../utils/email-parser'
-import { utcToLocalDate } from '../../utils';
+import { processItem, releaseAttachments } from '../../utils/email-parser'
+import MailContentRenderer from '../../components/MailContentRenderer.vue'
 
-const { telegramApp, loading, useUTCDate } = useGlobalState()
+const { telegramApp, beginRequest, adminAuth, userSettings } = useGlobalState()
+const { t } = useScopedI18n('views.index.SimpleIndex')
 const route = useRoute()
+const curMail = ref(null)
+const failed = ref(false)
+const pending = ref(false)
 
-const curMail = ref({});
-
-watch(telegramApp, async () => {
-    if (telegramApp.value.initData) {
-        curMail.value = await fetchMailData();
-    }
-});
-
-const fetchMailData = async () => {
+watch([
+    () => telegramApp.value?.initData,
+    () => route.query.mail_id,
+    () => !telegramApp.value?.initData && !!(adminAuth.value || userSettings.value.is_admin),
+], async ([initData, mailId, admin], _, onCleanup) => {
+    curMail.value = null
+    failed.value = false
+    pending.value = false
+    if ((!initData && !admin) || !mailId) return
+    let disposed = false
+    let mail
+    onCleanup(() => {
+        disposed = true
+        releaseAttachments(mail)
+    })
+    const finish = beginRequest()
+    pending.value = true
     try {
-        const res = await api.fetch(`/telegram/get_mail`, {
+        const res = await api.fetch('/telegram/get_mail', {
             method: 'POST',
-            body: JSON.stringify({
-                initData: telegramApp.value.initData,
-                mailId: route.query.mail_id
-            })
-        });
-        loading.value = true;
-        return await processItem(res);
+            body: JSON.stringify({ initData, mailId }),
+        })
+        if (disposed || !res?.raw) return
+        mail = await processItem(res)
+        if (disposed) releaseAttachments(mail)
+        else curMail.value = mail
+    } catch {
+        if (!disposed) failed.value = true
+    } finally {
+        if (!disposed) pending.value = false
+        finish()
     }
-    catch (error) {
-        console.error(error);
-        return {};
-    }
-    finally {
-        loading.value = false;
-    }
-};
-
-onMounted(async () => {
-    curMail.value = await fetchMailData();
-});
+}, { immediate: true })
 </script>
 
 <template>
-    <div class="center">
-        <n-card :bordered="false" embedded v-if="curMail.message" style="max-width: 800px; height: 100%;">
-            <n-tag type="info">
-                ID: {{ curMail.id }}
-            </n-tag>
-            <n-tag type="info">
-                Date: {{ utcToLocalDate(curMail.created_at, useUTCDate) }}
-            </n-tag>
-            <n-tag type="info">
-                FROM: {{ curMail.source }}
-            </n-tag>
-            <n-tag v-if="showEMailTo" type="info">
-                TO: {{ curMail.address }}
-            </n-tag>
-            <iframe :srcdoc="curMail.message" style="margin-top: 10px;width: 100%; height: 100%;">
-            </iframe>
+    <section class="telegram-reader" data-design-id="telegram-reader" :aria-busy="pending">
+        <n-card v-if="curMail" :bordered="false" embedded :title="curMail.subject">
+            <MailContentRenderer :mail="curMail" :showEMailTo="false" />
         </n-card>
-    </div>
+        <n-alert v-else-if="failed" type="error">{{ t('fetchFailed') }}</n-alert>
+        <n-empty v-else-if="!pending" :description="t('noMails')" />
+    </section>
 </template>
 
-
 <style scoped>
-.center {
-    display: flex;
-    text-align: left;
-    place-items: center;
-    justify-content: center;
-    height: 80vh;
-}
+.telegram-reader { max-width: 800px; margin-inline: auto; text-align: start; }
 </style>

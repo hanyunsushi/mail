@@ -13,9 +13,9 @@ function run(key) {
   <!-- 纯文本按钮 / 悬浮下拉菜单。行操作仅渲染业务层确认可用的选项。 -->
   <MailPanel :options="available" :label="label" @select="run">
     <template #trigger="{ expanded, controls }">
-      <n-button text v-bind="$attrs" data-testid="row-actions" aria-haspopup="menu" :aria-expanded="expanded" :aria-controls="controls">
+      <n-button text class="mail-row-action" :aria-label="label" :title="label" v-bind="$attrs" data-testid="row-actions" aria-haspopup="menu" :aria-expanded="expanded" :aria-controls="controls">
         <template #icon><n-icon :component="MenuFilled" /></template>
-        {{ label }}
+        <span class="mail-action-name">{{ label }}</span>
       </n-button>
     </template>
   </MailPanel>

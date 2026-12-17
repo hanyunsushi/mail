@@ -1,4 +1,6 @@
 <script setup>
+import { useFormAction } from '@/design/form-action'
+import { useWorkspaceTabs } from '@/design/tabs'
 import { computed, onMounted, ref } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
@@ -33,10 +35,25 @@ import AiExtractSettings from './admin/AiExtractSettings.vue';
 import RedeemCodes from './admin/RedeemCodes.vue';
 
 const {
-  adminAuth, showAdminAuth, adminTab, loading,
+  adminAuth, showAdminAuth, adminTab, adminMailView, loading,
   globalTabplacement, showAdminPage, userSettings,
   openSettings, showUserSystem
 } = useGlobalState()
+
+const tabPlacement = useWorkspaceTabs(adminTab, globalTabplacement, openSettings, 'account', {
+  qucickSetup: () => true,
+  account: () => true,
+  user: s => !s.disableUserSystem,
+  mails: () => true,
+  telegram: () => true,
+  statistics: () => true,
+  redeemCodes: s => s.enableRedeemCode,
+  maintenance: () => true,
+  appearance: () => true,
+  adminAccount: () => true,
+  about: () => true,
+})
+
 const message = useMessage()
 const router = useRouter()
 
@@ -49,22 +66,24 @@ const SendMail = defineAsyncComponent(() => {
 const cfToken = ref('')
 const turnstileRef = ref(null)
 
-const authFunc = async () => {
-  try {
+const tmpAdminAuth = ref('')
+const { pending, formError, submit } = useFormAction([tmpAdminAuth])
+const authFunc = () => submit(async () => {
+    const password = tmpAdminAuth.value
+    if (!password) {
+      formError.value = t('accessTip')
+      return
+    }
     await api.fetch('/open_api/admin_login', {
       method: 'POST',
       body: JSON.stringify({
-        password: await hashPassword(tmpAdminAuth.value),
+        password: await hashPassword(password),
         cf_token: cfToken.value
       })
     });
-    adminAuth.value = tmpAdminAuth.value;
+    adminAuth.value = password;
     location.reload()
-  } catch (error) {
-    message.error(error.message || "error");
-    turnstileRef.value?.refresh?.();
-  }
-}
+}, () => turnstileRef.value?.refresh?.())
 
 const showLogoutModal = ref(false)
 
@@ -82,7 +101,7 @@ const handleLogout = async () => {
 const { t, locale } = useScopedI18n('views.Admin')
 
 const showAdminPasswordModal = computed(() => !showAdminPage.value || showAdminAuth.value)
-const tmpAdminAuth = ref('')
+const { t: headerT } = useScopedI18n('views.Header')
 // 判断是否通过 admin password 登录（而非用户管理员权限）
 const isAdminPasswordLogin = computed(() => !!adminAuth.value)
 
@@ -111,17 +130,21 @@ onMounted(async () => {
     <n-modal :show="showAdminPasswordModal" :closable="false" :closeOnEsc="false" :maskClosable="false"
       preset="dialog" :title="t('accessHeader')">
       <p>{{ t('accessTip') }}</p>
-      <n-input data-testid="admin-tmp-admin-auth" v-model:value="tmpAdminAuth" type="password" show-password-on="click" @keyup.enter="authFunc" />
+      <n-input data-testid="admin-tmp-admin-auth" v-model:value="tmpAdminAuth" type="password" :input-props="{ autocomplete: 'current-password' }" :disabled="pending" show-password-on="click" @keyup.enter="authFunc" />
       <Turnstile ref="turnstileRef" v-if="openSettings.enableGlobalTurnstileCheck" v-model:value="cfToken" />
+      <p v-if="formError" class="mail-form-error" role="alert">{{ formError }}</p>
       <template #action>
-        <n-button class="mail-primary" data-testid="admin-login" @click="authFunc" type="primary" :loading="loading">
+        <n-button text data-testid="admin-home" @click="router.replace(getRouterPathWithLang('/', locale))">
+          {{ headerT('mailbox') }}
+        </n-button>
+        <n-button class="mail-primary" data-testid="admin-login" @click="authFunc" type="primary" :loading="pending">
           {{ t('ok') }}
         </n-button>
       </template>
     </n-modal>
-    <n-tabs v-if="showAdminPage" type="card" v-model:value="adminTab" :placement="globalTabplacement">
+    <n-tabs v-visible-tab v-if="showAdminPage" type="card" v-model:value="adminTab" :placement="tabPlacement">
       <n-tab-pane name="qucickSetup" :tab="t('qucickSetup')">
-        <n-tabs key="quick-setup-tabs" type="bar" justify-content="center" animated>
+        <n-tabs v-visible-tab key="quick-setup-tabs" type="bar" justify-content="center" animated>
           <n-tab-pane name="database" :tab="t('database')">
             <DatabaseManager />
           </n-tab-pane>
@@ -137,7 +160,7 @@ onMounted(async () => {
         </n-tabs>
       </n-tab-pane>
       <n-tab-pane name="account" :tab="t('mailbox_management')">
-        <n-tabs key="account-tabs" type="bar" justify-content="center" animated>
+        <n-tabs v-visible-tab key="account-tabs" type="bar" justify-content="center" animated>
           <n-tab-pane name="account" :tab="t('mailbox_list')">
             <Account />
           </n-tab-pane>
@@ -162,7 +185,7 @@ onMounted(async () => {
         </n-tabs>
       </n-tab-pane>
       <n-tab-pane v-if="showUserSystem" name="user" :tab="t('user')">
-        <n-tabs key="user-tabs" type="bar" justify-content="center" animated>
+        <n-tabs v-visible-tab key="user-tabs" type="bar" justify-content="center" animated>
           <n-tab-pane name="user_management" :tab="t('user_management')">
             <UserManagement />
           </n-tab-pane>
@@ -178,7 +201,7 @@ onMounted(async () => {
         </n-tabs>
       </n-tab-pane>
       <n-tab-pane name="mails" :tab="t('mails')">
-        <n-tabs key="mails-tabs" type="bar" justify-content="center" animated>
+        <n-tabs v-visible-tab key="mails-tabs" v-model:value="adminMailView" type="bar" justify-content="center" animated>
           <n-tab-pane name="mails" :tab="t('mails')">
             <Mails />
           </n-tab-pane>
@@ -206,7 +229,7 @@ onMounted(async () => {
         <RedeemCodes />
       </n-tab-pane>
       <n-tab-pane name="maintenance" :tab="t('maintenance')">
-        <n-tabs key="maintenance-tabs" type="bar" justify-content="center" animated>
+        <n-tabs v-visible-tab key="maintenance-tabs" type="bar" justify-content="center" animated>
           <n-tab-pane name="database" :tab="t('database')">
             <DatabaseManager />
           </n-tab-pane>

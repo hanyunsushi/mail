@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { ref } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
 import { useGlobalState } from '../../store'
@@ -10,11 +10,12 @@ const { adminMailTabAddress } = useGlobalState()
 
 const { t } = useScopedI18n('views.admin.Mails')
 
-const mailBoxKey = ref("")
+const mailBoxKey = ref(0)
+const appliedAddress = ref(adminMailTabAddress.value.trim())
 
-const queryMail = () => {
-    adminMailTabAddress.value = adminMailTabAddress.value.trim();
-    mailBoxKey.value = Date.now();
+function queryMail() {
+    appliedAddress.value = adminMailTabAddress.value.trim()
+    mailBoxKey.value++
 }
 
 const fetchMailData = async (limit, offset) => {
@@ -22,7 +23,7 @@ const fetchMailData = async (limit, offset) => {
         `/admin/mails`
         + `?limit=${limit}`
         + `&offset=${offset}`
-        + (adminMailTabAddress.value ? `&address=${adminMailTabAddress.value}` : '')
+        + (appliedAddress.value ? `&address=${encodeURIComponent(appliedAddress.value)}` : '')
     );
 }
 

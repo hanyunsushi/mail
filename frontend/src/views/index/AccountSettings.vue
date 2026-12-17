@@ -100,11 +100,11 @@ const changePassword = async () => {
             <n-button data-testid="index-account-settings-show-change-password" v-if="openSettings?.enableAddressPassword" @click="showChangePassword = true" type="info" secondary block strong>
                 {{ t('changePassword') }}
             </n-button>
-            <n-button data-testid="index-account-settings-show-clear-inbox" v-if="openSettings.enableUserDeleteEmail" @click="showClearInbox = true" type="warning" secondary
+            <n-button data-testid="index-account-settings-show-clear-inbox" v-if="openSettings.enableUserDeleteEmail" @click="showClearInbox = true" type="error" secondary
                 block strong>
                 {{ t('clearInbox') }}
             </n-button>
-            <n-button data-testid="index-account-settings-show-clear-sent-items" v-if="openSettings.enableUserDeleteEmail" @click="showClearSentItems = true" type="warning"
+            <n-button data-testid="index-account-settings-show-clear-sent-items" v-if="openSettings.enableUserDeleteEmail" @click="showClearSentItems = true" type="error"
                 secondary block strong>
                 {{ t('clearSentItems') }}
             </n-button>
@@ -138,7 +138,7 @@ const changePassword = async () => {
         <n-modal v-model:show="showClearInbox" preset="dialog" :title="t('clearInbox')">
             <p>{{ t('clearInboxConfirm') }}</p>
             <template #action>
-                <n-button data-testid="index-account-settings-clear-inbox" :loading="loading" @click="clearInbox" size="small" tertiary type="warning">
+                <n-button data-testid="index-account-settings-clear-inbox" :loading="loading" @click="clearInbox" size="small" tertiary type="error">
                     {{ t('clearInbox') }}
                 </n-button>
             </template>
@@ -146,7 +146,7 @@ const changePassword = async () => {
         <n-modal v-model:show="showClearSentItems" preset="dialog" :title="t('clearSentItems')">
             <p>{{ t('clearSentItemsConfirm') }}</p>
             <template #action>
-                <n-button data-testid="index-account-settings-clear-sent-items" :loading="loading" @click="clearSentItems" size="small" tertiary type="warning">
+                <n-button data-testid="index-account-settings-clear-sent-items" :loading="loading" @click="clearSentItems" size="small" tertiary type="error">
                     {{ t('clearSentItems') }}
                 </n-button>
             </template>

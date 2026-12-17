@@ -30,9 +30,10 @@ const { t } = useScopedI18n('views.common.Appearance')
                     0.75: '0.75'
                 }" />
             </n-form-item-row>
-            <n-form-item-row v-if="!isMobile" :label="t('mailListView')">
-                <n-switch data-testid="common-appearance-mail-list-view" v-model:value="mailListView" :round="false" />
-            </n-form-item-row>
+            <label v-if="!isMobile" class="appearance-toggle">
+                <span>{{ t('mailListView') }}</span>
+                <n-switch :aria-label="t('mailListView')" data-testid="common-appearance-mail-list-view" v-model:value="mailListView" :round="false" />
+            </label>
             <n-form-item-row :label="t('mailListPreviewLineClamp')">
                 <n-slider data-testid="common-appearance-mail-list-preview-line-clamp" v-model:value="mailListPreviewLineClamp" :min="0" :max="5" :step="1" :marks="{
                     0: t('off'),
@@ -48,25 +49,31 @@ const { t } = useScopedI18n('views.common.Appearance')
                     60: '60', 120: '120', 180: '180', 240: '240'
                 }" />
             </n-form-item-row>
-            <n-form-item-row v-if="props.showUseSimpleIndex" :label="t('useSimpleIndex')">
-                <n-switch data-testid="common-appearance-use-simple-index" v-model:value="useSimpleIndex" :round="false" />
-            </n-form-item-row>
-            <n-form-item-row :label="t('preferShowTextMail')">
-                <n-switch data-testid="common-appearance-prefer-show-text-mail" v-model:value="preferShowTextMail" :round="false" />
-            </n-form-item-row>
-            <n-form-item-row :label="t('useIframeShowMail')">
-                <n-switch data-testid="common-appearance-use-iframe-show-mail" v-model:value="useIframeShowMail" :round="false" />
-            </n-form-item-row>
-            <n-form-item-row :label="t('useUTCDate')">
-                <n-switch data-testid="common-appearance-use-utcdate" v-model:value="useUTCDate" :round="false" />
-            </n-form-item-row>
-            <n-form-item-row :label="t('autoLoadRemoteImages')">
-                <n-switch data-testid="common-appearance-auto-load-remote-images" v-model:value="autoLoadRemoteImages" :round="false" />
-            </n-form-item-row>
-            <n-form-item-row v-if="!isMobile" :label="t('useSideMargin')">
-                <n-switch data-testid="common-appearance-use-side-margin" v-model:value="useSideMargin" :round="false" />
-            </n-form-item-row>
-            <n-form-item-row :label="t('globalTabplacement')">
+            <label v-if="props.showUseSimpleIndex" class="appearance-toggle">
+                <span>{{ t('useSimpleIndex') }}</span>
+                <n-switch :aria-label="t('useSimpleIndex')" data-testid="common-appearance-use-simple-index" v-model:value="useSimpleIndex" :round="false" />
+            </label>
+            <label class="appearance-toggle">
+                <span>{{ t('preferShowTextMail') }}</span>
+                <n-switch :aria-label="t('preferShowTextMail')" data-testid="common-appearance-prefer-show-text-mail" v-model:value="preferShowTextMail" :round="false" />
+            </label>
+            <label class="appearance-toggle">
+                <span>{{ t('useIframeShowMail') }}</span>
+                <n-switch :aria-label="t('useIframeShowMail')" data-testid="common-appearance-use-iframe-show-mail" v-model:value="useIframeShowMail" :round="false" />
+            </label>
+            <label class="appearance-toggle">
+                <span>{{ t('useUTCDate') }}</span>
+                <n-switch :aria-label="t('useUTCDate')" data-testid="common-appearance-use-utcdate" v-model:value="useUTCDate" :round="false" />
+            </label>
+            <label class="appearance-toggle">
+                <span>{{ t('autoLoadRemoteImages') }}</span>
+                <n-switch :aria-label="t('autoLoadRemoteImages')" data-testid="common-appearance-auto-load-remote-images" v-model:value="autoLoadRemoteImages" :round="false" />
+            </label>
+            <label v-if="!isMobile" class="appearance-toggle">
+                <span>{{ t('useSideMargin') }}</span>
+                <n-switch :aria-label="t('useSideMargin')" data-testid="common-appearance-use-side-margin" v-model:value="useSideMargin" :round="false" />
+            </label>
+            <n-form-item-row class="tabs-placement" :label="t('globalTabplacement')">
                 <n-radio-group v-model:value="globalTabplacement">
                     <n-radio-button data-testid="common-appearance-n-radio-button" value="top" :label="t('top')" />
                     <n-radio-button data-testid="common-appearance-n-radio-button-2" value="left" :label="t('left')" />
@@ -89,4 +96,20 @@ const { t } = useScopedI18n('views.common.Appearance')
     max-width: 800px;
     text-align: left;
 }
+.appearance-toggle {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    min-height:52px;
+    border-top:1px solid var(--line);
+    cursor:pointer;
+}
+.appearance-toggle .n-switch {margin:0}
+.n-card :deep(.n-slider) {margin-inline:12px;width:calc(100% - 24px)}
+.tabs-placement {margin-top:18px}
+.tabs-placement :deep(.n-radio-group) {display:flex;flex-wrap:wrap;gap:4px;height:auto}
+.tabs-placement :deep(.n-radio-button) {border:0;border-radius:10px;min-height:var(--hit);line-height:var(--hit)}
+.tabs-placement :deep(.n-radio-button__state-border),.tabs-placement :deep(.n-radio-group__splitor) {display:none}
+.tabs-placement :deep(.n-radio-button:has(:focus-visible)) {outline:2px solid var(--ink);outline-offset:1px}
 </style>

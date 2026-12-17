@@ -224,7 +224,7 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
 <template>
     <n-flex class="address-row" align="center" justify="center" :wrap="true">
         <MailSelect data-testid="address-select-address-value" v-model:value="addressValue" :options="addressOptions" :size="size" :render-label="renderLabel" filterable
-            :loading="addressLoading" :placeholder="formatAddressLabel(settings.address) || t('selectMailbox')" @update:value="onAddressChange"
+            :loading="addressLoading" :display-value="formatAddressLabel(settings.address)" :placeholder="t('selectMailbox')" @update:value="onAddressChange"
             class="address-select" />
         <slot name="actions" />
         <n-button data-testid="address-select-copy" v-if="showCopy" class="address-copy mail-primary" @click="copy" :size="size" type="primary">

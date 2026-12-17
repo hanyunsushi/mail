@@ -259,7 +259,7 @@ onMounted(async () => {
                         <n-input data-testid="index-send-mail-send-mail-model-content" v-else class="compose-textarea" type="textarea" :bordered="false"
                             v-model:value="sendMailModel.content" :placeholder="t('contentPlaceholder')"
                             :input-props="{ 'aria-label': t('content') }"
-                            :autosize="{ minRows: 14, maxRows: 24 }" />
+                            autosize />
                     </div>
 
                     <div class="composer-actions">
@@ -330,9 +330,10 @@ onMounted(async () => {
 }
 
 .editor-panel {
+    background: var(--paper);
     overflow: hidden;
-    border: 1px solid rgba(128, 128, 128, 0.24);
-    border-radius: 3px;
+    border: 1px solid var(--field);
+    border-radius: 18px;
 }
 
 .editor-panel-header {
@@ -342,7 +343,7 @@ onMounted(async () => {
     gap: 16px;
     min-height: 46px;
     padding: 6px 10px 6px 14px;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+    border-bottom: 1px solid var(--line);
 }
 
 .editor-controls {
@@ -352,7 +353,7 @@ onMounted(async () => {
 }
 
 .required-mark {
-    color: #d03050;
+    color: var(--error);
 }
 
 .format-options {
@@ -365,30 +366,20 @@ onMounted(async () => {
 }
 
 .compose-preview {
-    min-height: 360px;
+    min-height: clamp(200px, 40dvh, 360px);
     padding: 18px;
 }
 
-.rich-editor {
-    background: #fff;
-}
-
 .rich-editor :deep(.w-e-toolbar) {
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--line);
 }
 
 .rich-editor :deep(.w-e-text-container) {
-    min-height: 360px;
+    min-height: clamp(200px, 40dvh, 360px);
 }
 
 .rich-editor :deep(.w-e-scroll) {
-    min-height: 360px;
-}
-
-.compose-textarea :deep(.n-input__textarea-el),
-.compose-textarea :deep(.n-input__placeholder) {
-    line-height: 1.7;
-    text-align: left;
+    min-height: clamp(200px, 40dvh, 360px);
 }
 
 .composer-form :deep(.n-input__input-el) {

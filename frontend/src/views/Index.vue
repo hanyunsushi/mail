@@ -1,5 +1,6 @@
 <script setup>
-import { defineAsyncComponent, onMounted, watch } from 'vue'
+import { useWorkspaceTabs } from '@/design/tabs'
+import { defineAsyncComponent, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRoute } from 'vue-router'
 
@@ -20,6 +21,19 @@ import About from './common/About.vue';
 import SimpleIndex from './index/SimpleIndex.vue';
 
 const { loading, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex } = useGlobalState()
+
+const tabPlacement = useWorkspaceTabs(indexTab, globalTabplacement, openSettings, 'mailbox', {
+  mailbox: () => true,
+  sendbox: s => s.enableSendMail,
+  sendmail: s => s.enableSendMail,
+  accountSettings: () => true,
+  appearance: () => true,
+  auto_reply: s => s.enableAutoReply,
+  webhook: s => s.enableWebhook,
+  s3_attachment: s => s.isS3Enabled,
+  about: s => s.enableIndexAbout,
+})
+
 const message = useMessage()
 const route = useRoute()
 const isMobile = useIsMobile()
@@ -89,21 +103,11 @@ const queryMail = () => {
   mailBoxKey.value = Date.now();
 }
 
-watch(route, () => {
-  if (!route.query.mail_id) {
-    showMailIdQuery.value = false;
-    mailIdQuery.value = "";
-    queryMail();
-  }
-})
-
-onMounted(() => {
-  if (route.query.mail_id) {
-    showMailIdQuery.value = true;
-    mailIdQuery.value = route.query.mail_id;
-    queryMail();
-  }
-})
+watch(() => route.query.mail_id, id => {
+  showMailIdQuery.value = Boolean(id)
+  mailIdQuery.value = id || ''
+  queryMail()
+}, { immediate: true })
 </script>
 
 <template>
@@ -113,7 +117,7 @@ onMounted(() => {
     </div>
     <div v-else>
       <AddressBar />
-      <n-tabs v-if="settings.address" type="card" v-model:value="indexTab" :placement="globalTabplacement">
+      <n-tabs v-visible-tab v-if="settings.address" type="card" v-model:value="indexTab" :placement="tabPlacement">
         <template #prefix v-if="!isMobile">
           <n-button data-testid="index-use-simple-index" @click="useSimpleIndex = true" tertiary size="small">
             <template #icon>

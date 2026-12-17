@@ -45,10 +45,20 @@ const {
 
 const { t } = useScopedI18n('views.index.SendMail')
 
+const settingsError = ref('')
+const { t: userT } = useScopedI18n('views.user.UserBar')
+const { t: simpleT } = useScopedI18n('views.index.SimpleIndex')
 const getApiPath = (path) => `/user_api/address/${props.addressId}/${path}`
 
 const refreshSettings = async () => {
-    settings.value = await api.fetch(getApiPath('settings'))
+    settingsError.value = ''
+    try {
+        const result = await api.fetch(getApiPath('settings'))
+        if (!result?.address) throw new Error(userT('fetchUserSettingsError'))
+        settings.value = result
+    } catch (error) {
+        settingsError.value = error.message || userT('fetchUserSettingsError')
+    }
 }
 
 const contentTypes = computed(() => [
@@ -197,7 +207,11 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="composer-page" v-if="settings.address">
+    <n-alert v-if="settingsError" role="alert" type="error">
+        {{ settingsError }}
+        <n-button data-testid="retry-sender-settings" text @click="refreshSettings">{{ simpleT('refreshMails') }}</n-button>
+    </n-alert>
+    <div class="composer-page" v-else-if="settings.address">
         <n-card class="composer-card" :bordered="false" embedded>
             <template #header>
                 <div class="composer-title">
@@ -214,7 +228,8 @@ onMounted(async () => {
                 <n-grid cols="1 m:2" responsive="screen" :x-gap="16">
                     <n-grid-item>
                         <n-form-item :label="t('senderAddress')" :label-props="{ for: 'send-mail-sender-address' }">
-                            <MailSelect data-testid="user-send-mail-emit" class="address-picker-select" :value="addressId"
+                            <MailSelect data-testid="user-send-mail-emit" class="mail-address-select" :value="addressId"
+                                :input-props="{ id: 'send-mail-sender-address' }"
                                 :options="addressOptions" :loading="addressLoading" filterable
                                 @scroll="emit('addressScroll', $event)"
                                 @update:value="emit('update:addressId', $event)" />
@@ -289,7 +304,7 @@ onMounted(async () => {
                         <n-input data-testid="user-send-mail-send-mail-model-content" v-else class="compose-textarea" type="textarea" :bordered="false"
                             v-model:value="sendMailModel.content" :placeholder="t('contentPlaceholder')"
                             :input-props="{ 'aria-label': t('content') }"
-                            :autosize="{ minRows: 14, maxRows: 24 }" />
+                            autosize />
                     </div>
 
                     <div class="composer-actions">
@@ -360,9 +375,10 @@ onMounted(async () => {
 }
 
 .editor-panel {
+    background: var(--paper);
     overflow: hidden;
-    border: 1px solid rgba(128, 128, 128, 0.24);
-    border-radius: 3px;
+    border: 1px solid var(--field);
+    border-radius: 18px;
 }
 
 .editor-panel-header {
@@ -372,7 +388,7 @@ onMounted(async () => {
     gap: 16px;
     min-height: 46px;
     padding: 6px 10px 6px 14px;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+    border-bottom: 1px solid var(--line);
 }
 
 .editor-controls {
@@ -382,7 +398,7 @@ onMounted(async () => {
 }
 
 .required-mark {
-    color: #d03050;
+    color: var(--error);
 }
 
 .format-options {
@@ -395,30 +411,20 @@ onMounted(async () => {
 }
 
 .compose-preview {
-    min-height: 360px;
+    min-height: clamp(200px, 40dvh, 360px);
     padding: 18px;
 }
 
-.rich-editor {
-    background: #fff;
-}
-
 .rich-editor :deep(.w-e-toolbar) {
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--line);
 }
 
 .rich-editor :deep(.w-e-text-container) {
-    min-height: 360px;
+    min-height: clamp(200px, 40dvh, 360px);
 }
 
 .rich-editor :deep(.w-e-scroll) {
-    min-height: 360px;
-}
-
-.compose-textarea :deep(.n-input__textarea-el),
-.compose-textarea :deep(.n-input__placeholder) {
-    line-height: 1.7;
-    text-align: left;
+    min-height: clamp(200px, 40dvh, 360px);
 }
 
 .composer-form :deep(.n-input__input-el) {

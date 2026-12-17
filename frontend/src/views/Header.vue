@@ -1,4 +1,5 @@
 <script setup>
+import { useFormAction } from '@/design/form-action'
 import MailPanel from '@/design/MailPanel.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
@@ -30,7 +31,10 @@ const {
 const route = useRoute()
 const router = useRouter()
 // 顶栏需同时容纳多语言操作与版本入口，窄平板使用同一移动菜单。
-const isMobile = useMediaQuery('(max-width: 960px)')
+const { t, locale } = useScopedI18n('views.Header')
+const compact = useMediaQuery('(max-width: 960px)')
+const tablet = useMediaQuery('(max-width: 1120px)')
+const isMobile = computed(() => compact.value || (tablet.value && (locale.value !== 'zh' || openSettings.value.statusUrl)))
 
 const showMobileMenu = ref(false)
 const brand = computed(() => openSettings.value.title || 'Kreeper Mail')
@@ -44,21 +48,21 @@ const menuValue = computed(() => {
 const cfToken = ref('')
 const turnstileRef = ref(null)
 
-const authFunc = async () => {
-    try {
-        await api.fetch('/open_api/site_login', {
-            method: 'POST',
-            body: JSON.stringify({
-                password: await hashPassword(auth.value),
-                cf_token: cfToken.value
-            })
-        });
-        location.reload()
-    } catch (error) {
-        message.error(error.message || "error");
-        turnstileRef.value?.refresh?.();
+const { pending, formError, submit } = useFormAction([auth, showAuth])
+const authFunc = () => submit(async () => {
+    if (!auth.value) {
+        formError.value = t('accessTip')
+        return
     }
-}
+    await api.fetch('/open_api/site_login', {
+        method: 'POST',
+        body: JSON.stringify({
+            password: await hashPassword(auth.value),
+            cf_token: cfToken.value
+        })
+    })
+    location.reload()
+}, () => turnstileRef.value?.refresh?.())
 
 const languageOptions = SUPPORTED_LOCALES.map((locale) => ({
     label: getLocaleLabel(locale),
@@ -70,7 +74,7 @@ const currentLocaleLabel = computed(() => {
     return languageOptions.find(opt => opt.value === locale.value)?.label || locale.value;
 });
 
-const { t, locale } = useScopedI18n('views.Header')
+
 
 const changeLocale = async (lang) => {
     if (!isSupportedLocale(lang)) {
@@ -158,7 +162,7 @@ const logoClick = async () => {
 onMounted(async () => {
     await api.getOpenSettings(message, notification);
     // make sure user_id is fetched
-    if (showUserSystem.value && !userSettings.value.user_id) await api.getUserSettings(message);
+    if (!userSettings.value.user_id) await api.getUserSettings(message);
 });
 </script>
 
@@ -167,7 +171,7 @@ onMounted(async () => {
     <header class="mail-header" data-design-id="mail-header">
         <button class="mail-brand" type="button" data-testid="brand" @click="logoClick">
             <img src="/brand/kreeper-logo-white.png" width="36" height="36" alt="" />
-            <span>{{ brand }}</span>
+            <span :title="brand">{{ brand }}</span>
         </button>
         <nav class="mail-nav" :aria-label="t('menu')">
             <template v-if="!isMobile">
@@ -181,10 +185,10 @@ onMounted(async () => {
             </template>
             <MailPanel :options="languageOptions" :selected="locale" :label="currentLocaleLabel" @select="changeLocale">
                 <template #trigger="{ expanded, controls }">
-                    <n-button text data-testid="language" class="header-locale-button" aria-haspopup="menu"
+                    <n-button text data-testid="language" class="header-locale-button" :aria-label="currentLocaleLabel" :title="currentLocaleLabel" aria-haspopup="menu"
                         :aria-controls="controls" :aria-expanded="expanded">
                         <template #icon><n-icon :component="Language" /></template>
-                        {{ currentLocaleLabel }}
+                        <span class="locale-name">{{ currentLocaleLabel }}</span>
                         <n-icon :component="KeyboardArrowDownOutlined" />
                     </n-button>
                 </template>
@@ -207,10 +211,11 @@ onMounted(async () => {
         <n-modal v-model:show="showAuth" :closable="false" :closeOnEsc="false" :maskClosable="false" preset="dialog"
             :title="t('accessHeader')">
             <p>{{ t('accessTip') }}</p>
-            <n-input data-testid="header-auth" v-model:value="auth" type="password" show-password-on="click" @keyup.enter="authFunc" />
+            <n-input data-testid="header-auth" v-model:value="auth" :disabled="pending" :input-props="{ autocomplete: 'current-password' }" type="password" show-password-on="click" @keyup.enter="authFunc" />
             <Turnstile ref="turnstileRef" v-if="openSettings.enableGlobalTurnstileCheck" v-model:value="cfToken" />
+            <p v-if="formError" class="mail-form-error" role="alert">{{ formError }}</p>
             <template #action>
-                <n-button data-testid="header-auth-func" class="mail-primary" :loading="loading" @click="authFunc" type="primary">
+                <n-button data-testid="header-auth-func" class="mail-primary" :loading="pending" @click="authFunc" type="primary">
                     {{ t('ok') }}
                 </n-button>
             </template>

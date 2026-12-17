@@ -1,8 +1,10 @@
 <script setup>
+import { usePagedQuery } from '@/design/paged-query'
+import { useElementSize } from '@vueuse/core'
 import RowActions from '@/design/RowActions.vue'
 import MailPagination from '@/design/MailPagination.vue'
 import MailSelect from '@/design/MailSelect.vue'
-import { ref, h, onMounted, watch, computed } from 'vue';
+import { computed, ref, h, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { NButton, NBadge, NTag } from 'naive-ui';
 
@@ -16,10 +18,6 @@ const { loading, openSettings, useUTCDate } = useGlobalState()
 const message = useMessage()
 
 const { t } = useScopedI18n('views.admin.UserManagement')
-const data = ref([])
-const count = ref(0)
-const page = ref(1)
-const pageSize = ref(20)
 
 const userQuery = ref('')
 const showResetPassword = ref(false)
@@ -54,23 +52,13 @@ const fetchUserRoles = async () => {
     }
 }
 
-const fetchData = async () => {
-    try {
-        userQuery.value = userQuery.value.trim()
-        const { results, count: userCount } = await api.fetch(
-            `/admin/users`
-            + `?limit=${pageSize.value}`
-            + `&offset=${(page.value - 1) * pageSize.value}`
-            + (userQuery.value ? `&query=${userQuery.value}` : '')
-        );
-        data.value = results;
-        if (userCount > 0) {
-            count.value = userCount;
-        }
-    } catch (error) {
-        console.log(error)
-        message.error(error.message || "error");
-    }
+const { data, count, page, pageSize, fetchData, search } = usePagedQuery(
+    params => api.fetch(`/admin/users?${params}`),
+    error => message.error(error.message || 'error'),
+)
+const searchData = () => {
+    userQuery.value = userQuery.value.trim()
+    search({ query: userQuery.value })
 }
 
 const resetPassword = async () => {
@@ -146,18 +134,22 @@ const changeRole = async () => {
     }
 }
 
-const columns = [
+const tableRegion = ref(null)
+const { width: resultsWidth } = useElementSize(tableRegion)
+const narrowTable = computed(() => resultsWidth.value > 0 && resultsWidth.value < 640)
+const actionWidth = computed(() => narrowTable.value ? 64 : 100)
+const columns = computed(() => [
     {
         title: "ID",
-        key: "id"
+        key: "id", width: 76
     },
     {
         title: t('user_email'),
-        key: "user_email"
+        key: "user_email", width: narrowTable.value ? Math.max(132, resultsWidth.value - actionWidth.value - 76) : 258
     },
     {
         title: t('role'),
-        key: "role_text",
+        key: "role_text", width: 140,
         render(row) {
             if (!row.role_text) return null;
             return h(NTag, {
@@ -170,7 +162,7 @@ const columns = [
     },
     {
         title: t('address_count'),
-        key: "address_count",
+        key: "address_count", width: 180,
         render(row) {
             return h(NButton,
                 {'data-testid': 'user-management-row-button-1',
@@ -195,14 +187,14 @@ const columns = [
     },
     {
         title: t('created_at'),
-        key: "created_at",
+        key: "created_at", width: 180,
         render(row) {
             return utcToLocalDate(row.created_at, useUTCDate.value);
         }
     },
     {
         title: t('actions'),
-        key: 'actions',
+        key: 'actions', width: actionWidth.value, fixed: 'right',
         render(row) {
             return h(RowActions, {
                 'data-row-id': row.id,
@@ -245,7 +237,9 @@ const columns = [
             })
         }
     }
-]
+])
+// 展示信息模块。宽度与实际可见列同步，避免可选列挤压地址和操作。
+const tableWidth = computed(() => columns.value.reduce((sum, column) => sum + column.width, 0))
 
 const getRolePrefix = (role) => {
     const res = userRoles.value.find(r => r.role === role)?.prefix;
@@ -261,10 +255,6 @@ const getRoleDomains = (role) => {
 
 const roleDonotExist = computed(() => {
     return curUserRole.value && !userRoles.value.some(r => r.role === curUserRole.value);
-})
-
-watch([page, pageSize], async () => {
-    await fetchData()
 })
 
 onMounted(async () => {
@@ -328,38 +318,25 @@ onMounted(async () => {
             <UserAddressManagement :user_id="curUserId" />
         </n-modal>
         <n-input-group>
-            <n-input data-testid="admin-user-management-user-query" v-model:value="userQuery" @keydown.enter="fetchData" />
-            <n-button data-testid="admin-user-management-fetch-data" @click="fetchData" type="primary" tertiary>
+            <n-input data-testid="admin-user-management-user-query" v-model:value="userQuery" clearable @keydown.enter="searchData" />
+            <n-button data-testid="admin-user-management-fetch-data" @click="searchData" type="primary" tertiary>
                 {{ t('query') }}
             </n-button>
         </n-input-group>
-        <div style="overflow: auto;">
-            <div style="display: inline-block;">
-                <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
-                    :page-sizes="[20, 50, 100]">
-                    <template #prefix="{ itemCount }">
-                        {{ t('itemCount') }}: {{ itemCount }}
-                    </template>
-                    <template #suffix>
-                        <n-button data-testid="admin-user-management-show-create-user" @click="showCreateUser = true" size="small" tertiary type="primary"
-                            style="margin-left: 10px">
-                            {{ t('createUser') }}
-                        </n-button>
-                    </template>
-                </MailPagination>
-            </div>
-            <n-data-table :columns="columns" :data="data" :bordered="false" embedded />
+        <div ref="tableRegion" class="mail-results">
+            <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
+                :page-sizes="[20, 50, 100]">
+                <template #prefix="{ itemCount }">
+                    {{ t('itemCount') }}: {{ itemCount }}
+                </template>
+                <template #suffix>
+                    <n-button data-testid="admin-user-management-show-create-user" @click="showCreateUser = true" size="small" text>
+                        {{ t('createUser') }}
+                    </n-button>
+                </template>
+            </MailPagination>
+            <n-data-table class="mail-table" :class="{ 'mail-table--compact': narrowTable }" :scroll-x="data.length ? tableWidth : undefined" :scrollbar-props="{ trigger: 'none' }"
+                :columns="columns" :data="data" :bordered="false" embedded />
         </div>
     </div>
 </template>
-
-<style scoped>
-.n-pagination {
-    margin-top: 10px;
-    margin-bottom: 10px;
-}
-
-.n-data-table {
-    min-width: 800px;
-}
-</style>

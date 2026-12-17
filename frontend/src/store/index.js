@@ -95,6 +95,7 @@ export const useGlobalState = createGlobalState(
         const jwt = useStorage('jwt', '');
         const addressPassword = useSessionStorage('addressPassword', '');
         const adminTab = useSessionStorage('adminTab', "account");
+        const adminMailView = ref('mails')
         const adminMailTabAddress = ref("");
         const adminSendBoxTabAddress = ref("");
         const mailboxSplitSize = useStorage('mailboxSplitSize', 0.25);
@@ -177,7 +178,7 @@ export const useGlobalState = createGlobalState(
             adminAuth,
             showAdminAuth,
             adminTab,
-            adminMailTabAddress,
+            adminMailView, adminMailTabAddress,
             adminSendBoxTabAddress,
             mailboxSplitSize,
             mailListView,

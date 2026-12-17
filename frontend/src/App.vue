@@ -1,4 +1,5 @@
 <script setup>
+import { useLoadingIndicator } from './design/request-state'
 import DotMatrix from './design/DotMatrix.vue'
 import {
   darkTheme,
@@ -7,10 +8,10 @@ import { computed, onMounted, watchEffect } from 'vue'
 import { useHead } from '@unhead/vue'
 import { useI18n } from 'vue-i18n'
 import { useGlobalState } from './store'
+import { useMediaQuery } from '@vueuse/core'
 import { useIsMobile } from './utils/composables'
 import Header from './views/Header.vue';
 import Footer from './views/Footer.vue';
-import { api } from './api'
 import { getNaiveLocaleConfig } from './i18n/naive-locale'
 import { DEFAULT_LOCALE, isSupportedLocale } from './i18n/utils'
 import { mailTheme } from './design/theme'
@@ -20,6 +21,7 @@ import { APP_CONFIG } from './config'
 const {
   isDark, loading, useSideMargin, telegramApp, isTelegram
 } = useGlobalState()
+const indicator = useLoadingIndicator(loading)
 const adClient = APP_CONFIG.GOOGLE_AD_CLIENT;
 const adSlot = APP_CONFIG.GOOGLE_AD_SLOT;
 const { locale } = useI18n({ useScope: 'global' });
@@ -27,7 +29,8 @@ const overrides = computed(() => mailTheme(isDark.value))
 const theme = computed(() => isDark.value ? darkTheme : null)
 const localeConfig = computed(() => getNaiveLocaleConfig(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))
 const isMobile = useIsMobile()
-const showSideMargin = computed(() => !isMobile.value && useSideMargin.value);
+const wide = useMediaQuery('(min-width: 1120px)')
+const showSideMargin = computed(() => useSideMargin.value && (wide.value || showAd.value))
 const showAd = computed(() => !isMobile.value && adClient && adSlot);
 const gridMaxCols = computed(() => showAd.value ? 8 : 12);
 
@@ -47,12 +50,6 @@ if (showAd.value) {
 }
 
 onMounted(async () => {
-  try {
-    await api.getUserSettings();
-  } catch (error) {
-    console.error(error);
-  }
-
   const token = APP_CONFIG.CF_WEB_ANALY_TOKEN;
 
   const exist = document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]') !== null
@@ -95,12 +92,13 @@ onMounted(async () => {
   <n-config-provider :locale="localeConfig.locale" :date-locale="localeConfig.dateLocale" :theme="theme" :theme-overrides="overrides">
     <n-global-style />
     <!-- 加载反馈。固定正文中心，多个 API 请求共享一次等待。 -->
-    <div class="mail-app" :class="{ 'is-busy': loading }" data-design-id="mail-app">
-      <div v-if="loading" class="mail-loading" role="status" aria-label="Loading" data-testid="page-loading">
+    <div class="mail-app" :class="{ 'is-busy': indicator }" data-design-id="mail-app">
+      <div v-if="indicator" class="mail-loading" role="status" aria-label="Loading" data-testid="page-loading">
         <DotMatrix />
       </div>
       <n-notification-provider container-style="margin-top: 60px;">
         <n-message-provider container-style="margin-top: 20px;">
+          <Header />
           <n-grid x-gap="12" :cols="gridMaxCols">
             <n-gi v-if="showSideMargin" span="1">
               <div class="side" v-if="showAd">
@@ -110,10 +108,10 @@ onMounted(async () => {
             </n-gi>
             <n-gi :span="!showSideMargin ? gridMaxCols : (gridMaxCols - 2)">
               <div class="main">
-                <Header />
                 <main class="mail-workspace" :aria-busy="loading" data-design-id="mail-content">
                   <router-view />
                 </main>
+                <div id="mail-page-end" />
                 <Footer />
               </div>
             </n-gi>
@@ -124,7 +122,9 @@ onMounted(async () => {
               </div>
             </n-gi>
           </n-grid>
-          <n-back-top />
+          <n-back-top to="#mail-page-end" role="button" tabindex="0" data-testid="back-to-top"
+            :aria-label="$t('views.Footer.backToTop')" @keydown.enter.prevent="$event.currentTarget.click()"
+            @keydown.space.prevent="$event.currentTarget.click()" />
         </n-message-provider>
       </n-notification-provider>
     </div>

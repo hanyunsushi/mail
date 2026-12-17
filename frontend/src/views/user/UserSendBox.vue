@@ -21,7 +21,7 @@ const props = defineProps({
 const emit = defineEmits(['sent'])
 
 const message = useMessage()
-const { openSettings } = useGlobalState()
+const { openSettings, beginRequest } = useGlobalState()
 const { t } = useScopedI18n('views.user.UserSendBox')
 const { t: mailboxT } = useScopedI18n('views.user.UserMailBox')
 
@@ -86,25 +86,34 @@ const deleteSendboxMail = async (mailId) => {
 }
 
 const querySendbox = () => {
-    sendboxKey.value = Date.now()
+    sendboxKey.value++
 }
 
 watch(addressFilter, querySendbox)
 
-onMounted(fetchAddresses)
+onMounted(async () => {
+    if (props.mode !== 'send_mail') return fetchAddresses()
+    const finish = beginRequest()
+    try {
+        await Promise.all([fetchAddresses(), import('./SendMail.vue')])
+    } finally {
+        finish()
+    }
+})
 </script>
 
 <template>
     <div class="user-send-box">
         <template v-if="mode === 'send_mail'">
-            <n-empty v-if="!selectedAddressId" class="address-empty" :description="t('noAddress')" />
+            <div v-if="addressLoading && !selectedAddressId" aria-busy="true" />
+            <n-empty v-else-if="!selectedAddressId" class="address-empty" :description="t('noAddress')" />
             <SendMail v-else :key="selectedAddressId" v-model:address-id="selectedAddressId"
                 :address-options="addressOptions" :address-loading="addressLoading"
                 @address-scroll="handleAddressScroll" @sent="emit('sent')" />
         </template>
         <template v-else>
             <n-input-group>
-                <MailSelect data-testid="user-user-send-box-address-filter" v-model:value="addressFilter" :options="addressFilterOptions" clearable
+                <MailSelect data-testid="user-user-send-box-address-filter" class="mail-address-select" v-model:value="addressFilter" :options="addressFilterOptions" clearable
                     :loading="addressLoading" :placeholder="mailboxT('addressQueryTip')"
                     @scroll="handleAddressScroll" />
                 <n-button data-testid="user-user-send-box-query-sendbox" @click="querySendbox" type="primary" tertiary>
