@@ -1,7 +1,7 @@
 ---
 title: Kreeper Mail Wiki
 updated: 2026-12-17
-last_synced_commit: 73eb83b6b84f77d97870fb37a0596d38d2d167ac
+last_synced_commit: 966bc1c8d2bdf2f2c5e9cf24ea1d296d09a49045
 commit_policy: committed
 authority_entry: ../agent.md
 ---

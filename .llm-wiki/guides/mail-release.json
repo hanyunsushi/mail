@@ -2,34 +2,40 @@
   "date": "2026-12-17",
   "release": "v1.15.0",
   "upstream": "7145d48eecbba2d54dbff9f2eec1065ca381c93a",
-  "source": "8bd37f40e001331c8c9236ed7f6128e4b8bc9ee9",
-  "workerVersion": "d39a0823-5858-4f5f-909c-f07605fcae5a",
+  "source": "966bc1c8d2bdf2f2c5e9cf24ea1d296d09a49045",
+  "workerVersion": "9a365189-5f48-49cd-9fa0-f0cdecb08d62",
   "distributionPercent": 100,
   "rollback": [
+    "d39a0823-5858-4f5f-909c-f07605fcae5a",
     "11b8ce1d-83b6-4355-8740-0ed1fd0b02b6",
     "8b6d66db-5920-4482-b159-d5bece8e5594"
   ],
   "staticFiles": 45,
-  "manifestSHA256": "f8d8d7499af76353b0b126f086ad90038617c06d790f689392aa17b72e452c2e",
-  "entrySHA256": "9cfbb6c769fa3df637462b5ec55d3111081384ee3cefca228edc86f65724b38b",
+  "manifestSHA256": "7b474830b23098a0274f0d01bfbb7d1d950e534c44e9c6534c4c49955211aece",
+  "entrySHA256": "1ee87cd75142974495f5afbb86fdba76dc1dd135dfe754a9213b769b33b2a6a8",
   "apiVersion": "v1.12.0",
   "apiDeploymentChanged": false,
-  "unitTests": 153,
-  "localBrowserChecks": 24,
-  "publicAnonymousChecks": 12,
+  "unitTests": 170,
+  "localBrowserChecks": 262,
+  "publicAnonymousChecks": 16,
   "browsers": [
     "Chromium",
     "WebKit"
   ],
   "widths": [
-    1280,
-    390
+    320,
+    390,
+    768,
+    844,
+    1024,
+    1280
   ],
   "publicRoutes": 8,
   "staticResponses": 44,
-  "verification": "HTML hash after exclusion of Cloudflare JS detection. Static resources checked byte for byte.",
+  "verification": "Verified all 8 production routes after excluding Cloudflare JS detection. All 44 static responses matched byte for byte. The initial request for the Telegram reader chunk returned the previous HTML entry during cutover. A full retry and both browsers verified the new version.",
   "limits": [
-    "No real sign-in, passkey, send, receive, admin write, or physical iOS trial.",
-    "The workers.dev endpoints return HTTP 500 (1101) for both the prior and new versions. The production route passed."
+    "Public browser checks used 390 and 1280 px anonymous sessions on the production domain with third-party challenge scripts isolated. Local checks used simulated data.",
+    "No real login, email operations, admin writes, third-party authorization or physical iOS trial.",
+    "workers.dev is outside the production route checks."
   ]
 }
