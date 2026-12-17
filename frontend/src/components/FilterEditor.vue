@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MailSelect from '@/design/MailSelect.vue'
 import { computed, ref, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { isValidFilterExpression, type FilterExpression, type FilterField, type FilterOperator } from '@/utils/filter'
@@ -71,12 +72,12 @@ watch([rulesValid, jsonError], ([valid, error]) => emit('validity-change', valid
         <n-flex v-if="depth === 1" justify="space-between" align="center" class="editor-toolbar">
             <n-text depth="3">{{ t('hint') }}</n-text>
             <n-radio-group :value="mode" size="small" @update:value="changeMode">
-                <n-radio-button value="visual" :disabled="jsonError">{{ t('visual') }}</n-radio-button>
-                <n-radio-button value="json">JSON</n-radio-button>
+                <n-radio-button data-testid="filter-editor-n-radio-button" value="visual" :disabled="jsonError">{{ t('visual') }}</n-radio-button>
+                <n-radio-button data-testid="filter-editor-n-radio-button-2" value="json">JSON</n-radio-button>
             </n-radio-group>
         </n-flex>
         <template v-if="depth === 1 && mode === 'json'">
-            <n-input :value="json" type="textarea" :autosize="{ minRows: 8, maxRows: 24 }"
+            <n-input data-testid="filter-editor-edit-json" :value="json" type="textarea" :autosize="{ minRows: 8, maxRows: 24 }"
                 :status="jsonError ? 'error' : undefined" :input-props="{ 'aria-label': 'JSON' }" @update:value="editJson" />
             <n-text v-if="jsonError" type="error">{{ t('invalid') }}</n-text>
         </template>
@@ -84,9 +85,9 @@ watch([rulesValid, jsonError], ([valid, error]) => emit('validity-change', valid
         <template v-else>
             <n-text v-if="!rulesValid" type="error">{{ t('invalid') }}</n-text>
             <n-flex align="center" :wrap="true" class="node-toolbar">
-                <n-select class="group-select" :value="nodeType" :options="nodeOptions" :placeholder="t('logic')"
+                <MailSelect data-testid="filter-editor-change-type" class="group-select" :value="nodeType" :options="nodeOptions" :placeholder="t('logic')"
                     :aria-label="t('logic')" @update:value="changeType" />
-                <n-button v-if="model" size="small" quaternary type="error" @click="update(null)">{{ t('remove') }}</n-button>
+                <n-button data-testid="filter-editor-update" v-if="model" size="small" quaternary type="error" @click="update(null)">{{ t('remove') }}</n-button>
             </n-flex>
             <template v-if="group">
                 <FilterEditor v-for="(child, index) in model.children" :key="index"
@@ -96,15 +97,15 @@ watch([rulesValid, jsonError], ([valid, error]) => emit('validity-change', valid
             </template>
             <template v-else-if="model">
                 <div class="condition-inputs">
-                    <n-select :value="model.field" :options="fields" filterable :tag="allowCustomFields"
+                    <MailSelect data-testid="filter-editor-patch" :value="model.field" :options="fields" filterable :tag="allowCustomFields"
                         :aria-label="t('field')" :placeholder="t('field')" @update:value="patch({ field: $event })" />
-                    <n-select :value="model.operator || null" :options="operators" :aria-label="t('operator')" :placeholder="t('operator')"
+                    <MailSelect data-testid="filter-editor-set-operator" :value="model.operator || null" :options="operators" :aria-label="t('operator')" :placeholder="t('operator')"
                         @update:value="setOperator" />
-                    <n-input :value="model.value" :placeholder="t('value')" :input-props="{ 'aria-label': t('value') }"
+                    <n-input data-testid="filter-editor-patch-2" :value="model.value" :placeholder="t('value')" :input-props="{ 'aria-label': t('value') }"
                         :maxlength="500" @update:value="patch({ value: $event })" />
                 </div>
                 <n-flex v-if="operatorOptions.length" align="center" class="condition-options">
-                    <n-input v-for="option in operatorOptions" :key="option.key"
+                    <n-input data-testid="filter-editor-set-option" v-for="option in operatorOptions" :key="option.key"
                         :value="String(model.options?.[option.key] || '')" size="small"
                         :placeholder="option.placeholder || option.label" :aria-label="option.label"
                         @update:value="setOption(option.key, $event)" />

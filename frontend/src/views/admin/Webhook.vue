@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MailSelect from '@/design/MailSelect.vue'
 import { onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 
@@ -56,22 +57,22 @@ onMounted(async () => {
     <div class="center">
         <n-card v-if="webhookEnabled" :bordered="false" embedded style="max-width: 800px; overflow: auto;">
             <n-flex justify="end">
-                <n-button @click="saveSettings" type="primary">
+                <n-button data-testid="admin-webhook-save-settings" class="mail-primary" @click="saveSettings" type="primary">
                     {{ t('save') }}
                 </n-button>
             </n-flex>
             <n-form-item-row :label="t('enableAllowList')">
-                <n-switch v-model:value="webhookSettings.enableAllowList" :round="false" />
+                <n-switch data-testid="admin-webhook-webhook-settings-enable-allow-list" v-model:value="webhookSettings.enableAllowList" :round="false" />
             </n-form-item-row>
             <n-form-item-row :label="t('webhookAllowList')">
-                <n-select v-model:value="webhookSettings.allowList" filterable multiple tag
+                <MailSelect data-testid="admin-webhook-webhook-settings-allow-list" v-model:value="webhookSettings.allowList" filterable multiple tag
                     :placeholder="t('webhookAllowList')">
                     <template #empty>
                         <n-text depth="3">
                             {{ t('manualInputPrompt') }}
                         </n-text>
                     </template>
-                </n-select>
+                </MailSelect>
             </n-form-item-row>
         </n-card>
         <n-result v-else status="404" :title="t('notEnabled')" :description="errorInfo" />

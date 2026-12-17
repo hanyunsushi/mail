@@ -108,3 +108,11 @@ After completing any feature, bug fix, or improvement, **always check**:
 
 - Worker settings in `worker/wrangler.toml` (see `wrangler.toml.template` for bindings).
 - Frontend uses `VITE_*` env vars. Don't commit secrets.
+
+## Kreeper Mail fork
+
+- Start with the local agent.md and Git status. Maintain the authority and .llm-wiki via llm-wiki after meaningful changes. Use CodeGraph for structural queries.
+- Follow kreeper-first-design-system for the frontend. Read its foundations, semantics, maintenance and relevant component references. Keep keyboard access, six locales, mobile support, upstream permissions and sanitization.
+- Stable control locators and design regions are required. Run the index, tests and production build from frontend/.
+- This fork publishes only frontend/ as Workers Static Assets. Never run upstream Pages workflows for this target. Do not change the API Worker, D1, domain routes, secrets or mail data.
+- Check .llm-wiki/guides/release.md before release or cleanup. Preserve current and up to three verified rollbacks. Check ownership and live references before retiring temporary output on success, failure and interruption.

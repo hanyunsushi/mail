@@ -1,4 +1,6 @@
 <script setup>
+import RowActions from '@/design/RowActions.vue'
+import MailPagination from '@/design/MailPagination.vue'
 import { ref, h, onMounted, watch, computed } from 'vue';
 import { NBadge, useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
@@ -7,8 +9,7 @@ import { useGlobalState } from '../../store'
 import { api } from '../../api'
 import { hashPassword, utcToLocalDate } from '../../utils'
 import { renderAddressExpiryCell, useNowMs } from '../../utils/address-expiry-cell'
-import { NButton, NMenu } from 'naive-ui';
-import { MenuFilled } from '@vicons/material'
+import { NButton } from 'naive-ui';
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
 
 const {
@@ -325,7 +326,7 @@ const columns = computed(() => [
         sortOrder: sortBy.value === 'mail_count' ? sortOrder.value : false,
         render(row) {
             return h(NButton,
-                {
+                {'data-testid': 'account-row-button-1',
                     text: true,
                     onClick: () => {
                         if (row.mail_count > 0) {
@@ -353,7 +354,7 @@ const columns = computed(() => [
         sortOrder: sortBy.value === 'send_count' ? sortOrder.value : false,
         render(row) {
             return h(NButton,
-                {
+                {'data-testid': 'account-row-button-2',
                     text: true,
                     onClick: () => {
                         if (row.send_count > 0) {
@@ -378,106 +379,63 @@ const columns = computed(() => [
         title: t('actions'),
         key: 'actions',
         render(row) {
-            return h('div', [
-                h(NMenu, {
-                    mode: "horizontal",
-                    options: [
-                        {
-                            label: t('actions'),
-                            icon: () => h(MenuFilled),
-                            key: "action",
-                            children: [
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => showCredential(row)
-                                        },
-                                        { default: () => t('showCredential') }
-                                    ),
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                adminMailTabAddress.value = row.name;
-                                                adminTab.value = "mails";
-                                            }
-                                        },
-                                        { default: () => t('viewMails') }
-                                    ),
-                                    show: row.mail_count > 0
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                adminSendBoxTabAddress.value = row.name;
-                                                adminTab.value = "sendBox";
-                                            }
-                                        },
-                                        { default: () => t('viewSendBox') }
-                                    ),
-                                    show: row.send_count > 0
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curClearInboxAddressId.value = row.id;
-                                                showClearInbox.value = true;
-                                            }
-                                        },
-                                        { default: () => t('clearInbox') }
-                                    ),
-                                    show: row.mail_count > 0
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curClearSentItemsAddressId.value = row.id;
-                                                showClearSentItems.value = true;
-                                            }
-                                        },
-                                        { default: () => t('clearSentItems') }
-                                    ),
-                                    show: row.send_count > 0
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curResetPasswordAddressId.value = row.id;
-                                                showResetPassword.value = true;
-                                            }
-                                        },
-                                        { default: () => t('resetPassword') }
-                                    ),
-                                    show: openSettings.value?.enableAddressPassword
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curDeleteAddressId.value = row.id;
-                                                showDeleteAccount.value = true;
-                                            }
-                                        },
-                                        { default: () => t('delete') }
-                                    )
-                                }
-                            ]
+            return h(RowActions, {
+                'data-row-id': row.id,
+                label: t('actions'),
+                actions: [
+                    {
+                        key: 'showCredential', label: t('showCredential'),
+                        run: () => showCredential(row)
+                    },
+                    {
+                        key: 'viewMails', label: t('viewMails'),
+                        show: row.mail_count > 0,
+                        run: () => {
+                            adminMailTabAddress.value = row.name;
+                            adminTab.value = "mails";
                         }
-                    ]
-                })
-            ])
+                    },
+                    {
+                        key: 'viewSendBox', label: t('viewSendBox'),
+                        show: row.send_count > 0,
+                        run: () => {
+                            adminSendBoxTabAddress.value = row.name;
+                            adminTab.value = "sendBox";
+                        }
+                    },
+                    {
+                        key: 'clearInbox', label: t('clearInbox'),
+                        show: row.mail_count > 0, danger: true,
+                        run: () => {
+                            curClearInboxAddressId.value = row.id;
+                            showClearInbox.value = true;
+                        }
+                    },
+                    {
+                        key: 'clearSentItems', label: t('clearSentItems'),
+                        show: row.send_count > 0, danger: true,
+                        run: () => {
+                            curClearSentItemsAddressId.value = row.id;
+                            showClearSentItems.value = true;
+                        }
+                    },
+                    {
+                        key: 'resetPassword', label: t('resetPassword'),
+                        show: openSettings.value?.enableAddressPassword,
+                        run: () => {
+                            curResetPasswordAddressId.value = row.id;
+                            showResetPassword.value = true;
+                        }
+                    },
+                    {
+                        key: 'delete', label: t('delete'), danger: true,
+                        run: () => {
+                            curDeleteAddressId.value = row.id;
+                            showDeleteAccount.value = true;
+                        }
+                    },
+                ],
+            })
         }
     }
 ])
@@ -498,7 +456,7 @@ onMounted(async () => {
         <n-modal v-model:show="showDeleteAccount" preset="dialog" :title="t('deleteMailbox')">
             <p>{{ t('deleteTip') }}</p>
             <template #action>
-                <n-button :loading="loading" @click="deleteEmail" size="small" tertiary type="error">
+                <n-button data-testid="admin-account-delete-email" :loading="loading" @click="deleteEmail" size="small" tertiary type="error">
                     {{ t('deleteMailbox') }}
                 </n-button>
             </template>
@@ -506,7 +464,7 @@ onMounted(async () => {
         <n-modal v-model:show="showClearInbox" preset="dialog" :title="t('clearInbox')">
             <p>{{ t('clearInboxTip') }}</p>
             <template #action>
-                <n-button :loading="loading" @click="clearInbox" size="small" tertiary type="error">
+                <n-button data-testid="admin-account-clear-inbox" :loading="loading" @click="clearInbox" size="small" tertiary type="error">
                     {{ t('clearInbox') }}
                 </n-button>
             </template>
@@ -514,7 +472,7 @@ onMounted(async () => {
         <n-modal v-model:show="showClearSentItems" preset="dialog" :title="t('clearSentItems')">
             <p>{{ t('clearSentItemsTip') }}</p>
             <template #action>
-                <n-button :loading="loading" @click="clearSentItems" size="small" tertiary type="error">
+                <n-button data-testid="admin-account-clear-sent-items" :loading="loading" @click="clearSentItems" size="small" tertiary type="error">
                     {{ t('clearSentItems') }}
                 </n-button>
             </template>
@@ -522,45 +480,45 @@ onMounted(async () => {
 
         <n-modal v-model:show="showResetPassword" preset="dialog" :title="t('resetPassword')">
             <n-form-item :label="t('newPassword')">
-                <n-input v-model:value="newPassword" type="password" placeholder="" show-password-on="click"
+                <n-input data-testid="admin-account-new-password" v-model:value="newPassword" type="password" placeholder="" show-password-on="click"
                     @keyup.enter="resetPassword" />
             </n-form-item>
             <template #action>
-                <n-button :loading="loading" @click="resetPassword" size="small" tertiary type="info">
+                <n-button data-testid="admin-account-reset-password" :loading="loading" @click="resetPassword" size="small" tertiary type="info">
                     {{ t('resetPassword') }}
                 </n-button>
             </template>
         </n-modal>
         <n-input-group style="margin-bottom: 10px;">
-            <n-input v-model:value="addressQuery" clearable :placeholder="t('addressQueryTip')"
+            <n-input data-testid="admin-account-address-query" v-model:value="addressQuery" clearable :placeholder="t('addressQueryTip')"
                 @keydown.enter="searchData" />
-            <n-button @click="searchData" type="primary" tertiary>
+            <n-button data-testid="admin-account-search-data" @click="searchData" type="primary" tertiary>
                 {{ t('query') }}
             </n-button>
         </n-input-group>
 
         <n-space v-if="showMultiActionBar" style="margin-bottom: 10px;">
-            <n-button @click="multiActionSelectAll" tertiary>
+            <n-button data-testid="admin-account-multi-action-select-all" @click="multiActionSelectAll" tertiary>
                 {{ t('selectAll') }}
             </n-button>
-            <n-button @click="multiActionUnselectAll" tertiary>
+            <n-button data-testid="admin-account-multi-action-unselect-all" @click="multiActionUnselectAll" tertiary>
                 {{ t('unselectAll') }}
             </n-button>
             <n-popconfirm @positive-click="multiActionDeleteAccounts">
                 <template #trigger>
-                    <n-button tertiary type="error">{{ t('multiDelete') }}</n-button>
+                    <n-button data-testid="admin-account-n-button" tertiary type="error">{{ t('multiDelete') }}</n-button>
                 </template>
                 {{ t('multiDeleteTip') }}
             </n-popconfirm>
             <n-popconfirm @positive-click="multiActionClearInbox">
                 <template #trigger>
-                    <n-button tertiary type="warning">{{ t('multiClearInbox') }}</n-button>
+                    <n-button data-testid="admin-account-n-button-2" tertiary type="warning">{{ t('multiClearInbox') }}</n-button>
                 </template>
                 {{ t('multiClearInboxTip') }}
             </n-popconfirm>
             <n-popconfirm @positive-click="multiActionClearSentItems">
                 <template #trigger>
-                    <n-button tertiary type="warning">{{ t('multiClearSentItems') }}</n-button>
+                    <n-button data-testid="admin-account-n-button-3" tertiary type="warning">{{ t('multiClearSentItems') }}</n-button>
                 </template>
                 {{ t('multiClearSentItemsTip') }}
             </n-popconfirm>
@@ -570,12 +528,12 @@ onMounted(async () => {
         </n-space>
         <div style="overflow: auto;">
             <div style="display: inline-block;">
-                <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
-                    :page-sizes="[20, 50, 100]" show-size-picker>
+                <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
+                    :page-sizes="[20, 50, 100]">
                     <template #prefix="{ itemCount }">
                         {{ t('itemCount') }}: {{ itemCount }}
                     </template>
-                </n-pagination>
+                </MailPagination>
             </div>
             <n-data-table v-model:checked-row-keys="checkedRowKeys" :columns="columns" :data="data" :bordered="false"
                 :row-key="row => row.id" remote @update:sorter="handleSorterChange" embedded />

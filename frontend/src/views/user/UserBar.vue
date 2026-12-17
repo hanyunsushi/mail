@@ -14,6 +14,7 @@ const {
     userSettings, userJwt, userOpenSettings
 } = useGlobalState()
 
+const { t: tHeader } = useScopedI18n('views.Header')
 const { t } = useScopedI18n('views.user.UserBar')
 
 
@@ -26,9 +27,7 @@ onMounted(async () => {
 
 <template>
     <div>
-        <n-card :bordered="false" embedded v-if="!userSettings.fetched">
-            <n-skeleton style="height: 50vh" />
-        </n-card>
+        <div v-if="!userSettings.fetched" aria-busy="true" />
         <div v-else-if="userSettings.user_email">
             <n-alert type="success" :show-icon="false" :bordered="false">
                 <span>
@@ -36,13 +35,15 @@ onMounted(async () => {
                 </span>
             </n-alert>
         </div>
-        <div v-else class="center">
-            <n-card :bordered="false" embedded style="max-width: 600px;">
+        <div v-else class="mail-auth" data-design-id="mail-auth">
+            <aside class="mail-art" aria-hidden="true"><img src="/brand/letter.svg" alt="" /></aside>
+            <section class="mail-auth-form">
+                <h1>{{ tHeader('userCenter') }}</h1>
                 <n-alert v-if="userJwt" type="warning" :show-icon="false" :bordered="false" closable>
                     <span>{{ t('fetchUserSettingsError') }}</span>
                 </n-alert>
                 <UserLogin />
-            </n-card>
+            </section>
         </div>
     </div>
 </template>

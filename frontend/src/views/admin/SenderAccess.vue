@@ -1,4 +1,5 @@
 <script setup>
+import MailPagination from '@/design/MailPagination.vue'
 import { ref, h, onMounted, watch } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
@@ -95,7 +96,7 @@ const columns = [
     render(row) {
       return h('div', [
         h(NButton,
-          {
+          {'data-testid': 'sender-access-row-button-1',
             type: 'success',
             tertiary: true,
             onClick: () => {
@@ -116,7 +117,7 @@ const columns = [
           },
           {
             trigger: () => h(NButton,
-              {
+              {'data-testid': 'sender-access-row-button-2',
                 tertiary: true,
                 type: "error",
               },
@@ -146,33 +147,32 @@ onMounted(async () => {
       <p>{{ curRow.address }}</p>
       <p>{{ t('modalTip') }}</p>
       <n-form-item :show-label="false">
-        <n-checkbox v-model:checked="senderEnabled">
+        <n-checkbox data-testid="admin-sender-access-sender-enabled" v-model:checked="senderEnabled">
           {{ t('enable') }}
         </n-checkbox>
       </n-form-item>
       <n-form-item :show-label="false">
-        <n-input-number v-model:value="senderBalance" :min="0" :max="1000" />
+        <n-input-number data-testid="admin-sender-access-sender-balance" v-model:value="senderBalance" :min="0" :max="1000" />
       </n-form-item>
       <template #action>
-        <n-button :loading="loading" @click="updateData()" size="small" tertiary type="primary">
+        <n-button data-testid="admin-sender-access-update-data" :loading="loading" @click="updateData()" size="small" tertiary type="primary">
           {{ t('ok') }}
         </n-button>
       </template>
     </n-modal>
     <n-input-group>
-      <n-input v-model:value="addressQuery" @keydown.enter="fetchData" />
-      <n-button @click="fetchData" type="primary" tertiary>
+      <n-input data-testid="admin-sender-access-address-query" v-model:value="addressQuery" @keydown.enter="fetchData" />
+      <n-button data-testid="admin-sender-access-fetch-data" @click="fetchData" type="primary" tertiary>
         {{ t('query') }}
       </n-button>
     </n-input-group>
     <div style="overflow: auto;">
       <div style="display: inline-block;">
-        <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]"
-          show-size-picker>
+        <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]">
           <template #prefix="{ itemCount }">
             {{ t('itemCount') }}: {{ itemCount }}
           </template>
-        </n-pagination>
+        </MailPagination>
       </div>
       <n-data-table :columns="columns" :data="data" :bordered="false" embedded />
     </div>

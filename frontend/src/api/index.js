@@ -1,3 +1,4 @@
+import { shareRead } from '../design/request-state'
 import { useGlobalState } from '../store'
 import { h } from 'vue'
 import axios from 'axios'
@@ -12,7 +13,7 @@ import { ErrorCode } from './error-codes'
 
 const API_BASE = APP_CONFIG.API_BASE || "";
 const {
-    loading, auth, jwt, settings, openSettings,
+    beginRequest, auth, jwt, settings, openSettings,
     userOpenSettings, userSettings, announcement,
     showAuth, adminAuth, showAdminAuth, userJwt, showUserSystem
 } = useGlobalState();
@@ -34,7 +35,7 @@ const interceptResponse = async (path, response) => {
 
 const apiFetch = async (path, options = {}) => {
     const showLoading = options.showLoading !== false;
-    if (showLoading) loading.value = true;
+    const finish = showLoading ? beginRequest() : null;
     try {
         // Get browser fingerprint for request tracking
         const fingerprint = await getFingerprint();
@@ -82,7 +83,7 @@ const apiFetch = async (path, options = {}) => {
         }
         throw error;
     } finally {
-        if (showLoading) loading.value = false;
+        finish?.();
     }
 }
 
@@ -104,7 +105,7 @@ const proxyMailProcessing = async (mailId, body, signal) => {
     return response.json();
 }
 
-const getOpenSettings = async (message, notification) => {
+const getOpenSettings = shareRead(async (message, notification) => {
     try {
         const res = await api.fetch("/open_api/settings");
         const domains = Array.isArray(res["domains"]) ? res["domains"] : [];
@@ -160,7 +161,7 @@ const getOpenSettings = async (message, notification) => {
                 || openSettings.value.alwaysShowAnnouncement)
         ) {
             announcement.value = openSettings.value.announcement;
-            notification.info({
+            notification?.info({
                 content: () => {
                     return h("div", {
                         innerHTML: sanitizeHtml(announcement.value)
@@ -173,7 +174,7 @@ const getOpenSettings = async (message, notification) => {
     } finally {
         openSettings.value.fetched = true;
     }
-}
+})
 
 const getSettings = async () => {
     const requestJwt = jwt.value;

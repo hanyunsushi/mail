@@ -1,4 +1,6 @@
 <script setup>
+import MailPagination from '@/design/MailPagination.vue'
+import MailSelect from '@/design/MailSelect.vue'
 import { computed, h, onMounted, ref, watch } from 'vue'
 import { NButton, NEllipsis, NPopconfirm, NTag } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
@@ -327,16 +329,16 @@ const columns = computed(() => [
         width: 230,
         fixed: 'right',
         render: (row) => h('div', { class: 'actions' }, [
-            h(NButton, { size: 'small', tertiary: true, onClick: () => copyCode(row.code) }, {
+            h(NButton, {'data-testid': 'redeem-codes-row-button-1',  size: 'small', tertiary: true, onClick: () => copyCode(row.code) }, {
                 default: () => t('copy'),
             }),
             row.redeemed
                 ? null
-                : h(NButton, { size: 'small', tertiary: true, onClick: () => openEdit(row) }, {
+                : h(NButton, {'data-testid': 'redeem-codes-row-button-2',  size: 'small', tertiary: true, onClick: () => openEdit(row) }, {
                     default: () => t('edit'),
                 }),
             h(NPopconfirm, { onPositiveClick: () => remove(row.id) }, {
-                trigger: () => h(NButton, { size: 'small', tertiary: true, type: 'error' }, {
+                trigger: () => h(NButton, {'data-testid': 'redeem-codes-row-button-3',  size: 'small', tertiary: true, type: 'error' }, {
                     default: () => t('delete'),
                 }),
                 default: () => t('deleteConfirm'),
@@ -361,57 +363,57 @@ onMounted(async () => {
             <div class="redeem-filters">
                 <n-input-group class="type-filter">
                     <n-input-group-label>{{ t('typeFilter') }}</n-input-group-label>
-                    <n-select data-testid="redeem-admin-filter-type" v-model:value="selectedType"
+                    <MailSelect data-testid="redeem-admin-filter-type" v-model:value="selectedType"
                         :options="typeOptions" class="type-select" />
                 </n-input-group>
                 <n-input data-testid="redeem-admin-search" v-model:value="query"
                     :placeholder="t('searchPlaceholder')" class="search-input" @keyup.enter="search" />
-                <n-button @click="search">{{ t('search') }}</n-button>
+                <n-button data-testid="admin-redeem-codes-search" @click="search">{{ t('search') }}</n-button>
             </div>
             <div class="redeem-toolbar-actions">
                 <n-button data-testid="redeem-admin-export" @click="exportType = selectedType; showExport = true">
                     {{ t('export') }}
                 </n-button>
-                <n-button data-testid="redeem-admin-create" type="primary" @click="openCreate">
+                <n-button class="mail-primary" data-testid="redeem-admin-create" type="primary" @click="openCreate">
                     {{ t('batchCreate') }}
                 </n-button>
             </div>
         </div>
 
         <n-data-table :columns="columns" :data="data" :bordered="false" :scroll-x="1320" />
-        <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
-            :page-sizes="[20, 50, 100]" show-size-picker />
+        <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
+            :page-sizes="[20, 50, 100]" />
 
         <n-modal v-model:show="showEditor" preset="dialog"
             :title="editorMode === 'create' ? t('batchCreate') : t('edit')">
             <n-form label-placement="top">
                 <n-form-item v-if="editorMode === 'edit'" :label="t('type')">
-                    <n-select v-model:value="form.type" :options="typeOptions" disabled />
+                    <MailSelect data-testid="admin-redeem-codes-form-type" v-model:value="form.type" :options="typeOptions" disabled />
                 </n-form-item>
                 <n-form-item v-if="editorMode === 'create'" :label="t('generationCount')">
                     <n-input-number data-testid="redeem-admin-count" v-model:value="form.count"
                         :min="1" :max="MAX_BATCH_SIZE" :precision="0" />
                 </n-form-item>
                 <n-form-item v-if="form.type === 'role'" :label="t('role')" required>
-                    <n-select data-testid="redeem-admin-role" v-model:value="form.role"
+                    <MailSelect data-testid="redeem-admin-role" v-model:value="form.role"
                         :options="roleOptions" filterable />
                 </n-form-item>
                 <n-form-item v-else-if="form.type === 'send_balance'" :label="t('amount')">
-                    <n-input-number v-model:value="form.amount" :min="1" :max="1000000000" />
+                    <n-input-number data-testid="admin-redeem-codes-form-amount" v-model:value="form.amount" :min="1" :max="1000000000" />
                 </n-form-item>
                 <n-form-item v-else :label="t('prefix')">
-                    <n-input v-model:value="form.prefix" :maxlength="prefixMaxLength"
+                    <n-input data-testid="admin-redeem-codes-form-prefix" v-model:value="form.prefix" :maxlength="prefixMaxLength"
                         :placeholder="t('emptyPrefixTip')" />
                 </n-form-item>
                 <n-form-item :label="t('expiresAt')" required>
-                    <n-date-picker v-model:value="form.expires_at" type="datetime" clearable />
+                    <n-date-picker data-testid="admin-redeem-codes-form-expires-at" v-model:value="form.expires_at" type="datetime" clearable />
                 </n-form-item>
                 <n-form-item :label="t('enabled')">
-                    <n-switch v-model:value="form.enabled" />
+                    <n-switch data-testid="admin-redeem-codes-form-enabled" v-model:value="form.enabled" />
                 </n-form-item>
             </n-form>
             <template #action>
-                <n-button :loading="loading" type="primary" @click="save">
+                <n-button data-testid="admin-redeem-codes-save" class="mail-primary" :loading="loading" type="primary" @click="save">
                     {{ editorMode === 'create' ? t('generate') : t('save') }}
                 </n-button>
             </template>
@@ -420,11 +422,11 @@ onMounted(async () => {
         <n-modal v-model:show="showExport" preset="dialog" :title="t('export')">
             <n-form label-placement="top">
                 <n-form-item :label="t('exportLimit', { max: MAX_EXPORT_SIZE })">
-                    <n-input-number v-model:value="exportLimit" :min="1" :max="MAX_EXPORT_SIZE" />
+                    <n-input-number data-testid="admin-redeem-codes-export-limit" v-model:value="exportLimit" :min="1" :max="MAX_EXPORT_SIZE" />
                 </n-form-item>
             </n-form>
             <template #action>
-                <n-button :loading="loading" type="primary" @click="exportList">{{ t('downloadCsv') }}</n-button>
+                <n-button data-testid="admin-redeem-codes-export-list" class="mail-primary" :loading="loading" type="primary" @click="exportList">{{ t('downloadCsv') }}</n-button>
             </template>
         </n-modal>
     </div>

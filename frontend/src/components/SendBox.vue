@@ -1,4 +1,5 @@
 <script setup>
+import MailPagination from '@/design/MailPagination.vue'
 import { watch, onMounted, ref, computed } from "vue";
 import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
@@ -37,6 +38,7 @@ const { isDark, mailboxSplitSize, loading, useUTCDate } = useGlobalState()
 const data = ref([])
 
 const count = ref(0)
+const fetched = ref(false)
 const page = ref(1)
 const pageSize = ref(20)
 
@@ -84,9 +86,8 @@ const refresh = async () => {
       }
       return item;
     });
-    if (totalCount > 0) {
-      count.value = totalCount;
-    }
+    if (totalCount >= 0) count.value = totalCount
+    fetched.value = true
     if (!isMobile.value && !curMail.value && data.value.length > 0) {
       curMail.value = data.value[0];
     }
@@ -183,31 +184,31 @@ onMounted(async () => {
     <div v-if="!isMobile" class="left">
       <div style="margin-bottom: 10px;">
         <n-space v-if="multiActionMode">
-          <n-button @click="multiActionModeClick(false)" tertiary>
+          <n-button data-testid="send-box-multi-action-mode-click" @click="multiActionModeClick(false)" tertiary>
             {{ t('cancelMultiAction') }}
           </n-button>
-          <n-button @click="multiActionSelectAll(true)" tertiary>
+          <n-button data-testid="send-box-multi-action-select-all" @click="multiActionSelectAll(true)" tertiary>
             {{ t('selectAll') }}
           </n-button>
-          <n-button @click="multiActionSelectAll(false)" tertiary>
+          <n-button data-testid="send-box-multi-action-select-all-2" @click="multiActionSelectAll(false)" tertiary>
             {{ t('unselectAll') }}
           </n-button>
           <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="multiActionDeleteMail">
             <template #trigger>
-              <n-button tertiary type="error">{{ t('delete') }}</n-button>
+              <n-button data-testid="send-box-n-button" tertiary type="error">{{ t('delete') }}</n-button>
             </template>
             {{ t('deleteMailTip') }}
           </n-popconfirm>
         </n-space>
         <n-space v-else>
-          <n-button v-if="showMultiActionMode" @click="multiActionModeClick(true)" type="primary" tertiary>
+          <n-button data-testid="send-box-multi-action-mode-click-2" v-if="showMultiActionMode" @click="multiActionModeClick(true)" type="primary" tertiary>
             {{ t('multiAction') }}
           </n-button>
           <div style="display: inline-block; margin-right: 10px;">
-            <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
-              :page-sizes="[20, 50, 100]" show-size-picker />
+            <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
+              :page-sizes="[20, 50, 100]" />
           </div>
-          <n-button @click="refresh" type="primary" tertiary>
+          <n-button data-testid="send-box-refresh" @click="refresh" type="primary" tertiary>
             {{ t('refresh') }}
           </n-button>
         </n-space>
@@ -222,10 +223,10 @@ onMounted(async () => {
         <template #1>
           <div style="overflow: auto; min-height: 60vh; max-height: 100vh;">
             <n-list hoverable clickable>
-              <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
+              <n-list-item data-testid="send-box-n-list-item" v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
                 :class="mailItemClass(row)">
                 <template #prefix v-if="multiActionMode">
-                  <n-checkbox v-model:checked="row.checked" />
+                  <n-checkbox data-testid="send-box-row-checked" v-model:checked="row.checked" />
                 </template>
                 <n-thing :title="row.subject">
                   <template #description>
@@ -263,12 +264,12 @@ onMounted(async () => {
               <n-tag type="info">
                 TO: {{ curMail.to_mail }}
               </n-tag>
-              <n-button size="small" tertiary type="info" @click="showCode = !showCode">
+              <n-button data-testid="send-box-show-code" size="small" tertiary type="info" @click="showCode = !showCode">
                 {{ t('showCode') }}
               </n-button>
               <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="deleteMail">
                 <template #trigger>
-                  <n-button tertiary type="error" size="small">{{ t('delete') }}</n-button>
+                  <n-button data-testid="send-box-n-button-2" tertiary type="error" size="small">{{ t('delete') }}</n-button>
                 </template>
                 {{ t('deleteMailTip') }}
               </n-popconfirm>
@@ -278,7 +279,7 @@ onMounted(async () => {
             <div v-else v-html="sanitizedMailContent" style="margin-top: 10px;"></div>
           </n-card>
           <n-card :bordered="false" embedded class="mail-item" v-else>
-            <n-result status="info" :title="count === 0 ? t('emptySent') : t('pleaseSelectMail')">
+            <n-result v-if="fetched" status="info" :title="count === 0 ? t('emptySent') : t('pleaseSelectMail')">
               <template #icon>
                 <n-icon :component="SendRound" :size="100" />
               </template>
@@ -292,13 +293,14 @@ onMounted(async () => {
         <div style="display: inline-block; margin-right: 10px;">
           <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
         </div>
-        <n-button @click="refresh" size="small" type="primary">
+        <n-button data-testid="send-box-refresh-2" class="mail-primary" @click="refresh" size="small" type="primary">
           {{ t('refresh') }}
         </n-button>
       </div>
       <div style="overflow: auto; min-height: 60vh; max-height: 100vh;">
+        <n-empty v-if="fetched && !data.length" class="mail-empty" :description="t('emptySent')" />
         <n-list hoverable clickable>
-          <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)">
+          <n-list-item data-testid="send-box-n-list-item-2" v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)">
             <n-thing :title="row.subject">
               <template #description>
                 <n-tag type="info">
@@ -335,12 +337,12 @@ onMounted(async () => {
               <n-tag type="info">
                 TO: {{ curMail.to_mail }}
               </n-tag>
-              <n-button size="small" tertiary type="info" @click="showCode = !showCode">
+              <n-button data-testid="send-box-show-code-2" size="small" tertiary type="info" @click="showCode = !showCode">
                 {{ t('showCode') }}
               </n-button>
               <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="deleteMail">
                 <template #trigger>
-                  <n-button tertiary type="error" size="small">{{ t('delete') }}</n-button>
+                  <n-button data-testid="send-box-n-button-3" tertiary type="error" size="small">{{ t('delete') }}</n-button>
                 </template>
                 {{ t('deleteMailTip') }}
               </n-popconfirm>

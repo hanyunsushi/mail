@@ -1,4 +1,5 @@
 <script setup>
+import MailSelect from '@/design/MailSelect.vue'
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 
@@ -103,10 +104,10 @@ onMounted(fetchAddresses)
         </template>
         <template v-else>
             <n-input-group>
-                <n-select v-model:value="addressFilter" :options="addressFilterOptions" clearable
+                <MailSelect data-testid="user-user-send-box-address-filter" v-model:value="addressFilter" :options="addressFilterOptions" clearable
                     :loading="addressLoading" :placeholder="mailboxT('addressQueryTip')"
                     @scroll="handleAddressScroll" />
-                <n-button @click="querySendbox" type="primary" tertiary>
+                <n-button data-testid="user-user-send-box-query-sendbox" @click="querySendbox" type="primary" tertiary>
                     {{ mailboxT('query') }}
                 </n-button>
             </n-input-group>

@@ -14,6 +14,7 @@
 
 ### Novos recursos
 
+- feat: |Kreeper Mail| Login responsivo, controles neutros e menus acessíveis do Kreeper Mail.
 - feat: |Caixa postal| Ative resumos e traduções com modelos personalizados usando `ENABLE_CUSTOM_MAIL_PROCESSING` (desativado por padrão). A conexão padrão é direta pelo navegador. Também é possível usar um proxy no servidor para endereços HTTPS públicos de modelos.
 - feat: |Caixa postal| Opcionalmente ler e resumir e traduzir e-mails armazenados (desativado por padrão); ambos os modos compartilham um limite de entrada do modelo configurável, que é 24.000 caracteres por padrão.
 - feat: |Caixa postal| Adicione resumos sob demanda e traduções no local, incluindo e-mails em HTML. Os leitores podem voltar para o original enquanto o resumo está carregando, e mudar entre leitores de desktop e móvel restaura o original. Ative o serviço de IA do site com `ENABLE_MAIL_PROCESSING` (desativado por padrão). Suporta Workers AI, OpenAI Chat Completions, OpenAI Responses e Claude Messages, e utiliza a lista de permissões de endereços de IA existente. A linguagem de tradução pode ser selecionada nas Configurações do Mailbox (#1243, #1244).

@@ -46,14 +46,14 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
       },
       manifest: {
-        name: 'Temp Email',
-        short_name: 'Temp Email',
-        description: 'Temp Email - Temporary Email',
+        name: 'Kreeper Mail',
+        short_name: 'Kreeper Mail',
+        description: 'Kreeper Mail - Temporary Email',
         theme_color: '#ffffff',
         icons: [
           {
-            src: '/logo.png',
-            sizes: '192x192',
+            src: '/brand/kreeper-logo-white.png',
+            sizes: '1024x1024',
             type: 'image/png'
           }
         ]

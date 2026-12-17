@@ -1,4 +1,5 @@
 <script setup>
+import MailSelect from '@/design/MailSelect.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import {
@@ -262,10 +263,10 @@ onMounted(loadContext)
 </script>
 
 <template>
-    <main v-if="openSettings.enableRedeemCode" class="redeem-page">
+    <div v-if="openSettings.enableRedeemCode" class="redeem-page">
         <section class="redeem-shell">
             <n-card class="redeem-card" :bordered="false" embedded>
-                <n-button text class="back-link" @click="goBack">
+                <n-button data-testid="redeem-go-back" text class="back-link" @click="goBack">
                     <template #icon>
                         <n-icon :component="ArrowBackOutlined" />
                     </template>
@@ -305,11 +306,11 @@ onMounted(loadContext)
                         <p>{{ t('addressSuccess') }}</p>
                         <AddressCredentialContent class="credential-result" :address="completed.address"
                             :jwt="completed.jwt" :address-password="completed.password" />
-                        <n-button type="primary" block @click="useRedeemedAddress">
+                        <n-button data-testid="redeem-use-redeemed-address" class="mail-primary" type="primary" block @click="useRedeemedAddress">
                             {{ t('openAddress') }}
                         </n-button>
                     </template>
-                    <n-button type="primary" secondary @click="resetRedemption">
+                    <n-button data-testid="redeem-reset-redemption" class="mail-primary" type="primary" secondary @click="resetRedemption">
                         {{ t('redeemAnother') }}
                     </n-button>
                 </div>
@@ -319,7 +320,7 @@ onMounted(loadContext)
                         <n-input data-testid="redeem-code-input" v-model:value="code" size="large" :placeholder="t('codePlaceholder')"
                             @keyup.enter="queryCode" />
                     </n-form-item>
-                    <n-button v-if="!codeInfo" type="primary" size="large" block :disabled="!code.trim()"
+                    <n-button data-testid="redeem-query-code" class="mail-primary" v-if="!codeInfo" type="primary" size="large" block :disabled="!code.trim()"
                         @click="queryCode">
                         {{ t('checkCode') }}
                     </n-button>
@@ -342,7 +343,7 @@ onMounted(loadContext)
                                     {{ t(codeInfo.status) }}
                                 </n-tag>
                             </div>
-                            <n-button v-if="codeInfo.status === 'unused' && !redeemStarted" data-testid="redeem-now" type="primary" block
+                            <n-button class="mail-primary" v-if="codeInfo.status === 'unused' && !redeemStarted" data-testid="redeem-now" type="primary" block
                                 @click="redeemStarted = true">
                                 {{ t('redeemNow') }}
                             </n-button>
@@ -351,11 +352,11 @@ onMounted(loadContext)
                                     <n-input data-testid="redeem-user-email" v-model:value="targetUserEmail"
                                         :placeholder="t('userEmailPlaceholder')" />
                                 </n-form-item>
-                                <n-button type="primary" block :disabled="!targetUserEmail.trim()" @click="redeem">
+                                <n-button data-testid="redeem-redeem" class="mail-primary" type="primary" block :disabled="!targetUserEmail.trim()" @click="redeem">
                                     {{ t('confirmRole') }}
                                 </n-button>
                             </template>
-                            <n-button v-else-if="codeInfo.status === 'redeemed'" data-testid="redeem-result"
+                            <n-button class="mail-primary" v-else-if="codeInfo.status === 'redeemed'" data-testid="redeem-result"
                                 type="primary" block @click="showRedeemResult">
                                 {{ t('viewResult') }}
                             </n-button>
@@ -372,7 +373,7 @@ onMounted(loadContext)
                                     {{ t(codeInfo.status) }}
                                 </n-tag>
                             </div>
-                            <n-button v-if="codeInfo.status === 'unused' && !redeemStarted" data-testid="redeem-now" type="primary" block
+                            <n-button class="mail-primary" v-if="codeInfo.status === 'unused' && !redeemStarted" data-testid="redeem-now" type="primary" block
                                 @click="redeemStarted = true">
                                 {{ t('redeemNow') }}
                             </n-button>
@@ -381,11 +382,11 @@ onMounted(loadContext)
                                     <n-input data-testid="redeem-target-address" v-model:value="targetAddress"
                                         :placeholder="t('targetAddress')" />
                                 </n-form-item>
-                                <n-button type="primary" block :disabled="!targetAddress.trim()" @click="redeem">
+                                <n-button data-testid="redeem-redeem-2" class="mail-primary" type="primary" block :disabled="!targetAddress.trim()" @click="redeem">
                                     {{ t('confirmBalance') }}
                                 </n-button>
                             </template>
-                            <n-button v-else-if="codeInfo.status === 'redeemed'" data-testid="redeem-result"
+                            <n-button class="mail-primary" v-else-if="codeInfo.status === 'redeemed'" data-testid="redeem-result"
                                 type="primary" block @click="showRedeemResult">
                                 {{ t('viewResult') }}
                             </n-button>
@@ -404,7 +405,7 @@ onMounted(loadContext)
                                     {{ t(codeInfo.status) }}
                                 </n-tag>
                             </div>
-                            <n-button v-if="codeInfo.status === 'redeemed'" data-testid="redeem-result" type="primary" block
+                            <n-button class="mail-primary" v-if="codeInfo.status === 'redeemed'" data-testid="redeem-result" type="primary" block
                                 @click="showRedeemResult">
                                 {{ t('viewResult') }}
                             </n-button>
@@ -415,29 +416,29 @@ onMounted(loadContext)
                                         <n-input v-if="!openSettings.disableCustomAddressName" data-testid="redeem-address-name"
                                             v-model:value="emailName"
                                             :minlength="addressNameMinLength" :maxlength="addressNameMaxLength" />
-                                        <n-input v-else :value="t('autoName')" disabled />
+                                        <n-input data-testid="redeem-t" v-else :value="t('autoName')" disabled />
                                         <n-input-group-label>@</n-input-group-label>
-                                        <n-select v-model:value="emailDomain" :options="domainsOptions"
+                                        <MailSelect data-testid="redeem-email-domain" v-model:value="emailDomain" :options="domainsOptions"
                                             :consistent-menu-width="false" />
                                     </n-input-group>
                                 </n-form-item>
-                                <n-button v-if="!openSettings.disableCustomAddressName" size="small" @click="generateName">
+                                <n-button data-testid="redeem-generate-name" v-if="!openSettings.disableCustomAddressName" size="small" @click="generateName">
                                     {{ t('randomName') }}
                                 </n-button>
                                 <n-form-item v-if="canUseRandomSubdomain" class="subdomain-options">
                                     <n-radio-group v-model:value="subdomainMode">
                                         <n-space vertical>
-                                            <n-radio value="normal">{{ t('normalDomain') }}</n-radio>
-                                            <n-radio value="random">{{ t('randomSubdomain') }}</n-radio>
-                                            <n-radio value="custom">{{ t('customSubdomain') }}</n-radio>
+                                            <n-radio data-testid="redeem-n-radio" value="normal">{{ t('normalDomain') }}</n-radio>
+                                            <n-radio data-testid="redeem-n-radio-2" value="random">{{ t('randomSubdomain') }}</n-radio>
+                                            <n-radio data-testid="redeem-n-radio-3" value="custom">{{ t('customSubdomain') }}</n-radio>
                                         </n-space>
                                     </n-radio-group>
                                     <n-input-group v-if="subdomainMode === 'custom'">
-                                        <n-input v-model:value="customSubdomain" />
+                                        <n-input data-testid="redeem-custom-subdomain" v-model:value="customSubdomain" />
                                         <n-input-group-label>.{{ emailDomain }}</n-input-group-label>
                                     </n-input-group>
                                 </n-form-item>
-                                <n-button type="primary" block
+                                <n-button data-testid="redeem-create-address" class="mail-primary" type="primary" block
                                     :disabled="!emailDomain || (subdomainMode === 'custom' && !customSubdomain.trim())"
                                     @click="createAddress">
                                     {{ t('createAddress') }}
@@ -448,7 +449,7 @@ onMounted(loadContext)
                 </div>
             </n-card>
         </section>
-    </main>
+    </div>
 </template>
 
 <style scoped>
@@ -483,9 +484,9 @@ onMounted(loadContext)
     width: 42px;
     height: 42px;
     place-items: center;
-    color: #18a058;
+    color: var(--ink);
     font-size: 24px;
-    background: rgba(24, 160, 88, 0.12);
+    background: var(--track);
     border-radius: 8px;
 }
 
@@ -522,7 +523,7 @@ onMounted(loadContext)
 
 .type-card .n-icon {
     flex: 0 0 auto;
-    color: #18a058;
+    color: var(--ink);
     font-size: 20px;
 }
 
@@ -531,9 +532,9 @@ onMounted(loadContext)
 }
 
 .type-card.active {
-    color: #18a058;
-    border-color: rgba(24, 160, 88, 0.55);
-    background: rgba(24, 160, 88, 0.08);
+    color: var(--ink);
+    border-color: var(--line);
+    background: var(--track);
 }
 
 .redeem-card > :deep(.n-card__content) > .n-divider {
@@ -567,7 +568,7 @@ onMounted(loadContext)
 
 .detail-heading > .n-icon {
     flex: 0 0 auto;
-    color: #18a058;
+    color: var(--ink);
     font-size: 28px;
 }
 
@@ -599,7 +600,7 @@ onMounted(loadContext)
 }
 
 .success-state > .n-icon {
-    color: #18a058;
+    color: #34c759;
     font-size: 50px;
 }
 

@@ -1,4 +1,5 @@
 <script setup>
+import MailPanel from '@/design/MailPanel.vue'
 import { computed, defineAsyncComponent, ref, useId, watch } from 'vue'
 import { useAsyncState } from '@vueuse/core'
 import { useThemeVars } from 'naive-ui'
@@ -92,9 +93,9 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = []) =>
     <section class="dashboard" :style="colors" :aria-busy="loading">
         <div class="filters">
             <div class="toolbar-actions">
-                <n-popover v-model:show="showTime" trigger="click" placement="bottom-end" :show-arrow="false" :style="{ padding: 0 }">
+                <MailPanel v-model:show="showTime">
                     <template #trigger>
-                        <n-button :disabled="loading" :aria-label="t('dateRange')" :aria-expanded="showTime" aria-haspopup="dialog" :title="`${from} – ${to}`">
+                        <n-button data-testid="admin-statistics-n-button" :disabled="loading" :aria-label="t('dateRange')" :aria-expanded="showTime" aria-haspopup="dialog" :title="`${from} – ${to}`">
                             <template #icon><n-icon :component="DateRangeOutlined" /></template>
                             {{ rangeLabel }}<n-icon :component="KeyboardArrowDownOutlined" />
                         </n-button>
@@ -102,19 +103,19 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = []) =>
                     <div class="time-panel" role="dialog" :aria-label="t('dateRange')" @keydown.esc="showTime = false">
                         <n-scrollbar style="max-height: 60vh">
                             <div class="quick-ranges">
-                                <n-button v-for="option in presets" :key="option.days" size="small" :type="preset?.days === option.days ? 'primary' : 'default'"
+                                <n-button data-testid="admin-statistics-select-preset" v-for="option in presets" :key="option.days" size="small" :type="preset?.days === option.days ? 'primary' : 'default'"
                                     :secondary="preset?.days === option.days" @click="selectPreset(option)">{{ t(option.label) }}</n-button>
                                 <n-tag size="small" :bordered="false">UTC</n-tag>
                             </div>
-                            <n-date-picker v-model:formatted-value="draftRange" value-format="yyyy-MM-dd" panel type="daterange" :actions="['confirm']"
+                            <n-date-picker data-testid="admin-statistics-draft-range" v-model:formatted-value="draftRange" value-format="yyyy-MM-dd" panel type="daterange" :actions="['confirm']"
                                 :is-date-disabled="timestamp => timestamp > new Date(`${utcDay()}T00:00:00`).getTime()" @confirm="applyRange">
                                 <template #footer><span class="range-help">{{ draftError || t('rangeHelp') }}</span></template>
-                                <template #confirm="{ onConfirm, disabled }"><n-button size="small" type="primary" :disabled="disabled || !!draftError" @click="onConfirm">{{ t('applyRange') }}</n-button></template>
+                                <template #confirm="{ onConfirm, disabled }"><n-button data-testid="admin-statistics-on-confirm" class="mail-primary" size="small" type="primary" :disabled="disabled || !!draftError" @click="onConfirm">{{ t('applyRange') }}</n-button></template>
                             </n-date-picker>
                         </n-scrollbar>
                     </div>
-                </n-popover>
-                <n-button secondary :loading="loading" :disabled="loading" @click="refresh">
+                </MailPanel>
+                <n-button data-testid="admin-statistics-refresh" secondary :loading="loading" :disabled="loading" @click="refresh">
                     <template #icon><n-icon :component="RefreshOutlined" /></template>{{ t('refresh') }}
                 </n-button>
             </div>

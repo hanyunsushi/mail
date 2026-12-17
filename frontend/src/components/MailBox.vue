@@ -1,4 +1,5 @@
 <script setup>
+import MailPagination from '@/design/MailPagination.vue'
 import { watch, onMounted, ref, onBeforeUnmount, computed } from "vue";
 import { useMessage, useThemeVars } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
@@ -77,6 +78,7 @@ const rawData = ref([])
 const timer = ref(null)
 
 const count = ref(0)
+const fetched = ref(false)
 const page = ref(1)
 const pageSize = ref(20)
 
@@ -225,9 +227,8 @@ const refresh = async () => {
       return await processItem(item);
     }));
     loadedPage = pagination
-    if (totalCount > 0) {
-      count.value = totalCount;
-    }
+    if (totalCount >= 0) count.value = totalCount
+    fetched.value = true
     curMail.value = null;
     if (!isMobile.value && !mailListView.value && data.value.length > 0) {
       curMail.value = data.value[0];
@@ -392,22 +393,22 @@ onBeforeUnmount(() => {
     <div v-if="!isMobile" class="left">
       <div style="margin-bottom: 10px;">
         <n-space v-if="multiActionMode" align="center">
-          <n-button @click="multiActionModeClick(false)" tertiary>
+          <n-button data-testid="mail-box-multi-action-mode-click" @click="multiActionModeClick(false)" tertiary>
             {{ t('cancelMultiAction') }}
           </n-button>
-          <n-button @click="multiActionSelectAll(true)" tertiary>
+          <n-button data-testid="mail-box-multi-action-select-all" @click="multiActionSelectAll(true)" tertiary>
             {{ t('selectAll') }}
           </n-button>
-          <n-button @click="multiActionSelectAll(false)" tertiary>
+          <n-button data-testid="mail-box-multi-action-select-all-2" @click="multiActionSelectAll(false)" tertiary>
             {{ t('unselectAll') }}
           </n-button>
           <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="multiActionDeleteMail">
             <template #trigger>
-              <n-button tertiary type="error">{{ t('delete') }}</n-button>
+              <n-button data-testid="mail-box-n-button" tertiary type="error">{{ t('delete') }}</n-button>
             </template>
             {{ t('deleteMailTip') }}
           </n-popconfirm>
-          <n-button @click="multiActionDownload" tertiary type="info">
+          <n-button data-testid="mail-box-multi-action-download" @click="multiActionDownload" tertiary type="info">
             <template #icon>
               <n-icon :component="CloudDownloadRound" />
             </template>
@@ -415,12 +416,11 @@ onBeforeUnmount(() => {
           </n-button>
         </n-space>
         <n-space v-else align="center">
-          <n-button @click="multiActionModeClick(true)" type="primary" tertiary>
+          <n-button data-testid="mail-box-multi-action-mode-click-2" @click="multiActionModeClick(true)" type="primary" tertiary>
             {{ t('multiAction') }}
           </n-button>
-          <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]"
-            show-size-picker />
-          <n-switch v-model:value="autoRefresh" :round="false">
+          <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]" />
+          <n-switch data-testid="mail-box-auto-refresh" v-model:value="autoRefresh" :round="false">
             <template #checked>
               {{ t('refreshAfter', { msg: autoRefreshInterval }) }}
             </template>
@@ -428,10 +428,10 @@ onBeforeUnmount(() => {
               {{ t('autoRefresh') }}
             </template>
           </n-switch>
-          <n-button @click="backFirstPageAndRefresh" type="primary" tertiary>
+          <n-button data-testid="mail-box-back-first-page-and-refresh" @click="backFirstPageAndRefresh" type="primary" tertiary>
             {{ t('refresh') }}
           </n-button>
-          <n-input v-if="showFilterInput" v-model:value="localFilterKeyword"
+          <n-input data-testid="mail-box-local-filter-keyword" v-if="showFilterInput" v-model:value="localFilterKeyword"
             :placeholder="t('keywordQueryTip')" style="width: 200px; display: flex; align-items: center;"
             clearable />
         </n-space>
@@ -446,10 +446,10 @@ onBeforeUnmount(() => {
         <template #1>
           <div class="mail-list-scroll mail-list-compact">
             <n-list hoverable clickable>
-              <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
+              <n-list-item data-testid="mail-box-n-list-item" v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
                 :class="[mailItemClass(row), { 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }]">
                 <template #prefix v-if="multiActionMode">
-                  <n-checkbox v-model:checked="row.checked" @click.stop />
+                  <n-checkbox data-testid="mail-box-row-checked" v-model:checked="row.checked" @click.stop />
                 </template>
                 <MailSummary :mail="row" :showEMailTo="showEMailTo" :enableMailReadStatus="enableMailReadStatus"
                   :previewLineClamp="mailListPreviewLineClampValue" />
@@ -461,7 +461,7 @@ onBeforeUnmount(() => {
           <div v-if="curMail" style="margin: 8px;">
             <n-flex justify="space-between" align="center">
               <n-space :wrap="false" align="center">
-                <n-button v-if="mailListView" @click="curMail = null" text size="small">
+                <n-button data-testid="mail-box-cur-mail" v-if="mailListView" @click="curMail = null" text size="small">
                   <template #icon>
                     <n-icon>
                       <ArrowBackIosNewFilled />
@@ -469,7 +469,7 @@ onBeforeUnmount(() => {
                   </template>
                   {{ t('backToList') }}
                 </n-button>
-                <n-button @click="prevMail" :disabled="!canGoPrevMail" text size="small">
+                <n-button data-testid="mail-box-prev-mail" @click="prevMail" :disabled="!canGoPrevMail" text size="small">
                   <template #icon>
                     <n-icon>
                       <ArrowBackIosNewFilled />
@@ -478,7 +478,7 @@ onBeforeUnmount(() => {
                   {{ t('prevMail') }}
                 </n-button>
               </n-space>
-              <n-button @click="nextMail" :disabled="!canGoNextMail" text size="small" icon-placement="right">
+              <n-button data-testid="mail-box-next-mail" @click="nextMail" :disabled="!canGoNextMail" text size="small" icon-placement="right">
                 <template #icon>
                   <n-icon>
                     <ArrowForwardIosFilled />
@@ -497,7 +497,7 @@ onBeforeUnmount(() => {
               :onDelete="deleteMail" :onReply="replyMail" :onForward="forwardMail" :onSaveToS3="saveToS3Proxy" />
           </n-card>
           <n-card :bordered="false" embedded class="mail-item" v-else>
-            <n-result status="info" :title="count === 0 ? t('emptyInbox') : t('pleaseSelectMail')">
+            <n-result v-if="fetched" status="info" :title="count === 0 ? t('emptyInbox') : t('pleaseSelectMail')">
               <template #icon>
                 <n-icon :component="InboxRound" :size="100" />
               </template>
@@ -506,11 +506,12 @@ onBeforeUnmount(() => {
         </template>
       </n-split>
       <div v-else class="mail-list-scroll mail-list-compact">
+        <n-empty v-if="fetched && !data.length" class="mail-empty" :description="t('emptyInbox')" />
         <n-list hoverable clickable>
-          <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
+          <n-list-item data-testid="mail-box-n-list-item-2" v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
             :class="[mailItemClass(row), { 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }]">
             <template #prefix v-if="multiActionMode">
-              <n-checkbox v-model:checked="row.checked" @click.stop />
+              <n-checkbox data-testid="mail-box-row-checked-2" v-model:checked="row.checked" @click.stop />
             </template>
             <MailSummary :mail="row" :showEMailTo="showEMailTo" :enableMailReadStatus="enableMailReadStatus"
               :previewLineClamp="mailListPreviewLineClampValue" />
@@ -521,7 +522,7 @@ onBeforeUnmount(() => {
     <div class="left" v-else>
       <n-space justify="space-between" align="center" :size="[8, 8]">
         <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple size="small" />
-        <n-switch v-model:value="autoRefresh" size="small" :round="false">
+        <n-switch data-testid="mail-box-auto-refresh-2" v-model:value="autoRefresh" size="small" :round="false">
           <template #checked>
             {{ t('refreshAfter', { msg: autoRefreshInterval }) }}
           </template>
@@ -529,17 +530,18 @@ onBeforeUnmount(() => {
             {{ t('autoRefresh') }}
           </template>
         </n-switch>
-        <n-button @click="backFirstPageAndRefresh" tertiary size="small" type="primary">
+        <n-button data-testid="mail-box-back-first-page-and-refresh-2" @click="backFirstPageAndRefresh" tertiary size="small" type="primary">
           {{ t('refresh') }}
         </n-button>
       </n-space>
       <div v-if="showFilterInput" style="padding: 0 10px; margin-top: 8px; margin-bottom: 10px;">
-        <n-input v-model:value="localFilterKeyword"
+        <n-input data-testid="mail-box-local-filter-keyword-2" v-model:value="localFilterKeyword"
           :placeholder="t('keywordQueryTip')" size="small" clearable />
       </div>
       <div class="mail-list-scroll mail-list-compact">
+        <n-empty v-if="fetched && !data.length" class="mail-empty" :description="t('emptyInbox')" />
         <n-list hoverable clickable>
-          <n-list-item v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
+          <n-list-item data-testid="mail-box-n-list-item-3" v-for="row in data" v-bind:key="row.id" @click="() => clickRow(row)"
             :class="{ 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }">
             <MailSummary :mail="row" :showEMailTo="showEMailTo" :enableMailReadStatus="enableMailReadStatus"
               :previewLineClamp="mailListPreviewLineClampValue" />
@@ -564,7 +566,7 @@ onBeforeUnmount(() => {
       <n-tag type="info">
         {{ multiActionDownloadZip.filename }}
       </n-tag>
-      <n-button tag="a" target="_blank" tertiary type="info" size="small" :download="multiActionDownloadZip.filename"
+      <n-button data-testid="mail-box-multi-action-download-zip-url" tag="a" target="_blank" tertiary type="info" size="small" :download="multiActionDownloadZip.filename"
         :href="multiActionDownloadZip.url">
         <n-icon :component="CloudDownloadRound" />
         {{ t('downloadMail') + " zip" }}

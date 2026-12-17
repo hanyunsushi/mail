@@ -1,4 +1,5 @@
 <script setup>
+import MailSelect from '@/design/MailSelect.vue'
 import { onMounted, ref } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
@@ -75,7 +76,7 @@ onMounted(async () => {
     <div class="center">
         <n-card :title="t('title')" :bordered="false" embedded style="max-width: 800px;">
             <template #header-extra>
-                <n-button @click="save" type="primary" :loading="loading">
+                <n-button data-testid="admin-ip-blacklist-settings-save" class="mail-primary" @click="save" type="primary" :loading="loading">
                     {{ t('save') }}
                 </n-button>
             </template>
@@ -93,14 +94,14 @@ onMounted(async () => {
                 </n-alert>
 
                 <n-form-item-row :label="t('enable_ip_whitelist')">
-                    <n-switch v-model:value="enableWhitelist" :round="false" />
+                    <n-switch data-testid="admin-ip-blacklist-settings-enable-whitelist" v-model:value="enableWhitelist" :round="false" />
                     <n-text depth="3" style="margin-left: 10px; font-size: 12px;">
                         {{ t('enable_whitelist_tip') }}
                     </n-text>
                 </n-form-item-row>
 
                 <n-form-item-row :label="t('ip_whitelist')">
-                    <n-select
+                    <MailSelect data-testid="admin-ip-blacklist-settings-ip-whitelist"
                         v-model:value="ipWhitelist"
                         filterable
                         multiple
@@ -112,20 +113,20 @@ onMounted(async () => {
                                 {{ t('manualInputPrompt') }}
                             </n-text>
                         </template>
-                    </n-select>
+                    </MailSelect>
                 </n-form-item-row>
 
                 <n-divider />
 
                 <n-form-item-row :label="t('enable_ip_blacklist')">
-                    <n-switch v-model:value="enabled" :round="false" />
+                    <n-switch data-testid="admin-ip-blacklist-settings-enabled" v-model:value="enabled" :round="false" />
                     <n-text depth="3" style="margin-left: 10px; font-size: 12px;">
                         {{ t('enable_tip') }}
                     </n-text>
                 </n-form-item-row>
 
                 <n-form-item-row :label="t('ip_blacklist')">
-                    <n-select
+                    <MailSelect data-testid="admin-ip-blacklist-settings-ip-blacklist"
                         v-model:value="ipBlacklist"
                         filterable
                         multiple
@@ -137,11 +138,11 @@ onMounted(async () => {
                                 {{ t('manualInputPrompt') }}
                             </n-text>
                         </template>
-                    </n-select>
+                    </MailSelect>
                 </n-form-item-row>
 
                 <n-form-item-row :label="t('asn_blacklist')">
-                    <n-select
+                    <MailSelect data-testid="admin-ip-blacklist-settings-asn-blacklist"
                         v-model:value="asnBlacklist"
                         filterable
                         multiple
@@ -153,11 +154,11 @@ onMounted(async () => {
                                 {{ t('manualInputPrompt') }}
                             </n-text>
                         </template>
-                    </n-select>
+                    </MailSelect>
                 </n-form-item-row>
 
                 <n-form-item-row :label="t('fingerprint_blacklist')">
-                    <n-select
+                    <MailSelect data-testid="admin-ip-blacklist-settings-fingerprint-blacklist"
                         v-model:value="fingerprintBlacklist"
                         filterable
                         multiple
@@ -169,20 +170,20 @@ onMounted(async () => {
                                 {{ t('manualInputPrompt') }}
                             </n-text>
                         </template>
-                    </n-select>
+                    </MailSelect>
                 </n-form-item-row>
 
                 <n-divider />
 
                 <n-form-item-row :label="t('enable_daily_limit')">
-                    <n-switch v-model:value="enableDailyLimit" :round="false" />
+                    <n-switch data-testid="admin-ip-blacklist-settings-enable-daily-limit" v-model:value="enableDailyLimit" :round="false" />
                     <n-text depth="3" style="margin-left: 10px; font-size: 12px;">
                         {{ t('enable_daily_limit_tip') }}
                     </n-text>
                 </n-form-item-row>
 
                 <n-form-item-row :label="t('daily_request_limit')">
-                    <n-input-number
+                    <n-input-number data-testid="admin-ip-blacklist-settings-daily-request-limit"
                         v-model:value="dailyRequestLimit"
                         :min="1"
                         :max="1000000"

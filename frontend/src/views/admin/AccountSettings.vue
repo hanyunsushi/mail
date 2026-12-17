@@ -1,7 +1,8 @@
 <script setup>
+import MailSelect from '@/design/MailSelect.vue'
 import { computed, onMounted, ref, h } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
-import { NButton, NPopconfirm, NInput, NSelect, NRadioGroup, NRadio, NSwitch } from 'naive-ui'
+import { NButton, NPopconfirm, NInput, NRadioGroup, NRadio, NSwitch } from 'naive-ui'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -68,9 +69,10 @@ const emailForwardingColumns = [
         title: t('domain_list'),
         key: 'domains',
         render: (row, index) => {
-            return h(NSelect, {
+            return h(MailSelect, {
+                'data-testid': 'forward-domains',
                 value: Array.isArray(row.domains) ? row.domains : [],
-                onUpdateValue: (val) => {
+                'onUpdate:value': (val) => {
                     emailForwardingList.value[index].domains = val
                 },
                 options: openSettings.value?.domains || [],
@@ -86,9 +88,10 @@ const emailForwardingColumns = [
         key: 'sourcePatterns',
         render: (row, index) => {
             return h('div', { style: 'display: flex; flex-direction: column; gap: 4px;' }, [
-                h(NSelect, {
+                h(MailSelect, {
+                    'data-testid': 'forward-sourcePatterns',
                     value: Array.isArray(row.sourcePatterns) ? row.sourcePatterns : [],
-                    onUpdateValue: (val) => {
+                    'onUpdate:value': (val) => {
                         emailForwardingList.value[index].sourcePatterns = val
                     },
                     multiple: true,
@@ -108,8 +111,8 @@ const emailForwardingColumns = [
                     style: 'margin-top: 4px;'
                 }, {
                     default: () => [
-                        h(NRadio, { value: 'any' }, { default: () => t('match_any') }),
-                        h(NRadio, { value: 'all' }, { default: () => t('match_all') })
+                        h(NRadio, {'data-testid': 'account-settings-row-radio-1',  value: 'any' }, { default: () => t('match_any') }),
+                        h(NRadio, {'data-testid': 'account-settings-row-radio-2',  value: 'all' }, { default: () => t('match_all') })
                     ]
                 })
             ])
@@ -120,9 +123,10 @@ const emailForwardingColumns = [
         key: 'recipientPatterns',
         render: (row, index) => {
             return h('div', { style: 'display: flex; flex-direction: column; gap: 4px;' }, [
-                h(NSelect, {
+                h(MailSelect, {
+                    'data-testid': 'forward-recipientPatterns',
                     value: Array.isArray(row.recipientPatterns) ? row.recipientPatterns : [],
-                    onUpdateValue: (val) => {
+                    'onUpdate:value': (val) => {
                         emailForwardingList.value[index].recipientPatterns = val
                     },
                     multiple: true,
@@ -142,8 +146,8 @@ const emailForwardingColumns = [
                     style: 'margin-top: 4px;'
                 }, {
                     default: () => [
-                        h(NRadio, { value: 'any' }, { default: () => t('match_any') }),
-                        h(NRadio, { value: 'all' }, { default: () => t('match_all') })
+                        h(NRadio, {'data-testid': 'account-settings-row-radio-3',  value: 'any' }, { default: () => t('match_any') }),
+                        h(NRadio, {'data-testid': 'account-settings-row-radio-4',  value: 'all' }, { default: () => t('match_all') })
                     ]
                 })
             ])
@@ -153,7 +157,7 @@ const emailForwardingColumns = [
         title: t('forward_address'),
         key: 'forward',
         render: (row, index) => {
-            return h(NInput, {
+            return h(NInput, {'data-testid': 'account-settings-row-input-1',
                 value: row.forward,
                 onUpdateValue: (val) => {
                     emailForwardingList.value[index].forward = val
@@ -165,7 +169,7 @@ const emailForwardingColumns = [
     {
         title: t('delete_original'),
         key: 'deleteOriginal',
-        render: (row, index) => h(NSwitch, {
+        render: (row, index) => h(NSwitch, {'data-testid': 'account-settings-row-switch-1',
             value: row.deleteOriginal === true,
             'aria-label': t('delete_original'),
             onUpdateValue: (val) => {
@@ -188,7 +192,7 @@ const emailForwardingColumns = [
                     }
                 }, {
                     default: () => t('delete_rule_confirm'),
-                    trigger: () => h(NButton, {
+                    trigger: () => h(NButton, {'data-testid': 'account-settings-row-button-1',
                         size: 'small',
                         type: 'error'
                     }, { default: () => t('delete_rule') })
@@ -397,57 +401,57 @@ onMounted(async () => {
                 <span>{{ t("tip") }}</span>
             </n-alert>
             <n-flex justify="end">
-                <n-button @click="save" type="primary" :loading="loading">
+                <n-button data-testid="admin-account-settings-save" class="mail-primary" @click="save" type="primary" :loading="loading">
                     {{ t('save') }}
                 </n-button>
             </n-flex>
             <n-form-item-row :label="t('address_block_list')">
-                <n-select v-model:value="addressBlockList" filterable multiple tag
+                <MailSelect data-testid="admin-account-settings-address-block-list" v-model:value="addressBlockList" filterable multiple tag
                     :placeholder="t('address_block_list_placeholder')">
                     <template #empty>
                         <n-text depth="3">
                             {{ t('manualInputPrompt') }}
                         </n-text>
                     </template>
-                </n-select>
+                </MailSelect>
             </n-form-item-row>
             <n-form-item-row :label="t('send_address_block_list')">
-                <n-select v-model:value="sendAddressBlockList" filterable multiple tag
+                <MailSelect data-testid="admin-account-settings-send-address-block-list" v-model:value="sendAddressBlockList" filterable multiple tag
                     :placeholder="t('address_block_list_placeholder')">
                     <template #empty>
                         <n-text depth="3">
                             {{ t('manualInputPrompt') }}
                         </n-text>
                     </template>
-                </n-select>
+                </MailSelect>
             </n-form-item-row>
             <n-form-item-row :label="t('noLimitSendAddressList')">
-                <n-select v-model:value="noLimitSendAddressList" filterable multiple tag
+                <MailSelect data-testid="admin-account-settings-no-limit-send-address-list" v-model:value="noLimitSendAddressList" filterable multiple tag
                     :placeholder="t('noLimitSendAddressList')">
                     <template #empty>
                         <n-text depth="3">
                             {{ t('manualInputPrompt') }}
                         </n-text>
                     </template>
-                </n-select>
+                </MailSelect>
             </n-form-item-row>
             <n-form-item-row :label="t('verified_address_list')">
-                <n-select v-model:value="verifiedAddressList" filterable multiple tag
+                <MailSelect data-testid="admin-account-settings-verified-address-list" v-model:value="verifiedAddressList" filterable multiple tag
                     :placeholder="t('verified_address_list')">
                     <template #empty>
                         <n-text depth="3">
                             {{ t('manualInputPrompt') }}
                         </n-text>
                     </template>
-                </n-select>
+                </MailSelect>
             </n-form-item-row>
             <n-form-item-row :label="t('send_mail_limit')">
                 <n-flex vertical style="width: 100%;">
                     <n-flex justify="space-between" align="center">
                         <n-text>{{ t('send_mail_daily_limit') }}</n-text>
                         <n-flex align="center">
-                            <n-switch v-model:value="sendMailDailyLimitEnabled" :round="false" />
-                            <n-input-number
+                            <n-switch data-testid="admin-account-settings-send-mail-daily-limit-enabled" v-model:value="sendMailDailyLimitEnabled" :round="false" />
+                            <n-input-number data-testid="admin-account-settings-send-mail-daily-limit"
                                 v-model:value="sendMailDailyLimit"
                                 :disabled="!sendMailDailyLimitEnabled"
                                 :min="-1"
@@ -457,8 +461,8 @@ onMounted(async () => {
                     <n-flex justify="space-between" align="center">
                         <n-text>{{ t('send_mail_monthly_limit') }}</n-text>
                         <n-flex align="center">
-                            <n-switch v-model:value="sendMailMonthlyLimitEnabled" :round="false" />
-                            <n-input-number
+                            <n-switch data-testid="admin-account-settings-send-mail-monthly-limit-enabled" v-model:value="sendMailMonthlyLimitEnabled" :round="false" />
+                            <n-input-number data-testid="admin-account-settings-send-mail-monthly-limit"
                                 v-model:value="sendMailMonthlyLimit"
                                 :disabled="!sendMailMonthlyLimitEnabled"
                                 :min="-1"
@@ -471,22 +475,22 @@ onMounted(async () => {
                 </n-flex>
             </n-form-item-row>
             <n-form-item-row :label="t('fromBlockList')">
-                <n-select v-model:value="fromBlockList" filterable multiple tag :placeholder="t('fromBlockList')">
+                <MailSelect data-testid="admin-account-settings-from-block-list" v-model:value="fromBlockList" filterable multiple tag :placeholder="t('fromBlockList')">
                     <template #empty>
                         <n-text depth="3">
                             {{ t('manualInputPrompt') }}
                         </n-text>
                     </template>
-                </n-select>
+                </MailSelect>
             </n-form-item-row>
             <n-form-item-row :label="t('block_receive_unknow_address_email')">
-                <n-switch v-model:value="emailRuleSettings.blockReceiveUnknowAddressEmail" :round="false" />
+                <n-switch data-testid="admin-account-settings-email-rule-settings-block-receive-unknow-address-email" v-model:value="emailRuleSettings.blockReceiveUnknowAddressEmail" :round="false" />
             </n-form-item-row>
             <n-form-item-row :label="t('create_address_subdomain_match')">
                 <n-flex vertical style="width: 100%;">
                     <n-radio-group v-model:value="addressCreationSubdomainMatchMode">
                         <n-space vertical size="small">
-                            <n-radio v-for="item in subdomainMatchModeOptions" :key="item.value" :value="item.value">
+                            <n-radio data-testid="admin-account-settings-item-value" v-for="item in subdomainMatchModeOptions" :key="item.value" :value="item.value">
                                 {{ item.label }}
                             </n-radio>
                         </n-space>
@@ -506,7 +510,7 @@ onMounted(async () => {
                 </n-flex>
             </n-form-item-row>
             <n-form-item-row :label="t('email_forwarding_config')">
-                <n-button @click="openEmailForwardingModal">{{ t('config') }}</n-button>
+                <n-button data-testid="admin-account-settings-open-email-forwarding-modal" @click="openEmailForwardingModal">{{ t('config') }}</n-button>
             </n-form-item-row>
         </n-card>
     </div>
@@ -521,11 +525,11 @@ onMounted(async () => {
                 <span>{{ t('source_patterns_tip') }}</span>
             </n-alert>
             <n-space justify="end">
-                <n-button @click="addNewEmailForwardingItem">{{ t('add') }}</n-button>
+                <n-button data-testid="admin-account-settings-add-new-email-forwarding-item" @click="addNewEmailForwardingItem">{{ t('add') }}</n-button>
             </n-space>
             <n-data-table :columns="emailForwardingColumns" :data="emailForwardingList" :bordered="false" :scroll-x="1100" striped />
             <n-space justify="end">
-                <n-button @click="saveEmailForwardingConfig" type="primary">{{ t('save') }}</n-button>
+                <n-button data-testid="admin-account-settings-save-email-forwarding-config" class="mail-primary" @click="saveEmailForwardingConfig" type="primary">{{ t('save') }}</n-button>
             </n-space>
         </n-space>
     </n-modal>

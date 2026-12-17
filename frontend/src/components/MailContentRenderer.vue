@@ -1,4 +1,5 @@
 <script setup>
+import MailPanel from '@/design/MailPanel.vue'
 import { ref, computed, watch, nextTick } from "vue";
 import { useThemeVars } from 'naive-ui';
 import { useScopedI18n } from '@/i18n/app'
@@ -215,7 +216,7 @@ const handleSaveToS3 = async (filename, blob) => {
     </div>
     <n-flex class="mail-actions" align="center" :size="4">
       <template v-if="canProcessMail">
-        <n-button ref="summarizeButton" size="small" quaternary :loading="pending === 'summarize'"
+        <n-button data-testid="mail-content-renderer-process-mail" ref="summarizeButton" size="small" quaternary :loading="pending === 'summarize'"
           :aria-disabled="!!pending" @click="processMail('summarize')">
           <template #icon>
             <n-icon aria-hidden="true">
@@ -226,21 +227,21 @@ const handleSaveToS3 = async (filename, blob) => {
           </template>
           {{ aiT('summarize') }}
         </n-button>
-        <n-button size="small" quaternary :loading="pending === 'translate'" :aria-disabled="!!pending && !translated"
+        <n-button data-testid="mail-content-renderer-process-mail-2" size="small" quaternary :loading="pending === 'translate'" :aria-disabled="!!pending && !translated"
           @click="processMail('translate')">
           <template #icon><n-icon :component="TranslateRound" aria-hidden="true" /></template>
           {{ aiT(translated ? 'showOriginal' : 'translate') }}
         </n-button>
       </template>
-      <n-button v-if="showReply" size="small" quaternary type="info" :color="replyColor" @click="handleReply">
+      <n-button data-testid="mail-content-renderer-handle-reply" v-if="showReply" size="small" quaternary type="info" :color="replyColor" @click="handleReply">
         <template #icon><n-icon :component="ReplyFilled" /></template>
         {{ t('reply') }}
       </n-button>
-      <n-button v-if="showReply" size="small" quaternary :color="neutralActionColor" @click="handleForward">
+      <n-button data-testid="mail-content-renderer-handle-forward" v-if="showReply" size="small" quaternary :color="neutralActionColor" @click="handleForward">
         <template #icon><n-icon :component="ForwardFilled" /></template>
         {{ t('forward') }}
       </n-button>
-      <n-button v-if="mail.attachments?.length" size="small" quaternary :color="neutralActionColor"
+      <n-button data-testid="mail-content-renderer-handle-view-attachments" v-if="mail.attachments?.length" size="small" quaternary :color="neutralActionColor"
         :title="t('attachments')" :aria-label="t('attachments')" @click="handleViewAttachments">
         <template #icon><n-icon :component="AttachFileRound" /></template>
         <n-space align="center" :size="4">
@@ -250,44 +251,44 @@ const handleSaveToS3 = async (filename, blob) => {
       </n-button>
       <div class="mail-secondary-actions">
         <n-space align="center" :wrap="false" :size="4">
-          <n-popover v-model:show="showMoreActions" trigger="click" placement="bottom-end" :show-arrow="false">
+          <MailPanel v-model:show="showMoreActions">
             <template #trigger>
-              <n-button ref="moreActionsButton" size="small" quaternary :color="neutralActionColor" :title="t('moreActions')" :aria-label="t('moreActions')"
+              <n-button data-testid="mail-content-renderer-n-button" ref="moreActionsButton" size="small" quaternary :color="neutralActionColor" :title="t('moreActions')" :aria-label="t('moreActions')"
                 :aria-expanded="showMoreActions" @keydown.esc.stop.prevent="closeMoreActions">
                 <template #icon><n-icon :component="MoreHorizRound" /></template>
                 {{ t('more') }}
               </n-button>
             </template>
             <div class="mail-more-actions" @keydown.esc.stop.prevent="closeMoreActions">
-              <n-button ref="downloadMailButton" tag="a" target="_blank" block quaternary size="small" :download="mail.id + '.eml'"
+              <n-button data-testid="mail-content-renderer-close-more-actions" ref="downloadMailButton" tag="a" target="_blank" block quaternary size="small" :download="mail.id + '.eml'"
                 :href="getDownloadEmlUrl(mail.raw)" @click="closeMoreActions">
                 <template #icon><n-icon :component="CloudDownloadRound" /></template>
                 {{ t('downloadMail') }}
               </n-button>
-              <n-button v-if="enableMailReadStatus" block quaternary size="small" :loading="readStatusUpdating"
+              <n-button data-testid="mail-content-renderer-handle-update-mail-read-status" v-if="enableMailReadStatus" block quaternary size="small" :loading="readStatusUpdating"
                 @click="handleUpdateMailReadStatus">
                 <template #icon>
                   <n-icon :component="mail.is_unread === 1 ? MarkEmailReadRound : MarkEmailUnreadRound" />
                 </template>
                 {{ mail.is_unread === 1 ? t('markAsRead') : t('markAsUnread') }}
               </n-button>
-              <n-button v-if="mail.bodyFormat === 'both'" block quaternary size="small" @click="toggleTextMail">
+              <n-button data-testid="mail-content-renderer-toggle-text-mail" v-if="mail.bodyFormat === 'both'" block quaternary size="small" @click="toggleTextMail">
                 <template #icon><n-icon :component="TextSnippetRound" /></template>
                 {{ showTextMail ? t('showHtmlMail') : t('showTextMail') }}
               </n-button>
-              <n-button block quaternary size="small" @click="openFullscreen">
+              <n-button data-testid="mail-content-renderer-open-fullscreen" block quaternary size="small" @click="openFullscreen">
                 <template #icon><n-icon :component="FullscreenRound" /></template>
                 {{ t('fullscreen') }}
               </n-button>
-              <n-button block quaternary size="small" @click="openMailDetails">
+              <n-button data-testid="mail-content-renderer-open-mail-details" block quaternary size="small" @click="openMailDetails">
                 <template #icon><n-icon :component="InfoOutlined" /></template>
                 {{ t('mailDetails') }}
               </n-button>
             </div>
-          </n-popover>
+          </MailPanel>
           <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="handleDelete">
             <template #trigger>
-              <n-button size="small" quaternary type="error" :color="deleteColor" :title="t('delete')" :aria-label="t('delete')">
+              <n-button data-testid="mail-content-renderer-n-button-2" size="small" quaternary type="error" :color="deleteColor" :title="t('delete')" :aria-label="t('delete')">
                 <template #icon><n-icon :component="DeleteOutlineRound" /></template>
                 {{ t('delete') }}
               </n-button>
@@ -303,7 +304,7 @@ const handleSaveToS3 = async (filename, blob) => {
       class="remote-images-banner">
       <n-space align="center" justify="space-between">
         <span>{{ t('remoteImagesBlocked', { count: processedMail.blocked }) }}</span>
-        <n-button size="tiny" tertiary type="warning" @click="handleLoadRemoteImages">
+        <n-button data-testid="mail-content-renderer-handle-load-remote-images" size="tiny" tertiary type="warning" @click="handleLoadRemoteImages">
           <template #icon>
             <n-icon :component="ImageRound" />
           </template>
@@ -382,7 +383,7 @@ const handleSaveToS3 = async (filename, blob) => {
                 <n-tag type="info">
                   Size: {{ row.size }}
                 </n-tag>
-                <n-button v-if="showSaveS3" @click="handleSaveToS3(row.filename, row.blob)" ghost type="info"
+                <n-button data-testid="mail-content-renderer-handle-save-to-s3" v-if="showSaveS3" @click="handleSaveToS3(row.filename, row.blob)" ghost type="info"
                   size="small">
                   {{ t('saveToS3') }}
                 </n-button>
@@ -390,7 +391,7 @@ const handleSaveToS3 = async (filename, blob) => {
             </template>
           </n-thing>
           <template #suffix>
-            <n-button tag="a" target="_blank" tertiary type="info" size="small" :download="row.filename"
+            <n-button data-testid="mail-content-renderer-row-url" tag="a" target="_blank" tertiary type="info" size="small" :download="row.filename"
               :href="row.url">
               <n-icon :component="CloudDownloadRound" />
             </n-button>

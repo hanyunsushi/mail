@@ -82,7 +82,7 @@ const columns = [
                     },
                     {
                         trigger: () => h(NButton,
-                            {
+                            {'data-testid': 'telegram-address-row-button-1',
                                 tertiary: true,
                                 type: "primary",
                             },
@@ -107,7 +107,7 @@ const columns = [
                     },
                     {
                         trigger: () => h(NButton,
-                            {
+                            {'data-testid': 'telegram-address-row-button-2',
                                 tertiary: true,
                                 type: "warning",
                             },

@@ -174,28 +174,28 @@ const handleCreated = (editor) => {
                     <n-grid-item>
                         <n-form-item :label="t('senderAddress')" required
                             :label-props="{ for: 'admin-send-mail-sender-address' }">
-                            <n-input v-model:value="sendMailModel.fromMail"
+                            <n-input data-testid="admin-send-mail-send-mail-model-from-mail" v-model:value="sendMailModel.fromMail"
                                 :input-props="{ id: 'admin-send-mail-sender-address' }" />
                         </n-form-item>
                     </n-grid-item>
                     <n-grid-item>
                         <n-form-item :label="t('senderName')"
                             :label-props="{ for: 'admin-send-mail-sender-name' }">
-                            <n-input v-model:value="sendMailModel.fromName"
+                            <n-input data-testid="admin-send-mail-send-mail-model-from-name" v-model:value="sendMailModel.fromName"
                                 :input-props="{ id: 'admin-send-mail-sender-name' }" />
                         </n-form-item>
                     </n-grid-item>
                     <n-grid-item>
                         <n-form-item :label="t('recipientAddress')" required
                             :label-props="{ for: 'admin-send-mail-recipient-address' }">
-                            <n-input v-model:value="sendMailModel.toMail"
+                            <n-input data-testid="admin-send-mail-send-mail-model-to-mail" v-model:value="sendMailModel.toMail"
                                 :input-props="{ id: 'admin-send-mail-recipient-address' }" />
                         </n-form-item>
                     </n-grid-item>
                     <n-grid-item>
                         <n-form-item :label="t('recipientName')"
                             :label-props="{ for: 'admin-send-mail-recipient-name' }">
-                            <n-input v-model:value="sendMailModel.toName"
+                            <n-input data-testid="admin-send-mail-send-mail-model-to-name" v-model:value="sendMailModel.toName"
                                 :input-props="{ id: 'admin-send-mail-recipient-name' }" />
                         </n-form-item>
                     </n-grid-item>
@@ -203,7 +203,7 @@ const handleCreated = (editor) => {
 
                 <n-form-item :label="t('subject')" required
                     :label-props="{ for: 'admin-send-mail-subject' }">
-                    <n-input v-model:value="sendMailModel.subject"
+                    <n-input data-testid="admin-send-mail-send-mail-model-subject" v-model:value="sendMailModel.subject"
                         :input-props="{ id: 'admin-send-mail-subject' }" />
                 </n-form-item>
 
@@ -214,10 +214,10 @@ const handleCreated = (editor) => {
                         <div class="editor-controls">
                             <n-radio-group class="format-options" v-model:value="sendMailModel.contentType"
                                 size="small" aria-labelledby="admin-send-mail-content-label">
-                                <n-radio-button v-for="option in contentTypes" :key="option.value"
+                                <n-radio-button data-testid="admin-send-mail-option-value" v-for="option in contentTypes" :key="option.value"
                                     :value="option.value" :label="option.label" />
                             </n-radio-group>
-                            <n-button v-if="sendMailModel.contentType !== 'text'" tertiary size="small"
+                            <n-button data-testid="admin-send-mail-is-preview" v-if="sendMailModel.contentType !== 'text'" tertiary size="small"
                                 @click="isPreview = !isPreview">
                                 {{ isPreview ? t('edit') : t('preview') }}
                             </n-button>
@@ -232,7 +232,7 @@ const handleCreated = (editor) => {
                         <Editor v-model="sendMailModel.content" :defaultConfig="editorConfig" mode="default"
                             @onCreated="handleCreated" />
                     </div>
-                    <n-input v-else class="compose-textarea" type="textarea" :bordered="false"
+                    <n-input data-testid="admin-send-mail-send-mail-model-content" v-else class="compose-textarea" type="textarea" :bordered="false"
                         v-model:value="sendMailModel.content" :placeholder="t('contentPlaceholder')"
                         :input-props="{ 'aria-label': t('content') }"
                         :autosize="{ minRows: 14, maxRows: 24 }" />
@@ -240,7 +240,7 @@ const handleCreated = (editor) => {
 
                 <div class="composer-actions">
                     <n-text depth="3" class="draft-status">{{ t('draftSaved') }}</n-text>
-                    <n-button type="primary" :loading="sending" :disabled="sending" @click="send">
+                    <n-button data-testid="admin-send-mail-send" class="mail-primary" type="primary" :loading="sending" :disabled="sending" @click="send">
                         <template #icon><n-icon :component="SendRound" /></template>
                         {{ t('send') }}
                     </n-button>

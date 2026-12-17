@@ -1,4 +1,5 @@
 <script setup>
+import MailPagination from '@/design/MailPagination.vue'
 import { computed, ref, h, onMounted, watch } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router';
@@ -189,7 +190,7 @@ const columns = computed(() => [
         render(row) {
             return h('div', [
                 h(NButton,
-                    {
+                    {'data-testid': 'address-management-row-button-1',
                         tertiary: true,
                         type: "primary",
                         onClick: () => showCredential(row)
@@ -202,7 +203,7 @@ const columns = computed(() => [
                     },
                     {
                         trigger: () => h(NButton,
-                            {
+                            {'data-testid': 'address-management-row-button-2',
                                 tertiary: true,
                                 type: "primary",
                             },
@@ -212,7 +213,7 @@ const columns = computed(() => [
                     }
                 ),
                 h(NButton,
-                    {
+                    {'data-testid': 'address-management-row-button-3',
                         tertiary: true,
                         type: "primary",
                         onClick: () => {
@@ -229,7 +230,7 @@ const columns = computed(() => [
                     },
                     {
                         trigger: () => h(NButton,
-                            {
+                            {'data-testid': 'address-management-row-button-4',
                                 tertiary: true,
                                 type: "error",
                             },
@@ -260,10 +261,10 @@ watch([page, pageSize], async () => {
             <span>
                 <p>{{ t("transferAddressTip") }}</p>
                 <p>{{ t('transferAddress') + ": " + currentAddress }}</p>
-                <n-input v-model:value="targetUserEmail" :placeholder="t('targetUserEmail')" />
+                <n-input data-testid="user-address-management-target-user-email" v-model:value="targetUserEmail" :placeholder="t('targetUserEmail')" />
             </span>
             <template #action>
-                <n-button :loading="loading" @click="transferAddress" size="small" tertiary type="error">
+                <n-button data-testid="user-address-management-transfer-address" :loading="loading" @click="transferAddress" size="small" tertiary type="error">
                     {{ t('transferAddress') }}
                 </n-button>
             </template>
@@ -273,17 +274,17 @@ watch([page, pageSize], async () => {
                 <n-input-group style="margin-top: 10px;">
                     <n-input v-model:value="addressQuery" data-testid="user-address-search" clearable :placeholder="t('addressQueryTip')"
                         @keydown.enter="searchData" />
-                    <n-button @click="searchData" type="primary" tertiary>
+                    <n-button data-testid="user-address-management-search-data" @click="searchData" type="primary" tertiary>
                         {{ t('query') }}
                     </n-button>
                 </n-input-group>
                 <div class="address-table-scroll">
-                    <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
-                        :page-sizes="[20, 50, 100]" show-size-picker>
+                    <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
+                        :page-sizes="[20, 50, 100]">
                         <template #prefix="{ itemCount }">
                             {{ t('itemCount') }}: {{ itemCount }}
                         </template>
-                    </n-pagination>
+                    </MailPagination>
                     <n-data-table :columns="columns" :data="data" :bordered="false" embedded />
                 </div>
             </n-tab-pane>

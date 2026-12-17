@@ -1,4 +1,5 @@
 <script setup>
+import MailSelect from '@/design/MailSelect.vue'
 import { onMounted, ref } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
@@ -61,29 +62,29 @@ onMounted(async () => {
     <div class="center">
         <n-card :bordered="false" embedded style="max-width: 600px;">
             <n-flex justify="end">
-                <n-button @click="save" type="primary" :loading="loading">
+                <n-button data-testid="admin-user-settings-save" class="mail-primary" @click="save" type="primary" :loading="loading">
                     {{ t('save') }}
                 </n-button>
             </n-flex>
             <n-form :model="userSettings">
                 <n-form-item-row :label="t('enableUserRegister')">
-                    <n-switch v-model:value="userSettings.enable" :round="false" />
+                    <n-switch data-testid="admin-user-settings-user-settings-enable" v-model:value="userSettings.enable" :round="false" />
                 </n-form-item-row>
                 <n-form-item-row :label="t('enableMailVerify')">
                     <n-input-group>
-                        <n-checkbox v-model:checked="userSettings.enableMailVerify" style="width: 20%;">
+                        <n-checkbox data-testid="admin-user-settings-user-settings-enable-mail-verify" v-model:checked="userSettings.enableMailVerify" style="width: 20%;">
                             {{ t('enable') }}
                         </n-checkbox>
-                        <n-input v-model:value="userSettings.verifyMailSender" v-if="userSettings.enableMailVerify"
+                        <n-input data-testid="admin-user-settings-user-settings-verify-mail-sender" v-model:value="userSettings.verifyMailSender" v-if="userSettings.enableMailVerify"
                             style="width: 80%;" :placeholder="t('verifyMailSender')" />
                     </n-input-group>
                 </n-form-item-row>
                 <n-form-item-row :label="t('enableMailAllowList')">
                     <n-input-group>
-                        <n-checkbox v-model:checked="userSettings.enableMailAllowList" style="width: 20%;">
+                        <n-checkbox data-testid="admin-user-settings-user-settings-enable-mail-allow-list" v-model:checked="userSettings.enableMailAllowList" style="width: 20%;">
                             {{ t('enable') }}
                         </n-checkbox>
-                        <n-select v-model:value="userSettings.mailAllowList" v-if="userSettings.enableMailAllowList"
+                        <MailSelect data-testid="admin-user-settings-user-settings-mail-allow-list" v-model:value="userSettings.mailAllowList" v-if="userSettings.enableMailAllowList"
                             filterable multiple tag style="width: 80%;" :options="mailAllowOptions"
                             :placeholder="t('mailAllowList')">
                             <template #empty>
@@ -91,21 +92,21 @@ onMounted(async () => {
                                     {{ t('manualInputPrompt') }}
                                 </n-text>
                             </template>
-                        </n-select>
+                        </MailSelect>
                     </n-input-group>
                 </n-form-item-row>
                 <n-form-item-row :label="t('maxAddressCount')">
                     <n-input-group>
-                        <n-input-number v-model:value="userSettings.maxAddressCount"
+                        <n-input-number data-testid="admin-user-settings-user-settings-max-address-count" v-model:value="userSettings.maxAddressCount"
                             :placeholder="t('maxAddressCount')" />
                     </n-input-group>
                 </n-form-item-row>
                 <n-form-item-row :label="t('enableEmailCheckRegex')">
                     <n-flex align="center" :wrap="false" style="width: 100%;">
-                        <n-checkbox v-model:checked="userSettings.enableEmailCheckRegex" style="flex: 0 0 auto;">
+                        <n-checkbox data-testid="admin-user-settings-user-settings-enable-email-check-regex" v-model:checked="userSettings.enableEmailCheckRegex" style="flex: 0 0 auto;">
                             {{ t('enable') }}
                         </n-checkbox>
-                        <n-input v-model:value="userSettings.emailCheckRegex"
+                        <n-input data-testid="admin-user-settings-user-settings-email-check-regex" v-model:value="userSettings.emailCheckRegex"
                             v-show="userSettings.enableEmailCheckRegex"
                             style="flex: 1 1 auto;" :placeholder="t('emailCheckRegex')" />
                     </n-flex>

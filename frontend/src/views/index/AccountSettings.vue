@@ -94,25 +94,25 @@ const changePassword = async () => {
 <template>
     <div class="center" v-if="settings.address">
         <n-card :bordered="false" embedded class="account-card">
-            <n-button @click="showAddressCredential = true" type="primary" secondary block strong>
+            <n-button data-testid="index-account-settings-show-address-credential" class="mail-primary" @click="showAddressCredential = true" type="primary" secondary block strong>
                 {{ t(openSettings.addressPasswordLoginOnly ? 'showSessionToken' : 'showAddressCredential') }}
             </n-button>
-            <n-button v-if="openSettings?.enableAddressPassword" @click="showChangePassword = true" type="info" secondary block strong>
+            <n-button data-testid="index-account-settings-show-change-password" v-if="openSettings?.enableAddressPassword" @click="showChangePassword = true" type="info" secondary block strong>
                 {{ t('changePassword') }}
             </n-button>
-            <n-button v-if="openSettings.enableUserDeleteEmail" @click="showClearInbox = true" type="warning" secondary
+            <n-button data-testid="index-account-settings-show-clear-inbox" v-if="openSettings.enableUserDeleteEmail" @click="showClearInbox = true" type="warning" secondary
                 block strong>
                 {{ t('clearInbox') }}
             </n-button>
-            <n-button v-if="openSettings.enableUserDeleteEmail" @click="showClearSentItems = true" type="warning"
+            <n-button data-testid="index-account-settings-show-clear-sent-items" v-if="openSettings.enableUserDeleteEmail" @click="showClearSentItems = true" type="warning"
                 secondary block strong>
                 {{ t('clearSentItems') }}
             </n-button>
-            <n-button @click="showLogout = true" secondary block strong>
+            <n-button data-testid="index-account-settings-show-logout" @click="showLogout = true" secondary block strong>
                 {{ t('logout') }}
             </n-button>
             <n-divider v-if="openSettings.enableUserDeleteEmail" />
-            <n-button v-if="openSettings.enableUserDeleteEmail" @click="showDeleteAccount = true" type="error" secondary
+            <n-button data-testid="index-account-settings-show-delete-account" v-if="openSettings.enableUserDeleteEmail" @click="showDeleteAccount = true" type="error" secondary
                 block strong>
                 {{ t('deleteMailbox') }}
             </n-button>
@@ -122,7 +122,7 @@ const changePassword = async () => {
         <n-modal v-model:show="showLogout" preset="dialog" :title="t('logout')">
             <p>{{ t('logoutConfirm') }}</p>
             <template #action>
-                <n-button :loading="loading" @click="logout" size="small" tertiary type="warning">
+                <n-button data-testid="index-account-settings-logout" :loading="loading" @click="logout" size="small" tertiary type="warning">
                     {{ t('logout') }}
                 </n-button>
             </template>
@@ -130,7 +130,7 @@ const changePassword = async () => {
         <n-modal v-model:show="showDeleteAccount" preset="dialog" :title="t('deleteMailbox')">
             <p>{{ t('deleteAccountConfirm') }}</p>
             <template #action>
-                <n-button :loading="loading" @click="deleteAccount" size="small" tertiary type="error">
+                <n-button data-testid="index-account-settings-delete-account" :loading="loading" @click="deleteAccount" size="small" tertiary type="error">
                     {{ t('deleteMailbox') }}
                 </n-button>
             </template>
@@ -138,7 +138,7 @@ const changePassword = async () => {
         <n-modal v-model:show="showClearInbox" preset="dialog" :title="t('clearInbox')">
             <p>{{ t('clearInboxConfirm') }}</p>
             <template #action>
-                <n-button :loading="loading" @click="clearInbox" size="small" tertiary type="warning">
+                <n-button data-testid="index-account-settings-clear-inbox" :loading="loading" @click="clearInbox" size="small" tertiary type="warning">
                     {{ t('clearInbox') }}
                 </n-button>
             </template>
@@ -146,7 +146,7 @@ const changePassword = async () => {
         <n-modal v-model:show="showClearSentItems" preset="dialog" :title="t('clearSentItems')">
             <p>{{ t('clearSentItemsConfirm') }}</p>
             <template #action>
-                <n-button :loading="loading" @click="clearSentItems" size="small" tertiary type="warning">
+                <n-button data-testid="index-account-settings-clear-sent-items" :loading="loading" @click="clearSentItems" size="small" tertiary type="warning">
                     {{ t('clearSentItems') }}
                 </n-button>
             </template>
@@ -155,16 +155,16 @@ const changePassword = async () => {
         <n-modal v-model:show="showChangePassword" preset="dialog" :title="t('changePassword')">
             <n-form :model="{ newPassword, confirmPassword }">
                 <n-form-item :label="t('newPassword')">
-                    <n-input v-model:value="newPassword" type="password" placeholder="" show-password-on="click"
+                    <n-input data-testid="index-account-settings-new-password" v-model:value="newPassword" type="password" placeholder="" show-password-on="click"
                         @keyup.enter="changePassword" />
                 </n-form-item>
                 <n-form-item :label="t('confirmPassword')">
-                    <n-input v-model:value="confirmPassword" type="password" placeholder="" show-password-on="click"
+                    <n-input data-testid="index-account-settings-confirm-password" v-model:value="confirmPassword" type="password" placeholder="" show-password-on="click"
                         @keyup.enter="changePassword" />
                 </n-form-item>
             </n-form>
             <template #action>
-                <n-button :loading="loading" @click="changePassword" size="small" tertiary type="info">
+                <n-button data-testid="index-account-settings-change-password" :loading="loading" @click="changePassword" size="small" tertiary type="info">
                     {{ t('changePassword') }}
                 </n-button>
             </template>

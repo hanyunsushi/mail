@@ -1,0 +1,3 @@
+Kreeper logos and the matching empty-state image are Kreeper brand assets.
+These marks are separate from the upstream software license. Replace them when rebranding.
+The bundled typefaces are distributed under their accompanying SIL Open Font Licenses.

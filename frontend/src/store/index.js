@@ -1,3 +1,4 @@
+import { createRequestState } from '../design/request-state'
 import { computed, ref } from "vue";
 import {
     createGlobalState, useStorage, useDark, useToggle,
@@ -8,7 +9,7 @@ export const useGlobalState = createGlobalState(
     () => {
         const isDark = useDark()
         const toggleDark = useToggle(isDark)
-        const loading = ref(false);
+        const { loading, beginRequest } = createRequestState();
         const announcement = useLocalStorage('announcement', '');
         const useSimpleIndex = useLocalStorage('useSimpleIndex', false);
         const openSettings = ref({
@@ -164,7 +165,7 @@ export const useGlobalState = createGlobalState(
         return {
             isDark,
             toggleDark,
-            loading,
+            loading, beginRequest,
             settings,
             sendMailModel,
             announcement,

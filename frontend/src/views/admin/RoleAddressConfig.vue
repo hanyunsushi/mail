@@ -77,7 +77,7 @@ const columns = [
         title: t('maxAddressCount'),
         key: 'max_address_count',
         render(row) {
-            return h(NInputNumber, {
+            return h(NInputNumber, {'data-testid': 'role-address-config-row-inputnumber-1',
                 value: row.max_address_count,
                 min: 0,
                 max: 999,
@@ -110,7 +110,7 @@ onMounted(async () => {
 
         <div v-else>
             <n-space justify="end" style="margin-bottom: 12px;">
-                <n-button :loading="loading" @click="saveConfig" type="primary">
+                <n-button data-testid="admin-role-address-config-save-config" class="mail-primary" :loading="loading" @click="saveConfig" type="primary">
                     {{ t('save') }}
                 </n-button>
             </n-space>

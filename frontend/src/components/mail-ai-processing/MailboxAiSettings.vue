@@ -1,4 +1,5 @@
 <script setup>
+import MailSelect from '@/design/MailSelect.vue'
 import { ref, useId } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { getLocaleOptions } from '@/i18n/locale-registry'
@@ -21,7 +22,7 @@ const modelDialogTitleId = useId()
             <summary class="mail-ai-settings-heading"><n-text strong>{{ t('mailAiAssistant') }}</n-text></summary>
             <n-form-item class="mail-ai-language" :label="t('translationLanguage')" label-placement="left" label-align="left" :show-feedback="false"
                 :label-props="{ for: 'mail-translation-language' }">
-                <n-select v-model:value="mailTranslationLanguage" filterable class="translation-language-select"
+                <MailSelect data-testid="mail-ai-processing-mailbox-ai-settings-mail-translation-language" v-model:value="mailTranslationLanguage" filterable class="translation-language-select"
                     :input-props="{ id: 'mail-translation-language' }"
                     :options="[{ label: t('followInterfaceLanguage'), value: '' }, ...languageOptions]" />
             </n-form-item>
@@ -32,7 +33,7 @@ const modelDialogTitleId = useId()
                         <n-text strong>{{ t('customAiModel') }}</n-text>
                         <n-text :id="modelDescriptionId" depth="2">{{ t('customAiDescription') }}</n-text>
                     </n-space>
-                    <n-button secondary aria-haspopup="dialog" :aria-describedby="modelDescriptionId"
+                    <n-button data-testid="mail-ai-processing-mailbox-ai-settings-show-custom-model" secondary aria-haspopup="dialog" :aria-describedby="modelDescriptionId"
                         @click="showCustomModel = true">{{ t('customAiConfigure') }}</n-button>
                 </n-space>
             </template>

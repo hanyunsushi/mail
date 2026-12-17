@@ -1,4 +1,5 @@
 <script setup>
+import MailSelect from '@/design/MailSelect.vue'
 import { computed, onMounted, ref, watch } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
@@ -161,27 +162,27 @@ onMounted(async () => {
             <n-form-item-row :label="t('creationMode')">
                 <n-radio-group v-model:value="creationMode" name="admin-creation-mode" :disabled="busy || generateNameLoading">
                     <n-space>
-                        <n-radio value="single">{{ t('singleMode') }}</n-radio>
-                        <n-radio value="batch">{{ t('batchMode') }}</n-radio>
+                        <n-radio data-testid="admin-create-account-n-radio" value="single">{{ t('singleMode') }}</n-radio>
+                        <n-radio data-testid="admin-create-account-n-radio-2" value="batch">{{ t('batchMode') }}</n-radio>
                     </n-space>
                 </n-radio-group>
             </n-form-item-row>
             <n-form-item-row v-if="openSettings.prefix" :label="t('enablePrefix')">
-                <n-switch :disabled="busy" v-model:value="enablePrefix" :round="false" />
+                <n-switch data-testid="admin-create-account-enable-prefix" :disabled="busy" v-model:value="enablePrefix" :round="false" />
             </n-form-item-row>
             <n-form-item-row :label="t(creationMode === 'single' ? 'address' : 'domain')">
                 <n-spin :show="generateNameLoading" style="width: 100%;">
                     <div>
-                        <n-button v-if="creationMode === 'single'" :disabled="busy" @click="generateName" style="margin-bottom: 10px;">
+                        <n-button data-testid="admin-create-account-generate-name" v-if="creationMode === 'single'" :disabled="busy" @click="generateName" style="margin-bottom: 10px;">
                             {{ t('generateName') }}
                         </n-button>
                         <n-input-group>
                             <n-input-group-label v-if="creationMode === 'single' && enablePrefix && openSettings.prefix">
                                 {{ openSettings.prefix }}
                             </n-input-group-label>
-                            <n-input v-if="creationMode === 'single'" :disabled="busy" v-model:value="emailName" />
+                            <n-input data-testid="admin-create-account-email-name" v-if="creationMode === 'single'" :disabled="busy" v-model:value="emailName" />
                             <n-input-group-label v-if="creationMode === 'single'">@</n-input-group-label>
-                            <n-select :disabled="busy" v-model:value="emailDomain" :consistent-menu-width="false"
+                            <MailSelect data-testid="admin-create-account-email-domain" :disabled="busy" v-model:value="emailDomain" :consistent-menu-width="false"
                                 :options="openSettings.domains" />
                         </n-input-group>
                     </div>
@@ -191,31 +192,31 @@ onMounted(async () => {
                 <div style="width: 100%;">
                     <n-radio-group :disabled="busy" v-model:value="subdomainMode">
                         <n-space vertical>
-                            <n-radio value="normal">{{ t('normalSubdomain') }}</n-radio>
-                            <n-radio value="random">{{ t('enableRandomSubdomain') }}</n-radio>
-                            <n-radio value="custom">{{ t('enableCustomSubdomain') }}</n-radio>
+                            <n-radio data-testid="admin-create-account-n-radio-3" value="normal">{{ t('normalSubdomain') }}</n-radio>
+                            <n-radio data-testid="admin-create-account-n-radio-4" value="random">{{ t('enableRandomSubdomain') }}</n-radio>
+                            <n-radio data-testid="admin-create-account-n-radio-5" value="custom">{{ t('enableCustomSubdomain') }}</n-radio>
                         </n-space>
                     </n-radio-group>
                     <p v-if="subdomainMode === 'random'" style="margin: 8px 0 0; opacity: 0.75;">
                         {{ t('randomSubdomainTip') }}
                     </p>
                     <n-input-group v-if="subdomainMode === 'custom'" style="margin-top: 8px;">
-                        <n-input :disabled="busy" v-model:value="customSubdomain" />
+                        <n-input data-testid="admin-create-account-custom-subdomain" :disabled="busy" v-model:value="customSubdomain" />
                         <n-input-group-label>.{{ emailDomain }}</n-input-group-label>
                     </n-input-group>
                 </div>
             </n-form-item-row>
             <n-form-item-row v-if="openSettings.enableAddressExpiry" :label="t('expiresAt')">
                 <div style="width: 100%;">
-                    <n-select v-model:value="expiryMode" :disabled="busy" :options="expiryOptions" />
-                    <n-date-picker v-if="expiryMode === 'custom'" v-model:value="expiresAt"
+                    <MailSelect data-testid="admin-create-account-expiry-mode" v-model:value="expiryMode" :disabled="busy" :options="expiryOptions" />
+                    <n-date-picker data-testid="admin-create-account-expires-at" v-if="expiryMode === 'custom'" v-model:value="expiresAt"
                         type="datetime" format="yyyy-MM-dd HH:mm:ss" clearable :disabled="busy"
                         :placeholder="t('selectExpiryDateTime')"
                         :is-date-disabled="(ts) => ts < new Date().setHours(0, 0, 0, 0)"
                         style="width: 100%; margin-top: 8px;" />
                 </div>
             </n-form-item-row>
-            <n-button v-if="creationMode === 'single'" @click="newEmail" type="primary" block :loading="loading"
+            <n-button data-testid="admin-create-account-new-email" class="mail-primary" v-if="creationMode === 'single'" @click="newEmail" type="primary" block :loading="loading"
                 :disabled="busy || generateNameLoading || invalidDomain || invalidExpiry">
                 {{ t('createEmailAddress') }}
             </n-button>

@@ -36,7 +36,7 @@ const columns = [
         render(row) {
             return h('div', [
                 h(NButton,
-                    {
+                    {'data-testid': 'attachment-row-button-1',
                         type: 'success',
                         tertiary: true,
                         onClick: async () => {
@@ -76,7 +76,7 @@ const columns = [
                     },
                     {
                         trigger: () => h(NButton,
-                            {
+                            {'data-testid': 'attachment-row-button-2',
                                 tertiary: true,
                                 type: "error",
                             },
@@ -99,7 +99,7 @@ onMounted(async () => {
     <div>
         <n-modal v-model:show="showDownload" preset="dialog" :title="t('download')">
             <n-tag type="info">{{ curRow.key }}</n-tag>
-            <n-button tag="a" target="_blank" tertiary type="info" size="small" :download="curRow.key.replace('/', '_')"
+            <n-button data-testid="index-attachment-cur-download-url" tag="a" target="_blank" tertiary type="info" size="small" :download="curRow.key.replace('/', '_')"
                 :href="curDownloadUrl">
                 {{ t('download') }}
             </n-button>

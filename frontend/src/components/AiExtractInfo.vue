@@ -125,17 +125,17 @@ const openLink = () => {
         <n-ellipsis v-else style="max-width: 400px;">
           {{ displayText }}
         </n-ellipsis>
-        <n-button size="small" @click="copyToClipboard" tertiary>
+        <n-button data-testid="ai-extract-info-copy-to-clipboard" size="small" @click="copyToClipboard" tertiary>
           <template #icon>
             <n-icon :component="ContentCopyOutlined" />
           </template>
         </n-button>
-        <n-button v-if="isLink" size="small" @click="openLink" tertiary type="primary">
+        <n-button data-testid="ai-extract-info-open-link" v-if="isLink" size="small" @click="openLink" tertiary type="primary">
           {{ t('open') }}
         </n-button>
       </n-space>
     </n-alert>
-    <n-tag v-else type="success" @click="copyToClipboard" style="cursor: pointer;" size="small" :theme-overrides="tagThemeOverrides">
+    <n-tag data-testid="ai-extract-info-copy-to-clipboard-2" v-else type="success" @click="copyToClipboard" style="cursor: pointer;" size="small" :theme-overrides="tagThemeOverrides">
       <template #icon>
         <n-icon :component="typeIcon" />
       </template>

@@ -53,16 +53,16 @@ const download = () => {
         style="width: min(560px, calc(100vw - 32px));">
         <n-radio-group v-model:value="mode" name="batch-export-format">
             <n-space vertical>
-                <n-radio value="spreadsheet">{{ t('spreadsheet') }}</n-radio>
+                <n-radio data-testid="admin-batch-export-modal-n-radio" value="spreadsheet">{{ t('spreadsheet') }}</n-radio>
                 <n-text depth="3">{{ t('spreadsheetTip') }}</n-text>
-                <n-radio value="raw">{{ t('raw') }}</n-radio>
+                <n-radio data-testid="admin-batch-export-modal-n-radio-2" value="raw">{{ t('raw') }}</n-radio>
                 <n-text depth="3">{{ t('rawTip') }}</n-text>
             </n-space>
         </n-radio-group>
         <template #footer>
             <n-space justify="end">
-                <n-button @click="modalShow = false">{{ t('close') }}</n-button>
-                <n-button type="primary" :disabled="!rows.length" @click="download">
+                <n-button data-testid="admin-batch-export-modal-modal-show" @click="modalShow = false">{{ t('close') }}</n-button>
+                <n-button data-testid="admin-batch-export-modal-download" class="mail-primary" type="primary" :disabled="!rows.length" @click="download">
                     {{ t('download') }}
                 </n-button>
             </n-space>

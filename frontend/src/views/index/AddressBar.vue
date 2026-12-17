@@ -21,6 +21,7 @@ const {
     isTelegram, addressPassword, showUserSystem, showUserMailboxes
 } = useGlobalState()
 
+const { t: tHeader } = useScopedI18n('views.Header')
 const { locale, t } = useScopedI18n('views.index.AddressBar')
 
 const showAddressManage = ref(false)
@@ -36,14 +37,12 @@ onMounted(async () => {
 
 <template>
     <div>
-        <n-card :bordered="false" embedded v-if="!settings.fetched">
-            <n-skeleton style="height: 50vh" />
-        </n-card>
+        <div v-if="!settings.fetched" aria-busy="true" />
         <div v-else-if="settings.address">
             <n-alert type="info" :show-icon="false" :bordered="false">
                 <AddressSelect>
                     <template #actions>
-                        <n-button class="address-manage" size="small" tertiary type="primary"
+                        <n-button data-testid="index-address-bar-show-address-manage" class="address-manage" size="small" tertiary type="primary"
                             @click="showAddressManage = true">
                             <n-icon :component="ExchangeAlt" />
                             {{ t('addressManage') }}
@@ -60,20 +59,22 @@ onMounted(async () => {
                 <AddressManagement />
             </n-card>
         </div>
-        <div v-else class="center">
-            <n-card :bordered="false" embedded style="max-width: 600px;">
+        <div v-else class="mail-auth" data-design-id="mail-auth">
+            <aside class="mail-art" aria-hidden="true"><img src="/brand/letter.svg" alt="" /></aside>
+            <section class="mail-auth-form">
+                <h1>{{ tHeader('mailbox') }}</h1>
                 <n-alert v-if="jwt" type="warning" :show-icon="false" :bordered="false" closable>
                     <span>{{ t('fetchAddressError') }}</span>
                 </n-alert>
                 <Login />
                 <n-divider v-if="showUserSystem" />
-                <n-button v-if="showUserSystem" @click="onUserLogin" type="primary" block secondary strong>
+                <n-button data-testid="index-address-bar-on-user-login" v-if="showUserSystem" @click="onUserLogin" text block>
                     <template #icon>
                         <n-icon :component="User" />
                     </template>
                     {{ t('userCenter') }}
                 </n-button>
-            </n-card>
+            </section>
         </div>
         <AddressCredentialModal v-model:show="showAddressCredential" :address="settings.address" :jwt="jwt"
             :address-password="addressPassword" />

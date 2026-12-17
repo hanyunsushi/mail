@@ -25,8 +25,8 @@ const deleteSenboxMail = async (curMailId) => {
 <template>
     <div>
         <n-input-group>
-            <n-input v-model:value="adminSendBoxTabAddress" :placeholder="t('queryTip')" @keydown.enter="fetchData" />
-            <n-button @click="fetchData" type="primary" tertiary>
+            <n-input data-testid="admin-send-box-admin-send-box-tab-address" v-model:value="adminSendBoxTabAddress" :placeholder="t('queryTip')" @keydown.enter="fetchData" />
+            <n-button data-testid="admin-send-box-fetch-data" @click="fetchData" type="primary" tertiary>
                 {{ t('query') }}
             </n-button>
         </n-input-group>

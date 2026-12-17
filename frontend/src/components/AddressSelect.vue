@@ -1,4 +1,5 @@
 <script setup>
+import MailSelect from '@/design/MailSelect.vue'
 import { computed, h, onMounted, ref, watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
@@ -222,11 +223,11 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
 
 <template>
     <n-flex class="address-row" align="center" justify="center" :wrap="true">
-        <n-select v-model:value="addressValue" :options="addressOptions" :size="size" :render-label="renderLabel" filterable
+        <MailSelect data-testid="address-select-address-value" v-model:value="addressValue" :options="addressOptions" :size="size" :render-label="renderLabel" filterable
             :loading="addressLoading" :placeholder="formatAddressLabel(settings.address) || t('selectMailbox')" @update:value="onAddressChange"
             class="address-select" />
         <slot name="actions" />
-        <n-button v-if="showCopy" class="address-copy" @click="copy" :size="size" tertiary type="primary">
+        <n-button data-testid="address-select-copy" v-if="showCopy" class="address-copy mail-primary" @click="copy" :size="size" type="primary">
             <n-icon :component="Copy" /> {{ t('copy') }}
         </n-button>
     </n-flex>

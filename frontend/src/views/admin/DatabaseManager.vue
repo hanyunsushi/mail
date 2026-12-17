@@ -1,4 +1,5 @@
 <script setup>
+import MailSelect from '@/design/MailSelect.vue'
 import { computed, ref, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { CleaningServicesFilled } from '@vicons/material'
@@ -131,13 +132,13 @@ onMounted(async () => {
         <n-card :bordered="false" embedded>
             <n-alert v-if="dbVersionData.need_initialization" type="warning" :show-icon="false" :bordered="false">
                 <span>{{ t('need_initialization_tip') }}</span>
-                <n-button @click="initialization" type="primary" secondary block :loading="loading">
+                <n-button data-testid="admin-database-manager-initialization" class="mail-primary" @click="initialization" type="primary" secondary block :loading="loading">
                     {{ t('init') }}
                 </n-button>
             </n-alert>
             <n-alert v-if="dbVersionData.need_migration" type="warning" :show-icon="false" :bordered="false">
                 <span>{{ t('need_migration_tip') }}</span>
-                <n-button @click="migration" type="primary" secondary block :loading="loading">
+                <n-button data-testid="admin-database-manager-migration" class="mail-primary" @click="migration" type="primary" secondary block :loading="loading">
                     {{ t('migration') }}
                 </n-button>
             </n-alert>
@@ -156,7 +157,7 @@ onMounted(async () => {
                     </div>
                     <div class="plan-select">
                         <span>{{ t('plan') }}</span>
-                        <n-select
+                        <MailSelect data-testid="admin-database-manager-selected-plan"
                             v-model:value="selectedPlan"
                             :options="planOptions"
                             :placeholder="t('plan_placeholder')"

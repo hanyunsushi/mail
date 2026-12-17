@@ -59,24 +59,24 @@ onMounted(async () => {
     <div class="center">
         <n-card :bordered="false" embedded v-if="settings.address" :title='t("settings")'>
             <div class="right">
-                <n-button type="primary" @click="saveData">{{ t('save') }}</n-button>
+                <n-button data-testid="index-auto-reply-save-data" class="mail-primary" type="primary" @click="saveData">{{ t('save') }}</n-button>
             </div>
             <div class="left">
                 <n-form-item :label="t('enableAutoReply')" label-placement="left">
-                    <n-switch v-model:value="enableAutoReply" />
+                    <n-switch data-testid="index-auto-reply-enable-auto-reply" v-model:value="enableAutoReply" />
                 </n-form-item>
                 <n-form-item :label="t('name')" label-placement="left">
-                    <n-input :disabled="!enableAutoReply" v-model:value="name" />
+                    <n-input data-testid="index-auto-reply-name" :disabled="!enableAutoReply" v-model:value="name" />
                 </n-form-item>
                 <n-form-item :label="t('sourcePrefix')" label-placement="left">
-                    <n-input :disabled="!enableAutoReply" v-model:value="sourcePrefix"
+                    <n-input data-testid="index-auto-reply-source-prefix" :disabled="!enableAutoReply" v-model:value="sourcePrefix"
                         :placeholder="t('sourcePrefixPlaceholder')" />
                 </n-form-item>
                 <n-form-item :label="t('subject')" label-placement="left">
-                    <n-input :disabled="!enableAutoReply" v-model:value="subject" />
+                    <n-input data-testid="index-auto-reply-subject" :disabled="!enableAutoReply" v-model:value="subject" />
                 </n-form-item>
                 <n-form-item :label="t('autoReply')" label-placement="left">
-                    <n-input :disabled="!enableAutoReply" type="textarea" v-model:value="autoReplyMessage" />
+                    <n-input data-testid="index-auto-reply-auto-reply-message" :disabled="!enableAutoReply" type="textarea" v-model:value="autoReplyMessage" />
                 </n-form-item>
             </div>
         </n-card>

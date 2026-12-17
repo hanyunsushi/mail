@@ -34,9 +34,9 @@ const deleteMail = async (curMailId) => {
 <template>
     <div style="margin-top: 10px;">
         <n-input-group>
-            <n-input v-model:value="adminMailTabAddress" :placeholder="t('addressQueryTip')"
+            <n-input data-testid="admin-mails-admin-mail-tab-address" v-model:value="adminMailTabAddress" :placeholder="t('addressQueryTip')"
                 @keydown.enter="queryMail" clearable />
-            <n-button @click="queryMail" type="primary" tertiary>
+            <n-button data-testid="admin-mails-query-mail" @click="queryMail" type="primary" tertiary>
                 {{ t('query') }}
             </n-button>
         </n-input-group>

@@ -115,7 +115,7 @@ onMounted(() => {
       <AddressBar />
       <n-tabs v-if="settings.address" type="card" v-model:value="indexTab" :placement="globalTabplacement">
         <template #prefix v-if="!isMobile">
-          <n-button @click="useSimpleIndex = true" tertiary size="small">
+          <n-button data-testid="index-use-simple-index" @click="useSimpleIndex = true" tertiary size="small">
             <template #icon>
               <n-icon>
                 <FullscreenExitOutlined />
@@ -127,8 +127,8 @@ onMounted(() => {
         <n-tab-pane name="mailbox" :tab="t('inbox')">
           <div v-if="showMailIdQuery" style="margin-bottom: 10px;">
             <n-input-group>
-              <n-input v-model:value="mailIdQuery" />
-              <n-button @click="queryMail" type="primary" tertiary>
+              <n-input data-testid="index-mail-id-query" v-model:value="mailIdQuery" />
+              <n-button data-testid="index-query-mail" @click="queryMail" type="primary" tertiary>
                 {{ t('query') }}
               </n-button>
             </n-input-group>

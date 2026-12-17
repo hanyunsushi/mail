@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import MailSelect from '@/design/MailSelect.vue'
+import MailPanel from '@/design/MailPanel.vue'
 import { computed, onMounted, ref, h } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import type { DropdownOption } from 'naive-ui'
@@ -279,20 +281,22 @@ onMounted(async () => {
     <div class="center">
         <n-card :bordered="false" embedded v-if="enableWebhook" style="max-width: 800px; overflow: auto;">
             <n-flex justify="end">
-                <n-dropdown :options="presetDropdownOptions" @select="handlePresetSelect">
-                    <n-button secondary>
+                <MailPanel :options="presetDropdownOptions" @select="handlePresetSelect">
+                    <template #trigger="{ expanded, controls }">
+                      <n-button data-testid="webhook-component-n-button" secondary aria-haspopup="menu" :aria-expanded="expanded" :aria-controls="controls">
                         {{ t('presets') }}
                     </n-button>
-                </n-dropdown>
-                <n-button v-if="webhookSettings.enabled" @click="showTestModal = true" secondary>
+                    </template>
+                </MailPanel>
+                <n-button data-testid="webhook-component-show-test-modal" v-if="webhookSettings.enabled" @click="showTestModal = true" secondary>
                     {{ t('test') }}
                 </n-button>
-                <n-button @click="saveSettings" type="primary" :disabled="webhookSettings.enabled && !filterValid">
+                <n-button data-testid="webhook-component-save-settings" class="mail-primary" @click="saveSettings" type="primary" :disabled="webhookSettings.enabled && !filterValid">
                     {{ t('save') }}
                 </n-button>
             </n-flex>
             <n-form-item-row :label="t('enable')">
-                <n-switch v-model:value="webhookSettings.enabled" :round="false" />
+                <n-switch data-testid="webhook-component-webhook-settings-enabled" v-model:value="webhookSettings.enabled" :round="false" />
             </n-form-item-row>
             <n-form-item-row v-show="webhookSettings.enabled" :label="t('filter')">
                 <div class="webhook-filter">
@@ -300,24 +304,24 @@ onMounted(async () => {
                         :is-field-allowed="isFieldAllowed" @validity-change="filterValid = $event" />
                     <n-text depth="3">{{ t('filterHelp') }}</n-text>
                     <n-flex justify="end">
-                        <n-button :disabled="!filterValid" secondary @click="showFilterCheckModal = true">{{ t('checkFilter') }}</n-button>
+                        <n-button data-testid="webhook-component-show-filter-check-modal" :disabled="!filterValid" secondary @click="showFilterCheckModal = true">{{ t('checkFilter') }}</n-button>
                     </n-flex>
                 </div>
             </n-form-item-row>
             <div v-if="webhookSettings.enabled">
                 <n-form-item-row label="URL">
-                    <n-input v-model:value="webhookSettings.url" />
+                    <n-input data-testid="webhook-component-webhook-settings-url" v-model:value="webhookSettings.url" />
                 </n-form-item-row>
                 <n-form-item-row label="METHOD">
-                    <n-select v-model:value="webhookSettings.method" tag :options='[
+                    <MailSelect data-testid="webhook-component-webhook-settings-method" v-model:value="webhookSettings.method" tag :options='[
                         { label: "POST", value: "POST" }
                     ]' />
                 </n-form-item-row>
                 <n-form-item-row label="HEADERS">
-                    <n-input v-model:value="webhookSettings.headers" type="textarea" :autosize="{ minRows: 3 }" />
+                    <n-input data-testid="webhook-component-webhook-settings-headers" v-model:value="webhookSettings.headers" type="textarea" :autosize="{ minRows: 3 }" />
                 </n-form-item-row>
                 <n-form-item-row label="BODY">
-                    <n-input v-model:value="webhookSettings.body" type="textarea" :autosize="{ minRows: 3 }" />
+                    <n-input data-testid="webhook-component-webhook-settings-body" v-model:value="webhookSettings.body" type="textarea" :autosize="{ minRows: 3 }" />
                 </n-form-item-row>
             </div>
         </n-card>
@@ -328,19 +332,19 @@ onMounted(async () => {
             <n-text depth="3" style="display: block; margin-bottom: 16px">{{ t('filterCheckTip') }}</n-text>
             <n-radio-group v-model:value="filterCheckMode" :disabled="checkingFilter">
                 <n-space>
-                    <n-radio value="random">{{ t('randomMail') }}</n-radio>
-                    <n-radio value="specified">{{ t('specifiedMail') }}</n-radio>
+                    <n-radio data-testid="webhook-component-n-radio" value="random">{{ t('randomMail') }}</n-radio>
+                    <n-radio data-testid="webhook-component-n-radio-2" value="specified">{{ t('specifiedMail') }}</n-radio>
                 </n-space>
             </n-radio-group>
             <n-form-item v-if="filterCheckMode === 'specified'" :label="t('mailId')" style="margin-top: 16px">
-                <n-input-number v-model:value="filterCheckMailId" :min="1" :max="Number.MAX_SAFE_INTEGER"
+                <n-input-number data-testid="webhook-component-filter-check-mail-id" v-model:value="filterCheckMailId" :min="1" :max="Number.MAX_SAFE_INTEGER"
                     :precision="0" :show-button="false" :disabled="checkingFilter" :placeholder="t('mailId')"
                     style="width: 100%" />
             </n-form-item>
             <template #footer>
                 <n-flex justify="end">
-                    <n-button :disabled="checkingFilter" @click="showFilterCheckModal = false">{{ t('cancel') }}</n-button>
-                    <n-button type="primary" :loading="checkingFilter" :disabled="!filterValid" @click="checkFilter">{{ t('checkFilter') }}</n-button>
+                    <n-button data-testid="webhook-component-show-filter-check-modal-2" :disabled="checkingFilter" @click="showFilterCheckModal = false">{{ t('cancel') }}</n-button>
+                    <n-button data-testid="webhook-component-check-filter" class="mail-primary" type="primary" :loading="checkingFilter" :disabled="!filterValid" @click="checkFilter">{{ t('checkFilter') }}</n-button>
                 </n-flex>
             </template>
         </n-modal>
@@ -349,19 +353,19 @@ onMounted(async () => {
             :close-on-esc="!testing" :closable="!testing">
             <n-radio-group v-model:value="testMode" :disabled="testing">
                 <n-space>
-                    <n-radio value="random">{{ t('randomMail') }}</n-radio>
-                    <n-radio value="specified">{{ t('specifiedMail') }}</n-radio>
+                    <n-radio data-testid="webhook-component-n-radio-3" value="random">{{ t('randomMail') }}</n-radio>
+                    <n-radio data-testid="webhook-component-n-radio-4" value="specified">{{ t('specifiedMail') }}</n-radio>
                 </n-space>
             </n-radio-group>
             <n-form-item v-if="testMode === 'specified'" :label="t('mailId')" style="margin-top: 16px">
-                <n-input-number v-model:value="testMailId" :min="1" :max="Number.MAX_SAFE_INTEGER"
+                <n-input-number data-testid="webhook-component-test-mail-id" v-model:value="testMailId" :min="1" :max="Number.MAX_SAFE_INTEGER"
                     :precision="0" :show-button="false" :disabled="testing" :placeholder="t('mailId')"
                     style="width: 100%" />
             </n-form-item>
             <template #footer>
                 <n-flex justify="end">
-                    <n-button :disabled="testing" @click="showTestModal = false">{{ t('cancel') }}</n-button>
-                    <n-button type="primary" :loading="testing" @click="testSettings">{{ t('test') }}</n-button>
+                    <n-button data-testid="webhook-component-show-test-modal-2" :disabled="testing" @click="showTestModal = false">{{ t('cancel') }}</n-button>
+                    <n-button data-testid="webhook-component-test-settings" class="mail-primary" type="primary" :loading="testing" @click="testSettings">{{ t('test') }}</n-button>
                 </n-flex>
             </template>
         </n-modal>

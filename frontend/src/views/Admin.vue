@@ -108,13 +108,13 @@ onMounted(async () => {
 
 <template>
   <div v-if="openSettings.fetched && userSettings.fetched">
-    <n-modal v-model:show="showAdminPasswordModal" :closable="false" :closeOnEsc="false" :maskClosable="false"
+    <n-modal :show="showAdminPasswordModal" :closable="false" :closeOnEsc="false" :maskClosable="false"
       preset="dialog" :title="t('accessHeader')">
       <p>{{ t('accessTip') }}</p>
-      <n-input v-model:value="tmpAdminAuth" type="password" show-password-on="click" @keyup.enter="authFunc" />
+      <n-input data-testid="admin-tmp-admin-auth" v-model:value="tmpAdminAuth" type="password" show-password-on="click" @keyup.enter="authFunc" />
       <Turnstile ref="turnstileRef" v-if="openSettings.enableGlobalTurnstileCheck" v-model:value="cfToken" />
       <template #action>
-        <n-button @click="authFunc" type="primary" :loading="loading">
+        <n-button class="mail-primary" data-testid="admin-login" @click="authFunc" type="primary" :loading="loading">
           {{ t('ok') }}
         </n-button>
       </template>
@@ -228,7 +228,7 @@ onMounted(async () => {
               <n-text strong>{{ t('loginMethod') }}</n-text>
               <n-text>{{ currentLoginMethod }}</n-text>
               <n-divider v-if="isAdminPasswordLogin" />
-              <n-button v-if="isAdminPasswordLogin" type="warning" @click="showLogoutModal = true" block>
+              <n-button data-testid="admin-show-logout-modal" v-if="isAdminPasswordLogin" type="warning" @click="showLogoutModal = true" block>
                 {{ t('logout') }}
               </n-button>
             </n-space>
@@ -242,7 +242,7 @@ onMounted(async () => {
     <n-modal v-model:show="showLogoutModal" preset="dialog" :title="t('logoutConfirmTitle')">
       <p>{{ t('logoutConfirmContent') }}</p>
       <template #action>
-        <n-button :loading="loading" @click="handleLogout" size="small" tertiary type="warning">
+        <n-button data-testid="admin-handle-logout" :loading="loading" @click="handleLogout" size="small" tertiary type="warning">
           {{ t('confirm') }}
         </n-button>
       </template>

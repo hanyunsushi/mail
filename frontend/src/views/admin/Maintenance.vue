@@ -93,7 +93,7 @@ onMounted(async () => {
                 <span>{{ t('cronTip') }}</span>
             </n-alert>
             <n-flex justify="end">
-                <n-button @click="save" type="primary" :loading="loading">
+                <n-button data-testid="admin-maintenance-save" class="mail-primary" @click="save" type="primary" :loading="loading">
                     {{ t('save') }}
                 </n-button>
             </n-flex>
@@ -101,11 +101,11 @@ onMounted(async () => {
                 <n-tab-pane name="basic" :tab="t('basicCleanup')">
                     <n-form :model="cleanupModel">
                         <n-form-item-row :label="t('mailBoxLabel')">
-                            <n-checkbox v-model:checked="cleanupModel.enableMailsAutoCleanup">
+                            <n-checkbox data-testid="admin-maintenance-cleanup-model-enable-mails-auto-cleanup" v-model:checked="cleanupModel.enableMailsAutoCleanup">
                                 {{ t('autoCleanup') }}
                             </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanMailsDays" :placeholder="t('tip')" />
-                            <n-button @click="cleanup('mails', cleanupModel.cleanMailsDays)">
+                            <n-input-number data-testid="admin-maintenance-cleanup-model-clean-mails-days" v-model:value="cleanupModel.cleanMailsDays" :placeholder="t('tip')" />
+                            <n-button data-testid="admin-maintenance-cleanup" @click="cleanup('mails', cleanupModel.cleanMailsDays)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
                                 </template>
@@ -113,11 +113,11 @@ onMounted(async () => {
                             </n-button>
                         </n-form-item-row>
                         <n-form-item-row :label="t('mailUnknowLabel')">
-                            <n-checkbox v-model:checked="cleanupModel.enableUnknowMailsAutoCleanup">
+                            <n-checkbox data-testid="admin-maintenance-cleanup-model-enable-unknow-mails-auto-cleanup" v-model:checked="cleanupModel.enableUnknowMailsAutoCleanup">
                                 {{ t('autoCleanup') }}
                             </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanUnknowMailsDays" :placeholder="t('tip')" />
-                            <n-button @click="cleanup('mails_unknow', cleanupModel.cleanUnknowMailsDays)">
+                            <n-input-number data-testid="admin-maintenance-cleanup-model-clean-unknow-mails-days" v-model:value="cleanupModel.cleanUnknowMailsDays" :placeholder="t('tip')" />
+                            <n-button data-testid="admin-maintenance-cleanup-2" @click="cleanup('mails_unknow', cleanupModel.cleanUnknowMailsDays)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
                                 </template>
@@ -125,11 +125,11 @@ onMounted(async () => {
                             </n-button>
                         </n-form-item-row>
                         <n-form-item-row :label="t('sendBoxLabel')">
-                            <n-checkbox v-model:checked="cleanupModel.enableSendBoxAutoCleanup">
+                            <n-checkbox data-testid="admin-maintenance-cleanup-model-enable-send-box-auto-cleanup" v-model:checked="cleanupModel.enableSendBoxAutoCleanup">
                                 {{ t('autoCleanup') }}
                             </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanSendBoxDays" :placeholder="t('tip')" />
-                            <n-button @click="cleanup('sendbox', cleanupModel.cleanSendBoxDays)">
+                            <n-input-number data-testid="admin-maintenance-cleanup-model-clean-send-box-days" v-model:value="cleanupModel.cleanSendBoxDays" :placeholder="t('tip')" />
+                            <n-button data-testid="admin-maintenance-cleanup-3" @click="cleanup('sendbox', cleanupModel.cleanSendBoxDays)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
                                 </template>
@@ -137,11 +137,11 @@ onMounted(async () => {
                             </n-button>
                         </n-form-item-row>
                         <n-form-item-row :label="t('addressCreateLabel')">
-                            <n-checkbox v-model:checked="cleanupModel.enableAddressAutoCleanup">
+                            <n-checkbox data-testid="admin-maintenance-cleanup-model-enable-address-auto-cleanup" v-model:checked="cleanupModel.enableAddressAutoCleanup">
                                 {{ t('autoCleanup') }}
                             </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanAddressDays" :placeholder="t('tip')" />
-                            <n-button @click="cleanup('addressCreated', cleanupModel.cleanAddressDays)">
+                            <n-input-number data-testid="admin-maintenance-cleanup-model-clean-address-days" v-model:value="cleanupModel.cleanAddressDays" :placeholder="t('tip')" />
+                            <n-button data-testid="admin-maintenance-cleanup-4" @click="cleanup('addressCreated', cleanupModel.cleanAddressDays)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
                                 </template>
@@ -149,11 +149,11 @@ onMounted(async () => {
                             </n-button>
                         </n-form-item-row>
                         <n-form-item-row :label="t('inactiveAddressLabel')">
-                            <n-checkbox v-model:checked="cleanupModel.enableInactiveAddressAutoCleanup">
+                            <n-checkbox data-testid="admin-maintenance-cleanup-model-enable-inactive-address-auto-cleanup" v-model:checked="cleanupModel.enableInactiveAddressAutoCleanup">
                                 {{ t('autoCleanup') }}
                             </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanInactiveAddressDays" :placeholder="t('tip')" />
-                            <n-button @click="cleanup('inactiveAddress', cleanupModel.cleanInactiveAddressDays)">
+                            <n-input-number data-testid="admin-maintenance-cleanup-model-clean-inactive-address-days" v-model:value="cleanupModel.cleanInactiveAddressDays" :placeholder="t('tip')" />
+                            <n-button data-testid="admin-maintenance-cleanup-5" @click="cleanup('inactiveAddress', cleanupModel.cleanInactiveAddressDays)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
                                 </template>
@@ -161,11 +161,11 @@ onMounted(async () => {
                             </n-button>
                         </n-form-item-row>
                         <n-form-item-row :label="t('unboundAddressLabel')">
-                            <n-checkbox v-model:checked="cleanupModel.enableUnboundAddressAutoCleanup">
+                            <n-checkbox data-testid="admin-maintenance-cleanup-model-enable-unbound-address-auto-cleanup" v-model:checked="cleanupModel.enableUnboundAddressAutoCleanup">
                                 {{ t('autoCleanup') }}
                             </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanUnboundAddressDays" :placeholder="t('tip')" />
-                            <n-button @click="cleanup('unboundAddress', cleanupModel.cleanUnboundAddressDays)">
+                            <n-input-number data-testid="admin-maintenance-cleanup-model-clean-unbound-address-days" v-model:value="cleanupModel.cleanUnboundAddressDays" :placeholder="t('tip')" />
+                            <n-button data-testid="admin-maintenance-cleanup-6" @click="cleanup('unboundAddress', cleanupModel.cleanUnboundAddressDays)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
                                 </template>
@@ -173,11 +173,11 @@ onMounted(async () => {
                             </n-button>
                         </n-form-item-row>
                         <n-form-item-row :label="t('emptyAddressLabel')">
-                            <n-checkbox v-model:checked="cleanupModel.enableEmptyAddressAutoCleanup">
+                            <n-checkbox data-testid="admin-maintenance-cleanup-model-enable-empty-address-auto-cleanup" v-model:checked="cleanupModel.enableEmptyAddressAutoCleanup">
                                 {{ t('autoCleanup') }}
                             </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanEmptyAddressDays" :placeholder="t('tip')" />
-                            <n-button @click="cleanup('emptyAddress', cleanupModel.cleanEmptyAddressDays)">
+                            <n-input-number data-testid="admin-maintenance-cleanup-model-clean-empty-address-days" v-model:value="cleanupModel.cleanEmptyAddressDays" :placeholder="t('tip')" />
+                            <n-button data-testid="admin-maintenance-cleanup-7" @click="cleanup('emptyAddress', cleanupModel.cleanEmptyAddressDays)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
                                 </template>
@@ -185,7 +185,7 @@ onMounted(async () => {
                             </n-button>
                         </n-form-item-row>
                         <n-form-item-row v-if="openSettings.enableAddressExpiry" :label="t('expiredAddressLabel')">
-                            <n-button @click="cleanup('expiredAddress', 0)">
+                            <n-button data-testid="admin-maintenance-cleanup-8" @click="cleanup('expiredAddress', 0)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
                                 </template>
@@ -202,18 +202,18 @@ onMounted(async () => {
                         <n-card v-for="(item, index) in cleanupModel.customSqlCleanupList" :key="item.id" size="small">
                             <n-space vertical>
                                 <n-space align="center">
-                                    <n-checkbox v-model:checked="item.enabled">
+                                    <n-checkbox data-testid="admin-maintenance-item-enabled" v-model:checked="item.enabled">
                                         {{ t('autoCleanup') }}
                                     </n-checkbox>
-                                    <n-input v-model:value="item.name" :placeholder="t('sqlNamePlaceholder')" style="width: 200px;" />
-                                    <n-button @click="removeCustomSql(index)" type="error" quaternary>
+                                    <n-input data-testid="admin-maintenance-item-name" v-model:value="item.name" :placeholder="t('sqlNamePlaceholder')" style="width: 200px;" />
+                                    <n-button data-testid="admin-maintenance-remove-custom-sql" @click="removeCustomSql(index)" type="error" quaternary>
                                         <template #icon>
                                             <n-icon :component="DeleteFilled" />
                                         </template>
                                         {{ t('deleteCustomSql') }}
                                     </n-button>
                                 </n-space>
-                                <n-input
+                                <n-input data-testid="admin-maintenance-item-sql"
                                     v-model:value="item.sql"
                                     type="textarea"
                                     :placeholder="t('sqlPlaceholder')"
@@ -222,7 +222,7 @@ onMounted(async () => {
                                 />
                             </n-space>
                         </n-card>
-                        <n-button @click="addCustomSql">
+                        <n-button data-testid="admin-maintenance-add-custom-sql" @click="addCustomSql">
                             <template #icon>
                                 <n-icon :component="AddFilled" />
                             </template>

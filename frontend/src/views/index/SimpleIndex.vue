@@ -169,7 +169,7 @@ onBeforeUnmount(() => {
                     <AddressSelect :showCopy="false" size="small" />
                 </div>
                 <n-flex justify="center">
-                    <n-button @click="refreshMails" :loading="loading" type="primary" tertiary size="small">
+                    <n-button data-testid="index-simple-index-refresh-mails" @click="refreshMails" :loading="loading" type="primary" tertiary size="small">
                         <template #icon>
                             <n-icon>
                                 <RefreshFilled />
@@ -177,7 +177,7 @@ onBeforeUnmount(() => {
                         </template>
                         {{ t('refreshMails') }}
                     </n-button>
-                    <n-button @click="copyAddress" tertiary size="small">
+                    <n-button data-testid="index-simple-index-copy-address" @click="copyAddress" tertiary size="small">
                         <template #icon>
                             <n-icon>
                                 <ContentCopyFilled />
@@ -185,7 +185,7 @@ onBeforeUnmount(() => {
                         </template>
                         {{ t('copyAddress') }}
                     </n-button>
-                    <n-button @click="useSimpleIndex = false" tertiary size="small">
+                    <n-button data-testid="index-simple-index-use-simple-index" @click="useSimpleIndex = false" tertiary size="small">
                         <template #icon>
                             <n-icon>
                                 <ExitToAppFilled />
@@ -193,7 +193,7 @@ onBeforeUnmount(() => {
                         </template>
                         {{ t('exitSimpleIndex') }}
                     </n-button>
-                    <n-button @click="openAccountSettings" tertiary size="small">
+                    <n-button data-testid="index-simple-index-open-account-settings" @click="openAccountSettings" tertiary size="small">
                         <template #icon>
                             <n-icon>
                                 <SettingsFilled />
@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
 
                 <div v-if="totalCount > 1">
                     <n-flex justify="space-between">
-                        <n-button @click="prevPage" :disabled="!canGoPrev" text size="small">
+                        <n-button data-testid="index-simple-index-prev-page" @click="prevPage" :disabled="!canGoPrev" text size="small">
                             <template #icon>
                                 <n-icon>
                                     <ArrowBackIosNewFilled />
@@ -230,7 +230,7 @@ onBeforeUnmount(() => {
                         <n-text size="small">
                             {{ t('mailCount', { current: currentPageDisplay, total: totalCount }) }}
                         </n-text>
-                        <n-button @click="nextPage" :disabled="!canGoNext" text size="small" icon-placement="right">
+                        <n-button data-testid="index-simple-index-next-page" @click="nextPage" :disabled="!canGoNext" text size="small" icon-placement="right">
                             <template #icon>
                                 <n-icon>
                                     <ArrowForwardIosFilled />
@@ -285,7 +285,7 @@ onBeforeUnmount(() => {
     height: 7px;
     margin-right: 8px;
     border-radius: 50%;
-    background: #2080f0;
+    background: var(--ink);
     content: '';
     vertical-align: middle;
 }

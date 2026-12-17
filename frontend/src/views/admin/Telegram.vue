@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MailSelect from '@/design/MailSelect.vue'
 import { onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 
@@ -87,46 +88,46 @@ onMounted(async () => {
     <div class="center">
         <n-card :bordered="false" embedded style="max-width: 800px; overflow: auto;">
             <n-flex justify="end">
-                <n-button @click="fetchStatus" secondary>
+                <n-button data-testid="admin-telegram-fetch-status" @click="fetchStatus" secondary>
                     {{ t('status') }}
                 </n-button>
-                <n-button @click="init" type="primary">
+                <n-button data-testid="admin-telegram-init" class="mail-primary" @click="init" type="primary">
                     {{ t('init') }}
                 </n-button>
-                <n-button @click="saveSettings" type="primary">
+                <n-button data-testid="admin-telegram-save-settings" class="mail-primary" @click="saveSettings" type="primary">
                     {{ t('save') }}
                 </n-button>
             </n-flex>
             <n-card :bordered="false" embedded>
                 <n-form-item-row :label="t('enableTelegramAllowList')">
                     <n-input-group>
-                        <n-checkbox v-model:checked="settings.enableAllowList" style="width: 20%;">
+                        <n-checkbox data-testid="admin-telegram-settings-enable-allow-list" v-model:checked="settings.enableAllowList" style="width: 20%;">
                             {{ t('enable') }}
                         </n-checkbox>
-                        <n-select v-model:value="settings.allowList" filterable multiple tag style="width: 80%;"
+                        <MailSelect data-testid="admin-telegram-settings-allow-list" v-model:value="settings.allowList" filterable multiple tag style="width: 80%;"
                             :placeholder="t('telegramAllowList')">
                             <template #empty>
                                 <n-text depth="3">
                                     {{ t('manualInputPrompt') }}
                                 </n-text>
                             </template>
-                        </n-select>
+                        </MailSelect>
                     </n-input-group>
                 </n-form-item-row>
                 <br />
                 <n-form-item-row :label="t('enableGlobalMailPush')">
                     <n-input-group>
-                        <n-checkbox v-model:checked="settings.enableGlobalMailPush" style="width: 20%;">
+                        <n-checkbox data-testid="admin-telegram-settings-enable-global-mail-push" v-model:checked="settings.enableGlobalMailPush" style="width: 20%;">
                             {{ t('enable') }}
                         </n-checkbox>
-                        <n-select v-model:value="settings.globalMailPushList" filterable multiple tag
+                        <MailSelect data-testid="admin-telegram-settings-global-mail-push-list" v-model:value="settings.globalMailPushList" filterable multiple tag
                             style="width: 80%;" :placeholder="t('globalMailPushList')">
                             <template #empty>
                                 <n-text depth="3">
                                     {{ t('manualInputPrompt') }}
                                 </n-text>
                             </template>
-                        </n-select>
+                        </MailSelect>
                     </n-input-group>
                     <template #feedback>
                         <n-text depth="3">
@@ -136,7 +137,7 @@ onMounted(async () => {
                 </n-form-item-row>
                 <br />
                 <n-form-item-row :label="t('miniAppUrl')">
-                    <n-input v-model:value="settings.miniAppUrl"></n-input>
+                    <n-input data-testid="admin-telegram-settings-mini-app-url" v-model:value="settings.miniAppUrl"></n-input>
                 </n-form-item-row>
             </n-card>
             <pre v-if="status.fetched">{{ JSON.stringify(status, null, 2) }}</pre>

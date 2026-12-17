@@ -89,10 +89,10 @@ const clearBatch = () => {
     <div>
         <BatchExportModal v-model:show="showExportModal" :rows="batchRows" />
         <n-form-item-row :label="t('batchCount')" :feedback="t('randomNameTip')">
-            <n-input-number v-model:value="batchCount" :disabled="busy || disabled" :show-button="false"
+            <n-input-number data-testid="admin-batch-create-batch-count" v-model:value="batchCount" :disabled="busy || disabled" :show-button="false"
                 :input-props="{ 'aria-label': t('batchCount') }" style="width: 100%;" />
         </n-form-item-row>
-        <n-button @click="createBatch" type="primary" block :loading="busy"
+        <n-button data-testid="admin-batch-create-create-batch" class="mail-primary" @click="createBatch" type="primary" block :loading="busy"
             :disabled="busy || disabled || !validBatchCount">
             {{ t('createBatch') }}
         </n-button>
@@ -101,8 +101,8 @@ const clearBatch = () => {
             {{ t('batchStopped') }} {{ batchError }}
         </n-alert>
         <n-space>
-            <n-button @click="showExportModal = true" :disabled="busy || !batchRows.length">{{ t('exportCsv') }}</n-button>
-            <n-button @click="clearBatch" :disabled="busy || !batchRows.length">{{ t('clearResults') }}</n-button>
+            <n-button data-testid="admin-batch-create-show-export-modal" @click="showExportModal = true" :disabled="busy || !batchRows.length">{{ t('exportCsv') }}</n-button>
+            <n-button data-testid="admin-batch-create-clear-batch" @click="clearBatch" :disabled="busy || !batchRows.length">{{ t('clearResults') }}</n-button>
         </n-space>
         <p>{{ t('batchTotal', { count: batchRows.length }) }}</p>
         <p>{{ t('batchSecurity') }}</p>

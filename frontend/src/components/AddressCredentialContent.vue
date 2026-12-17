@@ -118,7 +118,7 @@ const copyText = async (text) => {
           <span class="credential-label">{{ t('currentAddress') }}</span>
           <div class="credential-copy-row">
             <code data-testid="address-credential-address" class="credential-code">{{ address }}</code>
-            <n-button size="tiny" tertiary type="primary" @click="copyText(address)">
+            <n-button data-testid="address-credential-content-copy-text" size="tiny" tertiary type="primary" @click="copyText(address)">
               {{ t('copySection') }}
             </n-button>
           </div>
@@ -127,7 +127,7 @@ const copyText = async (text) => {
           <span class="credential-label">{{ t(expiresAt ? 'sessionToken' : 'addressCredentialLabel') }}</span>
           <div class="credential-copy-row">
             <code data-testid="address-credential-jwt" class="credential-code">{{ jwt }}</code>
-            <n-button size="tiny" tertiary type="primary" @click="copyText(jwt)">
+            <n-button data-testid="address-credential-content-copy-text-2" size="tiny" tertiary type="primary" @click="copyText(jwt)">
               {{ t('copySection') }}
             </n-button>
           </div>
@@ -149,7 +149,7 @@ const copyText = async (text) => {
     <n-collapse v-if="showToken" accordion class="credential-collapse">
       <n-collapse-item v-if="showAgent" name="agent" :title="t('agentAccess')">
         <template #header-extra>
-          <n-button size="tiny" tertiary type="primary" @click.stop="copyText(agentText)">
+          <n-button data-testid="address-credential-content-copy-text-3" size="tiny" tertiary type="primary" @click.stop="copyText(agentText)">
             {{ t('copySection') }}
           </n-button>
         </template>
@@ -162,7 +162,7 @@ const copyText = async (text) => {
           <div class="credential-field">
             <span class="credential-label">{{ t('agentSkill') }}</span>
             <code class="credential-code">
-              <a :href="agentSkillUrl" target="_blank" rel="noopener noreferrer">{{ agentSkillUrl }}</a>
+              <a data-testid="address-credential-content-agent-skill-url" :href="agentSkillUrl" target="_blank" rel="noopener noreferrer">{{ agentSkillUrl }}</a>
             </code>
           </div>
           <div class="credential-field">
@@ -170,7 +170,7 @@ const copyText = async (text) => {
             <pre class="credential-code credential-code-block">{{ agentConfigJson }}</pre>
           </div>
           <div class="credential-actions">
-            <n-button tag="a" :href="agentDocUrl" target="_blank" rel="noopener noreferrer" text type="primary">
+            <n-button data-testid="address-credential-content-agent-doc-url" tag="a" :href="agentDocUrl" target="_blank" rel="noopener noreferrer" text type="primary">
               {{ t('docs') }}
             </n-button>
           </div>
@@ -179,7 +179,7 @@ const copyText = async (text) => {
 
       <n-collapse-item v-if="showSmtpImap" name="smtp-imap" :title="t('smtpImapAccess')">
         <template #header-extra>
-          <n-button size="tiny" tertiary type="primary" @click.stop="copyText(smtpImapText)">
+          <n-button data-testid="address-credential-content-copy-text-4" size="tiny" tertiary type="primary" @click.stop="copyText(smtpImapText)">
             {{ t('copySection') }}
           </n-button>
         </template>
@@ -216,7 +216,7 @@ const copyText = async (text) => {
             <code class="credential-code">{{ jwt }}</code>
           </div>
           <div class="credential-actions">
-            <n-button tag="a" :href="smtpImapDocUrl" target="_blank" rel="noopener noreferrer" text type="primary">
+            <n-button data-testid="address-credential-content-smtp-imap-doc-url" tag="a" :href="smtpImapDocUrl" target="_blank" rel="noopener noreferrer" text type="primary">
               {{ t('docs') }}
             </n-button>
           </div>
@@ -225,7 +225,7 @@ const copyText = async (text) => {
 
       <n-collapse-item name="share-link" :title="t('autoLoginLink')">
         <template #header-extra>
-          <n-button size="tiny" tertiary type="primary" @click.stop="copyText(autoLoginUrl)">
+          <n-button data-testid="address-credential-content-copy-text-5" size="tiny" tertiary type="primary" @click.stop="copyText(autoLoginUrl)">
             {{ t('copySection') }}
           </n-button>
         </template>

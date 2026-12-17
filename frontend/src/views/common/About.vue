@@ -11,19 +11,19 @@ const safeAnnouncement = computed(() => sanitizeHtml(announcement.value))
     <div class="center">
         <n-card :bordered="false" embedded>
             <div v-html="safeAnnouncement"></div>
-            <n-button tag="a" target="_blank" href="https://github.com/dreamhunter2333/cloudflare_temp_email">
+            <n-button data-testid="common-about-n-button" tag="a" target="_blank" href="https://github.com/dreamhunter2333/cloudflare_temp_email">
                 <template #icon>
                     <n-icon :component="GithubAlt" />
                 </template>
                 Github
             </n-button>
-            <n-button tag="a" target="_blank" href="https://discord.gg/dQEwTWhA6Q">
+            <n-button data-testid="common-about-n-button-2" tag="a" target="_blank" href="https://discord.gg/dQEwTWhA6Q">
                 <template #icon>
                     <n-icon :component="Discord" />
                 </template>
                 Discord
             </n-button>
-            <n-button tag="a" target="_blank" href="https://t.me/cloudflare_temp_email">
+            <n-button data-testid="common-about-n-button-3" tag="a" target="_blank" href="https://t.me/cloudflare_temp_email">
                 <template #icon>
                     <n-icon :component="Telegram" />
                 </template>

@@ -82,7 +82,7 @@ const passkeyColumns = [
             return h('div', [
                 [
                     h(NButton,
-                        {
+                        {'data-testid': 'user-settings-row-button-1',
                             tertiary: true,
                             type: "primary",
                             onClick: () => {
@@ -108,7 +108,7 @@ const passkeyColumns = [
                         },
                         {
                             trigger: () => h(NButton,
-                                {
+                                {'data-testid': 'user-settings-row-button-2',
                                     tertiary: true,
                                     type: "error",
                                 },
@@ -158,10 +158,10 @@ const renamePasskey = async () => {
 <template>
     <div class="center" v-if="userSettings.user_email">
         <n-card :bordered="false" embedded>
-            <n-button @click="showPasskeyList = true; fetchPasskeyList();" secondary block strong>
+            <n-button data-testid="user-user-settings-show-passkey-list" @click="showPasskeyList = true; fetchPasskeyList();" secondary block strong>
                 {{ t('showPasskeyList') }}
             </n-button>
-            <n-button @click="showCreatePasskey = true" type="primary" secondary block strong>
+            <n-button data-testid="user-user-settings-show-create-passkey" class="mail-primary" @click="showCreatePasskey = true" type="primary" secondary block strong>
                 {{ t('createPasskey') }}
             </n-button>
             <n-alert :show-icon="false" :bordered="false">
@@ -169,22 +169,22 @@ const renamePasskey = async () => {
                     {{ t('passordTip') }}
                 </span>
             </n-alert>
-            <n-button @click="showLogout = true" secondary block strong>
+            <n-button data-testid="user-user-settings-show-logout" @click="showLogout = true" secondary block strong>
                 {{ t('logout') }}
             </n-button>
         </n-card>
         <n-modal v-model:show="showCreatePasskey" preset="dialog" :title="t('createPasskey')">
-            <n-input v-model:value="passkeyName" :placeholder="t('passkeyNamePlaceholder')" />
+            <n-input data-testid="user-user-settings-passkey-name" v-model:value="passkeyName" :placeholder="t('passkeyNamePlaceholder')" />
             <template #action>
-                <n-button :loading="loading" @click="createPasskey" size="small" tertiary type="primary">
+                <n-button data-testid="user-user-settings-create-passkey" :loading="loading" @click="createPasskey" size="small" tertiary type="primary">
                     {{ t('createPasskey') }}
                 </n-button>
             </template>
         </n-modal>
         <n-modal v-model:show="showRenamePasskey" preset="dialog" :title="t('renamePasskey')">
-            <n-input v-model:value="currentPasskeyName" :placeholder="t('renamePasskeyNamePlaceholder')" />
+            <n-input data-testid="user-user-settings-current-passkey-name" v-model:value="currentPasskeyName" :placeholder="t('renamePasskeyNamePlaceholder')" />
             <template #action>
-                <n-button :loading="loading" @click="renamePasskey" size="small" tertiary type="primary">
+                <n-button data-testid="user-user-settings-rename-passkey" :loading="loading" @click="renamePasskey" size="small" tertiary type="primary">
                     {{ t('renamePasskey') }}
                 </n-button>
             </template>
@@ -195,7 +195,7 @@ const renamePasskey = async () => {
         <n-modal v-model:show="showLogout" preset="dialog" :title="t('logout')">
             <p>{{ t('logoutConfirm') }}</p>
             <template #action>
-                <n-button :loading="loading" @click="logout" size="small" tertiary type="warning">
+                <n-button data-testid="user-user-settings-logout" :loading="loading" @click="logout" size="small" tertiary type="warning">
                     {{ t('logout') }}
                 </n-button>
             </template>

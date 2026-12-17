@@ -184,27 +184,27 @@ onMounted(async () => {
             <n-tab-pane name="signin" :tab="t('login')">
                 <n-form>
                     <n-form-item-row :label="t('email')" required>
-                        <n-input v-model:value="user.email" />
+                        <n-input data-testid="user-user-login-user-email" v-model:value="user.email" :input-props="{ autocomplete: 'username' }" />
                     </n-form-item-row>
                     <n-form-item-row :label="t('password')" required>
-                        <n-input v-model:value="user.password" type="password" show-password-on="click"
+                        <n-input data-testid="user-user-login-user-password" v-model:value="user.password" :input-props="{ autocomplete: tabValue === 'signin' ? 'current-password' : 'new-password' }" type="password" show-password-on="click"
                             @keyup.enter="emailLogin" />
                     </n-form-item-row>
                     <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableGlobalTurnstileCheck" v-model:value="loginCfToken" />
-                    <n-button @click="emailLogin" type="primary" block secondary strong>
+                    <n-button class="mail-primary" data-testid="user-login" @click="emailLogin" type="primary" block secondary strong>
                         {{ t('login') }}
                     </n-button>
-                    <n-button @click="showModal = true" type="info" quaternary size="tiny">
+                    <n-button data-testid="user-user-login-show-modal" @click="showModal = true" type="info" quaternary size="tiny">
                         {{ t('forgotPassword') }}
                     </n-button>
                     <n-divider />
-                    <n-button @click="passkeyLogin" type="primary" block secondary strong>
+                    <n-button data-testid="passkey-login" @click="passkeyLogin" text block>
                         <template #icon>
                             <n-icon :component="KeyFilled" />
                         </template>
                         {{ t('loginWithPasskey') }}
                     </n-button>
-                    <n-button @click="oauth2Login(item.clientID)" v-for="item in userOpenSettings.oauth2ClientIDs"
+                    <n-button data-testid="user-user-login-oauth2login" @click="oauth2Login(item.clientID)" v-for="item in userOpenSettings.oauth2ClientIDs"
                         :key="item.clientID" block secondary strong>
                         <template #icon v-if="item.icon">
                             <span class="oauth2-icon" v-html="item.icon"></span>
@@ -216,17 +216,17 @@ onMounted(async () => {
             <n-tab-pane v-if="userOpenSettings.enable" name="signup" :tab="t('register')">
                 <n-form>
                     <n-form-item-row :label="t('email')" required>
-                        <n-input v-model:value="user.email" />
+                        <n-input data-testid="user-user-login-user-email-2" v-model:value="user.email" :input-props="{ autocomplete: 'username' }" />
                     </n-form-item-row>
                     <n-form-item-row :label="t('password')" required>
-                        <n-input v-model:value="user.password" type="password" show-password-on="click"
+                        <n-input data-testid="user-user-login-user-password-2" v-model:value="user.password" :input-props="{ autocomplete: tabValue === 'signin' ? 'current-password' : 'new-password' }" type="password" show-password-on="click"
                             @keyup.enter="emailSignup" />
                     </n-form-item-row>
                     <Turnstile ref="signupTurnstileRef" v-if="userOpenSettings.enableMailVerify" v-model:value="signupCfToken" />
                     <n-form-item-row v-if="userOpenSettings.enableMailVerify" :label="t('verifyCode')" required>
                         <n-input-group>
-                            <n-input v-model:value="user.code" />
-                            <n-button @click="sendVerificationCode" style="margin-bottom: 0" type="primary" ghost
+                            <n-input data-testid="user-user-login-user-code" v-model:value="user.code" />
+                            <n-button data-testid="user-user-login-send-verification-code" @click="sendVerificationCode" style="margin-bottom: 0" type="primary" ghost
                                 :disabled="verifyCodeTimeout > 0">
                                 {{ verifyCodeTimeout > 0 ? t('waitforVerifyCode', { timeout: verifyCodeTimeout })
                                     : t('sendVerificationCode') }}
@@ -235,7 +235,7 @@ onMounted(async () => {
                     </n-form-item-row>
                     <Turnstile ref="signupTurnstileRef" v-if="!userOpenSettings.enableMailVerify" v-model:value="signupCfToken" />
                 </n-form>
-                <n-button @click="emailSignup" type="primary" block secondary strong>
+                <n-button data-testid="user-user-login-email-signup" class="mail-primary" @click="emailSignup" type="primary" block secondary strong>
                     {{ t('register') }}
                 </n-button>
             </n-tab-pane>
@@ -243,24 +243,24 @@ onMounted(async () => {
         <n-modal v-model:show="showModal" style="max-width: 600px;" preset="card" :title="t('forgotPassword')">
             <n-form v-if="userOpenSettings.enable && userOpenSettings.enableMailVerify">
                 <n-form-item-row :label="t('email')" required>
-                    <n-input v-model:value="user.email" />
+                    <n-input data-testid="user-user-login-user-email-3" v-model:value="user.email" :input-props="{ autocomplete: 'username' }" />
                 </n-form-item-row>
                 <n-form-item-row :label="t('password')" required>
-                    <n-input v-model:value="user.password" type="password" show-password-on="click"
+                    <n-input data-testid="user-user-login-user-password-3" v-model:value="user.password" :input-props="{ autocomplete: tabValue === 'signin' ? 'current-password' : 'new-password' }" type="password" show-password-on="click"
                         @keyup.enter="emailSignup" />
                 </n-form-item-row>
                 <Turnstile ref="resetTurnstileRef" v-model:value="resetCfToken" />
                 <n-form-item-row :label="t('verifyCode')" required>
                     <n-input-group>
-                        <n-input v-model:value="user.code" />
-                        <n-button @click="sendVerificationCode" style="margin-bottom: 0" type="primary" ghost
+                        <n-input data-testid="user-user-login-user-code-2" v-model:value="user.code" />
+                        <n-button data-testid="user-user-login-send-verification-code-2" @click="sendVerificationCode" style="margin-bottom: 0" type="primary" ghost
                             :disabled="verifyCodeTimeout > 0">
                             {{ verifyCodeTimeout > 0 ? t('waitforVerifyCode', { timeout: verifyCodeTimeout })
                                 : t('sendVerificationCode') }}
                         </n-button>
                     </n-input-group>
                 </n-form-item-row>
-                <n-button @click="emailSignup" type="primary" block secondary strong>
+                <n-button data-testid="user-user-login-email-signup-2" class="mail-primary" @click="emailSignup" type="primary" block secondary strong>
                     {{ t('resetPassword') }}
                 </n-button>
             </n-form>

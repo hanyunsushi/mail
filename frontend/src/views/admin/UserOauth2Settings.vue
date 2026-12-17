@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MailSelect from '@/design/MailSelect.vue'
 import { onMounted, ref } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
@@ -125,19 +126,19 @@ onMounted(async () => {
         <n-modal v-model:show="showAddOauth2" preset="dialog" :title="t('addOauth2')">
             <n-form>
                 <n-form-item-row :label="t('name')" required>
-                    <n-input v-model:value="newOauth2Name" />
+                    <n-input data-testid="admin-user-oauth2settings-new-oauth2name" v-model:value="newOauth2Name" />
                 </n-form-item-row>
                 <n-form-item-row :label="t('oauth2Type')" required>
                     <n-radio-group v-model:value="newOauth2Type">
-                        <n-radio-button value="github" label="Github" />
-                        <n-radio-button value="linuxdo" label="Linux Do" />
-                        <n-radio-button value="authentik" label="Authentik" />
-                        <n-radio-button value="custom" label="Custom" />
+                        <n-radio-button data-testid="admin-user-oauth2settings-n-radio-button" value="github" label="Github" />
+                        <n-radio-button data-testid="admin-user-oauth2settings-n-radio-button-2" value="linuxdo" label="Linux Do" />
+                        <n-radio-button data-testid="admin-user-oauth2settings-n-radio-button-3" value="authentik" label="Authentik" />
+                        <n-radio-button data-testid="admin-user-oauth2settings-n-radio-button-4" value="custom" label="Custom" />
                     </n-radio-group>
                 </n-form-item-row>
             </n-form>
             <template #action>
-                <n-button :loading="loading" @click="addNewOauth2" size="small" tertiary type="primary">
+                <n-button data-testid="admin-user-oauth2settings-add-new-oauth2" :loading="loading" @click="addNewOauth2" size="small" tertiary type="primary">
                     {{ t('addOauth2') }}
                 </n-button>
             </template>
@@ -147,10 +148,10 @@ onMounted(async () => {
                 {{ t("tip") }}
             </n-alert>
             <n-flex justify="end">
-                <n-button @click="showAddOauth2 = true" secondary :loading="loading">
+                <n-button data-testid="admin-user-oauth2settings-show-add-oauth2" @click="showAddOauth2 = true" secondary :loading="loading">
                     {{ t('addOauth2') }}
                 </n-button>
-                <n-button @click="save" type="primary" :loading="loading">
+                <n-button data-testid="admin-user-oauth2settings-save" class="mail-primary" @click="save" type="primary" :loading="loading">
                     {{ t('save') }}
                 </n-button>
             </n-flex>
@@ -160,7 +161,7 @@ onMounted(async () => {
                     <template #header-extra>
                         <n-popconfirm @positive-click="userOauth2Settings.splice(index, 1)">
                             <template #trigger>
-                                <n-button tertiary type="error">
+                                <n-button data-testid="admin-user-oauth2settings-n-button" tertiary type="error">
                                     {{ t('delete') }}
                                 </n-button>
                             </template>
@@ -169,45 +170,45 @@ onMounted(async () => {
                     </template>
                     <n-form :model="item">
                         <n-form-item-row :label="t('name')" required>
-                            <n-input v-model:value="item.name" />
+                            <n-input data-testid="admin-user-oauth2settings-item-name" v-model:value="item.name" />
                         </n-form-item-row>
                         <n-form-item-row :label="t('icon')">
-                            <n-input v-model:value="item.icon" type="textarea"
+                            <n-input data-testid="admin-user-oauth2settings-item-icon" v-model:value="item.icon" type="textarea"
                                 :autosize="{ minRows: 2, maxRows: 5 }" style="width: 100%;" />
                         </n-form-item-row>
                         <n-form-item-row v-if="item.icon" :label="t('iconPreview')">
                             <span class="oauth2-icon-preview" v-html="item.icon"></span>
                         </n-form-item-row>
                         <n-form-item-row label="Client ID" required>
-                            <n-input v-model:value="item.clientID" />
+                            <n-input data-testid="admin-user-oauth2settings-item-client-id" v-model:value="item.clientID" />
                         </n-form-item-row>
                         <n-form-item-row label="Client Secret" required>
-                            <n-input v-model:value="item.clientSecret" />
+                            <n-input data-testid="admin-user-oauth2settings-item-client-secret" v-model:value="item.clientSecret" />
                         </n-form-item-row>
                         <n-form-item-row label="Authorization URL" required>
-                            <n-input v-model:value="item.authorizationURL" />
+                            <n-input data-testid="admin-user-oauth2settings-item-authorization-url" v-model:value="item.authorizationURL" />
                         </n-form-item-row>
                         <n-form-item-row label="Access Token URL" required>
-                            <n-input v-model:value="item.accessTokenURL" />
+                            <n-input data-testid="admin-user-oauth2settings-item-access-token-url" v-model:value="item.accessTokenURL" />
                         </n-form-item-row>
                         <n-form-item-row label="Access Token Params Format" required>
-                            <n-select v-model:value="item.accessTokenFormat" :options="accessTokenFormatOptions" />
+                            <MailSelect data-testid="admin-user-oauth2settings-item-access-token-format" v-model:value="item.accessTokenFormat" :options="accessTokenFormatOptions" />
                         </n-form-item-row>
                         <n-form-item-row label="User Info URL" required>
-                            <n-input v-model:value="item.userInfoURL" />
+                            <n-input data-testid="admin-user-oauth2settings-item-user-info-url" v-model:value="item.userInfoURL" />
                         </n-form-item-row>
                         <n-form-item-row label="User Email Key (Support JSONPATH like $[0].email)" required>
-                            <n-input v-model:value="item.userEmailKey" />
+                            <n-input data-testid="admin-user-oauth2settings-item-user-email-key" v-model:value="item.userEmailKey" />
                         </n-form-item-row>
                         <n-form-item-row :label="t('enableEmailFormat')">
-                            <n-checkbox v-model:checked="item.enableEmailFormat">
+                            <n-checkbox data-testid="admin-user-oauth2settings-item-enable-email-format" v-model:checked="item.enableEmailFormat">
                                 {{ t('enable') }}
                             </n-checkbox>
                         </n-form-item-row>
                         <n-form-item-row v-if="item.enableEmailFormat" :label="t('userEmailFormat')">
                             <n-tooltip trigger="hover">
                                 <template #trigger>
-                                    <n-input v-model:value="item.userEmailFormat" :placeholder="'^(.+)@old\\.com$'" />
+                                    <n-input data-testid="admin-user-oauth2settings-item-user-email-format" v-model:value="item.userEmailFormat" :placeholder="'^(.+)@old\\.com$'" />
                                 </template>
                                 {{ t('userEmailFormatTip') }}
                             </n-tooltip>
@@ -215,23 +216,23 @@ onMounted(async () => {
                         <n-form-item-row v-if="item.enableEmailFormat" :label="t('userEmailReplace')">
                             <n-tooltip trigger="hover">
                                 <template #trigger>
-                                    <n-input v-model:value="item.userEmailReplace" placeholder="$1@new.com" />
+                                    <n-input data-testid="admin-user-oauth2settings-item-user-email-replace" v-model:value="item.userEmailReplace" placeholder="$1@new.com" />
                                 </template>
                                 {{ t('userEmailFormatTip') }}
                             </n-tooltip>
                         </n-form-item-row>
                         <n-form-item-row label="Redirect URL" required>
-                            <n-input v-model:value="item.redirectURL" />
+                            <n-input data-testid="admin-user-oauth2settings-item-redirect-url" v-model:value="item.redirectURL" />
                         </n-form-item-row>
                         <n-form-item-row label="Scope" required>
-                            <n-input v-model:value="item.scope" />
+                            <n-input data-testid="admin-user-oauth2settings-item-scope" v-model:value="item.scope" />
                         </n-form-item-row>
                         <n-form-item-row :label="t('enableMailAllowList')">
                             <n-input-group>
-                                <n-checkbox v-model:checked="item.enableMailAllowList" style="width: 20%;">
+                                <n-checkbox data-testid="admin-user-oauth2settings-item-enable-mail-allow-list" v-model:checked="item.enableMailAllowList" style="width: 20%;">
                                     {{ t('enable') }}
                                 </n-checkbox>
-                                <n-select v-model:value="item.mailAllowList" v-if="item.enableMailAllowList" filterable
+                                <MailSelect data-testid="admin-user-oauth2settings-item-mail-allow-list" v-model:value="item.mailAllowList" v-if="item.enableMailAllowList" filterable
                                     multiple tag style="width: 80%;" :options="mailAllowOptions"
                                     :placeholder="t('mailAllowList')">
                                     <template #empty>
@@ -239,7 +240,7 @@ onMounted(async () => {
                                             {{ t('manualInputPrompt') }}
                                         </n-text>
                                     </template>
-                                </n-select>
+                                </MailSelect>
                             </n-input-group>
                         </n-form-item-row>
                     </n-form>

@@ -1,4 +1,5 @@
 <script setup>
+import MailSelect from '@/design/MailSelect.vue'
 import '@wangeditor/editor/dist/css/style.css'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
@@ -213,7 +214,7 @@ onMounted(async () => {
                 <n-grid cols="1 m:2" responsive="screen" :x-gap="16">
                     <n-grid-item>
                         <n-form-item :label="t('senderAddress')" :label-props="{ for: 'send-mail-sender-address' }">
-                            <n-select class="address-picker-select" :value="addressId"
+                            <MailSelect data-testid="user-send-mail-emit" class="address-picker-select" :value="addressId"
                                 :options="addressOptions" :loading="addressLoading" filterable
                                 @scroll="emit('addressScroll', $event)"
                                 @update:value="emit('update:addressId', $event)" />
@@ -221,7 +222,7 @@ onMounted(async () => {
                     </n-grid-item>
                     <n-grid-item>
                         <n-form-item :label="t('senderName')" :label-props="{ for: 'send-mail-sender-name' }">
-                            <n-input v-model:value="sendMailModel.fromName"
+                            <n-input data-testid="user-send-mail-send-mail-model-from-name" v-model:value="sendMailModel.fromName"
                                 :input-props="{ id: 'send-mail-sender-name' }" />
                         </n-form-item>
                     </n-grid-item>
@@ -233,7 +234,7 @@ onMounted(async () => {
                             <h3>{{ t('balanceUnavailable') }}</h3>
                             <p>{{ t('requestAccessTip', { address: settings.address }) }}</p>
                         </div>
-                        <n-button type="primary" @click="requestAccess">{{ t('requestAccess') }}</n-button>
+                        <n-button data-testid="user-send-mail-request-access" class="mail-primary" type="primary" @click="requestAccess">{{ t('requestAccess') }}</n-button>
                     </div>
                     <div class="admin-contact"><AdminContact /></div>
                 </div>
@@ -243,20 +244,20 @@ onMounted(async () => {
                         <n-grid-item>
                             <n-form-item :label="t('recipientAddress')" required
                                 :label-props="{ for: 'send-mail-recipient-address' }">
-                                <n-input v-model:value="sendMailModel.toMail"
+                                <n-input data-testid="user-send-mail-send-mail-model-to-mail" v-model:value="sendMailModel.toMail"
                                     :input-props="{ id: 'send-mail-recipient-address' }" />
                             </n-form-item>
                         </n-grid-item>
                         <n-grid-item>
                             <n-form-item :label="t('recipientName')" :label-props="{ for: 'send-mail-recipient-name' }">
-                                <n-input v-model:value="sendMailModel.toName"
+                                <n-input data-testid="user-send-mail-send-mail-model-to-name" v-model:value="sendMailModel.toName"
                                     :input-props="{ id: 'send-mail-recipient-name' }" />
                             </n-form-item>
                         </n-grid-item>
                     </n-grid>
 
                     <n-form-item :label="t('subject')" required :label-props="{ for: 'send-mail-subject' }">
-                        <n-input v-model:value="sendMailModel.subject"
+                        <n-input data-testid="user-send-mail-send-mail-model-subject" v-model:value="sendMailModel.subject"
                             :input-props="{ id: 'send-mail-subject' }" />
                     </n-form-item>
 
@@ -267,10 +268,10 @@ onMounted(async () => {
                             <div class="editor-controls">
                                 <n-radio-group class="format-options" v-model:value="sendMailModel.contentType"
                                     size="small" aria-labelledby="send-mail-content-label">
-                                    <n-radio-button v-for="option in contentTypes" :key="option.value"
+                                    <n-radio-button data-testid="user-send-mail-option-value" v-for="option in contentTypes" :key="option.value"
                                         :value="option.value" :label="option.label" />
                                 </n-radio-group>
-                                <n-button v-if="sendMailModel.contentType !== 'text'" tertiary size="small"
+                                <n-button data-testid="user-send-mail-is-preview" v-if="sendMailModel.contentType !== 'text'" tertiary size="small"
                                     @click="isPreview = !isPreview">
                                     {{ isPreview ? t('edit') : t('preview') }}
                                 </n-button>
@@ -285,7 +286,7 @@ onMounted(async () => {
                             <Editor v-model="sendMailModel.content" :defaultConfig="editorConfig" mode="default"
                                 @onCreated="handleCreated" />
                         </div>
-                        <n-input v-else class="compose-textarea" type="textarea" :bordered="false"
+                        <n-input data-testid="user-send-mail-send-mail-model-content" v-else class="compose-textarea" type="textarea" :bordered="false"
                             v-model:value="sendMailModel.content" :placeholder="t('contentPlaceholder')"
                             :input-props="{ 'aria-label': t('content') }"
                             :autosize="{ minRows: 14, maxRows: 24 }" />
@@ -293,7 +294,7 @@ onMounted(async () => {
 
                     <div class="composer-actions">
                         <n-text depth="3" class="draft-status">{{ t('draftSaved') }}</n-text>
-                        <n-button type="primary" :loading="sending" :disabled="sending" @click="send">
+                        <n-button data-testid="user-send-mail-send" class="mail-primary" type="primary" :loading="sending" :disabled="sending" @click="send">
                             <template #icon><n-icon :component="SendRound" /></template>
                             {{ t('send') }}
                         </n-button>

@@ -1,0 +1,1 @@
+Mail Heading is a renamed subset of Source Han Serif CN from Adobe, covering CJK interface text. License: OFL-1.1.txt.

@@ -77,7 +77,7 @@ const columns = [
                     },
                     {
                         trigger: () => h(NButton,
-                            {
+                            {'data-testid': 'local-address-row-button-1',
                                 tertiary: true,
                                 type: "primary",
                             },
@@ -99,7 +99,7 @@ const columns = [
                     },
                     {
                         trigger: () => h(NButton,
-                            {
+                            {'data-testid': 'local-address-row-button-2',
                                 tertiary: true,
                                 disabled: jwt.value === row.jwt,
                                 type: "warning",

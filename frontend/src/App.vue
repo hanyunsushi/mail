@@ -1,4 +1,5 @@
 <script setup>
+import DotMatrix from './design/DotMatrix.vue'
 import {
   darkTheme,
 } from 'naive-ui'
@@ -12,6 +13,8 @@ import Footer from './views/Footer.vue';
 import { api } from './api'
 import { getNaiveLocaleConfig } from './i18n/naive-locale'
 import { DEFAULT_LOCALE, isSupportedLocale } from './i18n/utils'
+import { mailTheme } from './design/theme'
+import './design/mail.css'
 import { APP_CONFIG } from './config'
 
 const {
@@ -20,6 +23,7 @@ const {
 const adClient = APP_CONFIG.GOOGLE_AD_CLIENT;
 const adSlot = APP_CONFIG.GOOGLE_AD_SLOT;
 const { locale } = useI18n({ useScope: 'global' });
+const overrides = computed(() => mailTheme(isDark.value))
 const theme = computed(() => isDark.value ? darkTheme : null)
 const localeConfig = computed(() => getNaiveLocaleConfig(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))
 const isMobile = useIsMobile()
@@ -88,9 +92,13 @@ onMounted(async () => {
 </script>
 
 <template>
-  <n-config-provider :locale="localeConfig.locale" :date-locale="localeConfig.dateLocale" :theme="theme">
+  <n-config-provider :locale="localeConfig.locale" :date-locale="localeConfig.dateLocale" :theme="theme" :theme-overrides="overrides">
     <n-global-style />
-    <n-spin description="loading..." :show="loading">
+    <!-- 加载反馈。固定正文中心，多个 API 请求共享一次等待。 -->
+    <div class="mail-app" :class="{ 'is-busy': loading }" data-design-id="mail-app">
+      <div v-if="loading" class="mail-loading" role="status" aria-label="Loading" data-testid="page-loading">
+        <DotMatrix />
+      </div>
       <n-notification-provider container-style="margin-top: 60px;">
         <n-message-provider container-style="margin-top: 20px;">
           <n-grid x-gap="12" :cols="gridMaxCols">
@@ -102,13 +110,11 @@ onMounted(async () => {
             </n-gi>
             <n-gi :span="!showSideMargin ? gridMaxCols : (gridMaxCols - 2)">
               <div class="main">
-                <n-space vertical>
-                  <n-layout style="min-height: 80vh;">
-                    <Header />
-                    <router-view></router-view>
-                  </n-layout>
-                  <Footer />
-                </n-space>
+                <Header />
+                <main class="mail-workspace" :aria-busy="loading" data-design-id="mail-content">
+                  <router-view />
+                </main>
+                <Footer />
               </div>
             </n-gi>
             <n-gi v-if="showSideMargin" span="1">
@@ -121,47 +127,6 @@ onMounted(async () => {
           <n-back-top />
         </n-message-provider>
       </n-notification-provider>
-    </n-spin>
+    </div>
   </n-config-provider>
 </template>
-
-
-<style>
-.n-switch {
-  margin-left: 10px;
-  margin-right: 10px;
-}
-
-@media (hover: none) and (pointer: coarse) and (max-width: 1024px) {
-  :where(input, textarea, select, [contenteditable="true"]) {
-    font-size: 16px !important;
-  }
-
-  :where(.n-input, .n-input-number, .n-base-selection, .n-input-group-label) {
-    --n-font-size: 16px !important;
-  }
-}
-</style>
-
-<style scoped>
-.side {
-  height: 100vh;
-}
-
-.main {
-  height: 100vh;
-  text-align: center;
-}
-
-.n-grid {
-  height: 100%;
-}
-
-.n-gi {
-  height: 100%;
-}
-
-.n-space {
-  height: 100%;
-}
-</style>

@@ -60,13 +60,13 @@ function clearModel() {
             <n-radio-group v-model:value="draft.protocol" name="protocol" :aria-labelledby="id + '-protocol'"
                 @update:value="connectionChanged">
                 <n-space>
-                    <n-radio v-for="option in customProtocols" :key="option.value" :value="option.value">{{ option.label }}</n-radio>
+                    <n-radio data-testid="mail-ai-processing-custom-mail-model-form-option-value" v-for="option in customProtocols" :key="option.value" :value="option.value">{{ option.label }}</n-radio>
                 </n-space>
             </n-radio-group>
         </n-form-item>
         <n-form-item label="API Base URL" required :label-props="{ for: id + '-url' }"
             :validation-status="invalidUrl ? 'error' : undefined">
-            <n-input v-model:value="draft.baseUrl" placeholder="https://ai.example.com/v1"
+            <n-input data-testid="mail-ai-processing-custom-mail-model-form-draft-base-url" v-model:value="draft.baseUrl" placeholder="https://ai.example.com/v1"
                 :input-props="{ id: id + '-url', name: 'baseUrl', inputmode: 'url', required: true,
                     spellcheck: false, autocapitalize: 'none', 'aria-invalid': invalidUrl,
                     'aria-describedby': invalidUrl ? id + '-url-error' : undefined }"
@@ -77,27 +77,27 @@ function clearModel() {
         </n-form-item>
         <n-form-item v-if="isHttps || draft.useProxy" :show-label="false">
             <n-space vertical>
-                <n-checkbox v-model:checked="draft.useProxy" :aria-describedby="id + '-proxy-help'">{{ t('customAiUseProxy') }}</n-checkbox>
+                <n-checkbox data-testid="mail-ai-processing-custom-mail-model-form-draft-use-proxy" v-model:checked="draft.useProxy" :aria-describedby="id + '-proxy-help'">{{ t('customAiUseProxy') }}</n-checkbox>
                 <n-text :id="id + '-proxy-help'" :type="isHttps ? 'default' : 'warning'" depth="2">
                     {{ isHttps ? t('customAiProxyHelp') : aiT('customProxyUnavailable') }}
                 </n-text>
             </n-space>
         </n-form-item>
         <n-form-item :label="t('customAiModelName')" required :label-props="{ for: id + '-model' }">
-            <n-input v-model:value="draft.model"
+            <n-input data-testid="mail-ai-processing-custom-mail-model-form-draft-model" v-model:value="draft.model"
                 :input-props="{ id: id + '-model', name: 'model', required: true, pattern: '.*\\S.*', spellcheck: false, autocapitalize: 'none' }" />
         </n-form-item>
         <n-form-item label="API Key" required :label-props="{ for: id + '-key' }">
-            <n-input v-model:value="draft.apiKey" type="password" show-password-on="click"
+            <n-input data-testid="mail-ai-processing-custom-mail-model-form-draft-api-key" v-model:value="draft.apiKey" type="password" show-password-on="click"
                 :input-props="{ id: id + '-key', name: 'apiKey', required: true, pattern: '.*\\S.*', autocomplete: 'off' }" />
         </n-form-item>
         <n-form-item :label="t('customAiSummaryPrompt')" :label-props="{ for: id + '-prompt' }">
-            <n-input v-model:value="draft.summaryPrompt" type="textarea" :rows="2" maxlength="2000"
+            <n-input data-testid="mail-ai-processing-custom-mail-model-form-draft-summary-prompt" v-model:value="draft.summaryPrompt" type="textarea" :rows="2" maxlength="2000"
                 :input-props="{ id: id + '-prompt', name: 'summaryPrompt' }" />
         </n-form-item>
         <n-space align="center">
-            <n-button type="primary" attr-type="submit">{{ t('customAiSave') }}</n-button>
-            <n-button v-if="profile" attr-type="button" quaternary @click="clearModel">{{ t('customAiClear') }}</n-button>
+            <n-button data-testid="mail-ai-processing-custom-mail-model-form-n-button" class="mail-primary" type="primary" attr-type="submit">{{ t('customAiSave') }}</n-button>
+            <n-button data-testid="mail-ai-processing-custom-mail-model-form-clear-model" v-if="profile" attr-type="button" quaternary @click="clearModel">{{ t('customAiClear') }}</n-button>
             <n-text role="status" depth="3">{{ status ? t(status) : '' }}</n-text>
         </n-space>
     </form>

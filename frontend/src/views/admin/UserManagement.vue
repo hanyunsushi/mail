@@ -1,8 +1,10 @@
 <script setup>
+import RowActions from '@/design/RowActions.vue'
+import MailPagination from '@/design/MailPagination.vue'
+import MailSelect from '@/design/MailSelect.vue'
 import { ref, h, onMounted, watch, computed } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
-import { NMenu, NButton, NBadge, NTag } from 'naive-ui';
-import { MenuFilled } from '@vicons/material'
+import { NButton, NBadge, NTag } from 'naive-ui';
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -171,7 +173,7 @@ const columns = [
         key: "address_count",
         render(row) {
             return h(NButton,
-                {
+                {'data-testid': 'user-management-row-button-1',
                     text: true,
                     onClick: () => {
                         if (row.address_count <= 0) return;
@@ -202,73 +204,45 @@ const columns = [
         title: t('actions'),
         key: 'actions',
         render(row) {
-            return h('div', [
-                h(NMenu, {
-                    mode: "horizontal",
-                    options: [
-                        {
-                            label: t('actions'),
-                            icon: () => h(MenuFilled),
-                            key: "action",
-                            children: [
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curUserId.value = row.id;
-                                                showUserAddressManagement.value = true;
-                                            }
-                                        },
-                                        { default: () => t('userAddressManagement') }
-                                    ),
-                                    show: row.address_count > 0
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curUserId.value = row.id;
-                                                curUserRole.value = row.role_text;
-                                                showChangeRole.value = true;
-                                            }
-                                        },
-                                        { default: () => t('changeRole') }
-                                    ),
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curUserId.value = row.id;
-                                                newResetPassword.value = '';
-                                                showResetPassword.value = true;
-                                            }
-                                        },
-                                        { default: () => t('resetPassword') }
-                                    ),
-                                },
-                                {
-                                    label: () => h(NButton,
-                                        {
-                                            text: true,
-                                            onClick: () => {
-                                                curUserId.value = row.id;
-                                                user.value.email = '';
-                                                user.value.password = '';
-                                                showDeleteUser.value = true;
-                                            }
-                                        },
-                                        { default: () => t('delete') }
-                                    )
-                                }
-                            ]
+            return h(RowActions, {
+                'data-row-id': row.id,
+                label: t('actions'),
+                actions: [
+                    {
+                        key: 'userAddressManagement', label: t('userAddressManagement'),
+                        show: row.address_count > 0,
+                        run: () => {
+                            curUserId.value = row.id;
+                            showUserAddressManagement.value = true;
                         }
-                    ]
-                })
-            ])
+                    },
+                    {
+                        key: 'changeRole', label: t('changeRole'),
+                        run: () => {
+                            curUserId.value = row.id;
+                            curUserRole.value = row.role_text;
+                            showChangeRole.value = true;
+                        }
+                    },
+                    {
+                        key: 'resetPassword', label: t('resetPassword'),
+                        run: () => {
+                            curUserId.value = row.id;
+                            newResetPassword.value = '';
+                            showResetPassword.value = true;
+                        }
+                    },
+                    {
+                        key: 'delete', label: t('delete'), danger: true,
+                        run: () => {
+                            curUserId.value = row.id;
+                            user.value.email = '';
+                            user.value.password = '';
+                            showDeleteUser.value = true;
+                        }
+                    },
+                ],
+            })
         }
     }
 ]
@@ -304,26 +278,26 @@ onMounted(async () => {
         <n-modal v-model:show="showCreateUser" preset="dialog" :title="t('createUser')">
             <n-form>
                 <n-form-item-row :label="t('email')" required>
-                    <n-input v-model:value="user.email" />
+                    <n-input data-testid="admin-user-management-user-email" v-model:value="user.email" />
                 </n-form-item-row>
                 <n-form-item-row :label="t('password')" required>
-                    <n-input v-model:value="user.password" type="password" show-password-on="click"
+                    <n-input data-testid="admin-user-management-user-password" v-model:value="user.password" type="password" show-password-on="click"
                         @keyup.enter="createUser" />
                 </n-form-item-row>
             </n-form>
             <template #action>
-                <n-button :loading="loading" @click="createUser" size="small" tertiary type="primary">
+                <n-button data-testid="admin-user-management-create-user" :loading="loading" @click="createUser" size="small" tertiary type="primary">
                     {{ t('createUser') }}
                 </n-button>
             </template>
         </n-modal>
         <n-modal v-model:show="showResetPassword" preset="dialog" :title="t('resetPassword')">
             <n-form-item-row :label="t('password')" required>
-                <n-input v-model:value="newResetPassword" type="password" show-password-on="click"
+                <n-input data-testid="admin-user-management-new-reset-password" v-model:value="newResetPassword" type="password" show-password-on="click"
                     @keyup.enter="resetPassword" />
             </n-form-item-row>
             <template #action>
-                <n-button :loading="loading" @click="resetPassword" size="small" tertiary type="primary">
+                <n-button data-testid="admin-user-management-reset-password" :loading="loading" @click="resetPassword" size="small" tertiary type="primary">
                     {{ t('resetPassword') }}
                 </n-button>
             </template>
@@ -331,7 +305,7 @@ onMounted(async () => {
         <n-modal v-model:show="showDeleteUser" preset="dialog" :title="t('deleteUser')">
             <p>{{ t('deleteUserTip') }}</p>
             <template #action>
-                <n-button :loading="loading" @click="deleteUser" size="small" tertiary type="error">
+                <n-button data-testid="admin-user-management-delete-user" :loading="loading" @click="deleteUser" size="small" tertiary type="error">
                     {{ t('deleteUser') }}
                 </n-button>
             </template>
@@ -342,9 +316,9 @@ onMounted(async () => {
             </n-alert>
             <p>{{ t('prefix') + ": " + getRolePrefix(curUserRole) }}</p>
             <p>{{ t('domains') + ": " + JSON.stringify(getRoleDomains(curUserRole)) }}</p>
-            <n-select clearable v-model:value="curUserRole" :options="userRolesOptions" />
+            <MailSelect data-testid="admin-user-management-cur-user-role" clearable v-model:value="curUserRole" :options="userRolesOptions" />
             <template #action>
-                <n-button :loading="loading" @click="changeRole" size="small" tertiary type="primary">
+                <n-button data-testid="admin-user-management-change-role" :loading="loading" @click="changeRole" size="small" tertiary type="primary">
                     {{ t('changeRole') }}
                 </n-button>
             </template>
@@ -354,25 +328,25 @@ onMounted(async () => {
             <UserAddressManagement :user_id="curUserId" />
         </n-modal>
         <n-input-group>
-            <n-input v-model:value="userQuery" @keydown.enter="fetchData" />
-            <n-button @click="fetchData" type="primary" tertiary>
+            <n-input data-testid="admin-user-management-user-query" v-model:value="userQuery" @keydown.enter="fetchData" />
+            <n-button data-testid="admin-user-management-fetch-data" @click="fetchData" type="primary" tertiary>
                 {{ t('query') }}
             </n-button>
         </n-input-group>
         <div style="overflow: auto;">
             <div style="display: inline-block;">
-                <n-pagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
-                    :page-sizes="[20, 50, 100]" show-size-picker>
+                <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
+                    :page-sizes="[20, 50, 100]">
                     <template #prefix="{ itemCount }">
                         {{ t('itemCount') }}: {{ itemCount }}
                     </template>
                     <template #suffix>
-                        <n-button @click="showCreateUser = true" size="small" tertiary type="primary"
+                        <n-button data-testid="admin-user-management-show-create-user" @click="showCreateUser = true" size="small" tertiary type="primary"
                             style="margin-left: 10px">
                             {{ t('createUser') }}
                         </n-button>
                     </template>
-                </n-pagination>
+                </MailPagination>
             </div>
             <n-data-table :columns="columns" :data="data" :bordered="false" embedded />
         </div>

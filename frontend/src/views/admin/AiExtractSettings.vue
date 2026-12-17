@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MailSelect from '@/design/MailSelect.vue'
 import { onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useMessage } from 'naive-ui'
@@ -49,13 +50,13 @@ onMounted(async () => {
     <div class="center">
         <n-card :title="t('title')" :bordered="false" embedded style="max-width: 800px; overflow: auto;">
             <n-flex justify="end">
-                <n-button @click="saveSettings" type="primary">
+                <n-button data-testid="admin-ai-extract-settings-save-settings" class="mail-primary" @click="saveSettings" type="primary">
                     {{ t('save') }}
                 </n-button>
             </n-flex>
 
             <n-form-item-row :label="t('enableAllowList')">
-                <n-switch v-model:value="settings.enableAllowList" :round="false" />
+                <n-switch data-testid="admin-ai-extract-settings-settings-enable-allow-list" v-model:value="settings.enableAllowList" :round="false" />
             </n-form-item-row>
 
             <n-alert v-if="!settings.enableAllowList" type="info" style="margin-bottom: 16px;">
@@ -68,14 +69,14 @@ onMounted(async () => {
                 </n-alert>
 
                 <n-form-item-row :label="t('allowList')">
-                    <n-select v-model:value="settings.allowList" filterable multiple tag
+                    <MailSelect data-testid="admin-ai-extract-settings-settings-allow-list" v-model:value="settings.allowList" filterable multiple tag
                         :placeholder="t('allowListTip')">
                         <template #empty>
                             <n-text depth="3">
                                 {{ t('manualInputPrompt') }}
                             </n-text>
                         </template>
-                    </n-select>
+                    </MailSelect>
                 </n-form-item-row>
 
                 <n-text depth="3" style="font-size: 12px;">

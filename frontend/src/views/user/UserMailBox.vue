@@ -1,4 +1,5 @@
 <script setup>
+import MailSelect from '@/design/MailSelect.vue'
 import { onMounted, ref, watch } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 
@@ -62,9 +63,9 @@ onMounted(() => {
 <template>
     <div style="margin-top: 10px;">
         <n-input-group>
-            <n-select v-model:value="addressFilter" :options="addressFilterOptions" clearable
+            <MailSelect data-testid="user-user-mail-box-address-filter" v-model:value="addressFilter" :options="addressFilterOptions" clearable
                 :placeholder="t('addressQueryTip')" />
-            <n-button @click="queryMail" type="primary" tertiary>
+            <n-button data-testid="user-user-mail-box-query-mail" @click="queryMail" type="primary" tertiary>
                 {{ t('query') }}
             </n-button>
         </n-input-group>
