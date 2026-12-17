@@ -1,9 +1,10 @@
 // This is an assets-only Worker. Never use the API Worker or upstream Pages commands.
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statfsSync } from 'node:fs'
+import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { tmpdir } from 'node:os'
+import { newJob } from './job.mjs'
+import { promisify } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 
@@ -22,8 +23,7 @@ assert.deepEqual(Object.keys(config).sort(), ['$schema', 'assets', 'compatibilit
 const mode = process.argv[2] || 'check'
 assert(['check', 'upload', 'verify'].includes(mode))
 const revision = git('rev-parse', 'HEAD')
-const dir = realpathSync(mkdtempSync(join(tmpdir(), 'mail-release-')))
-const key = lstatSync(dir)
+const { dir, retire } = newJob()
 const env = { ...process.env, TMPDIR: dir, WRANGLER_LOG_PATH: join(dir, 'logs'), WRANGLER_SEND_METRICS: 'false',
   VITE_API_BASE: api, VITE_DEFAULT_LANG: 'zh', VITE_IS_TELEGRAM: 'false', VITE_GOOGLE_AD_SLOT: '', VITE_GOOGLE_AD_CLIENT: '', VITE_CF_WEB_ANALY_TOKEN: '' }
 function current() {
@@ -37,10 +37,20 @@ function current() {
   return id
 }
 async function download(target) {
-  const { promisify } = await import('node:util')
-  const { execFile } = await import('node:child_process')
   return (await promisify(execFile)('curl', ['-fsS','--retry','2','--max-time','55','--proto','=https',target],
     { encoding:'buffer', maxBuffer: 26 * 1024 * 1024 })).stdout
+}
+// The edge adds a request-specific Cloudflare JS detection block just before
+// </body>. Only exclude that single block. Every application byte must still match.
+function entryDigest(bytes) {
+  const html = bytes.toString()
+  const start = html.lastIndexOf('<script>(function(){function c(){var b=a.contentDocument')
+  const end = html.indexOf('</script></body>', start)
+  if (start < 0 || end < start) return sha(bytes)
+  const block = html.slice(start, end)
+  if (block.includes('</script>') || !block.includes('/cdn-cgi/challenge-platform/scripts/jsd/main.js')
+      || !block.includes('__CF')) return sha(bytes)
+  return sha(html.slice(0, start) + html.slice(end + '</script>'.length))
 }
 function manifest() {
   const dist = join(root, 'dist')
@@ -61,7 +71,6 @@ function manifest() {
   return files
 }
 try {
-  console.log('Job', dir, 'free bytes', statfsSync(dir).bavail * statfsSync(dir).bsize)
   if (mode !== 'verify') {
     if (mode === 'upload') assert(!git('status', '--porcelain', '--', '.'), 'Commit frontend changes before upload')
     run('index:build')
@@ -86,7 +95,8 @@ try {
     async function verify() {
       while (checks.length) {
         const [path,digest] = checks.shift()
-        const actual = sha(await download(url+path))
+        const bytes = await download(url+path)
+        const actual = routes.includes(path) ? entryDigest(bytes) : sha(bytes)
         assert.equal(actual, digest, 'Unexpected response for '+path)
       }
     }
@@ -97,13 +107,5 @@ try {
     console.log('Verified', routes.length, 'routes and',Object.keys(files).length-1,'assets. API',settings.version)
   }
 } finally {
-  const end = lstatSync(dir)
-  assert(key.dev === end.dev && key.ino === end.ino && dir === realpathSync(dir))
-  for (const path of readdirSync(dir,{recursive:true})) {
-    const file = lstatSync(join(dir,path))
-    assert(file.dev === key.dev && !file.isSymbolicLink())
-  }
-  console.log('Retiring job temporary files', dir)
-  rmSync(dir,{ recursive:true })
-  console.log('Free bytes after cleanup', statfsSync(tmpdir()).bavail * statfsSync(tmpdir()).bsize)
+  retire()
 }
