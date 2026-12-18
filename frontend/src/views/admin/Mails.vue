@@ -11,10 +11,10 @@ const { adminMailTabAddress } = useGlobalState()
 const { t } = useScopedI18n('views.admin.Mails')
 
 const mailBoxKey = ref(0)
-const appliedAddress = ref(adminMailTabAddress.value.trim())
+const appliedAddress = ref(adminMailTabAddress.value?.trim() || '')
 
 function queryMail() {
-    appliedAddress.value = adminMailTabAddress.value.trim()
+    appliedAddress.value = adminMailTabAddress.value?.trim() || ''
     mailBoxKey.value++
 }
 
@@ -33,15 +33,14 @@ const deleteMail = async (curMailId) => {
 </script>
 
 <template>
-    <div style="margin-top: 10px;">
-        <n-input-group>
+    <div>
+        <n-input-group class="mail-address-query">
             <n-input data-testid="admin-mails-admin-mail-tab-address" v-model:value="adminMailTabAddress" :placeholder="t('addressQueryTip')"
                 @keydown.enter="queryMail" clearable />
             <n-button data-testid="admin-mails-query-mail" @click="queryMail" type="primary" tertiary>
                 {{ t('query') }}
             </n-button>
         </n-input-group>
-        <div style="margin-top: 10px;"></div>
         <MailBox :key="mailBoxKey" :enableUserDeleteEmail="true" :fetchMailData="fetchMailData"
             :deleteMail="deleteMail" :showFilterInput="true" />
     </div>

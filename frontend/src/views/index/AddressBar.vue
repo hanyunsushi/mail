@@ -1,8 +1,8 @@
 <script setup>
+import SfIcon from '@/design/components/SfIcon.vue'
 import { onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
-import { User, ExchangeAlt } from '@vicons/fa'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -44,7 +44,7 @@ onMounted(async () => {
                     <template #actions>
                         <n-button data-testid="index-address-bar-show-address-manage" class="address-manage" size="small" tertiary type="primary"
                             @click="showAddressManage = true">
-                            <n-icon :component="ExchangeAlt" />
+                            <n-icon><SfIcon name="switchMailbox" :filled="showAddressManage" /></n-icon>
                             {{ t('addressManage') }}
                         </n-button>
                     </template>
@@ -70,7 +70,7 @@ onMounted(async () => {
                 <n-divider v-if="showUserSystem" />
                 <n-button data-testid="index-address-bar-on-user-login" v-if="showUserSystem" @click="onUserLogin" text block>
                     <template #icon>
-                        <n-icon :component="User" />
+                        <n-icon><SfIcon name="account" /></n-icon>
                     </template>
                     {{ t('userCenter') }}
                 </n-button>

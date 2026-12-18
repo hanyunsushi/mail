@@ -1,17 +1,14 @@
 <script setup>
+import SfIcon from '@/design/components/SfIcon.vue'
 import { useFormAction } from '@/design/form-action'
 import MailPanel from '@/design/MailPanel.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useHead } from '@unhead/vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useMediaQuery } from '@vueuse/core'
-import {
-    DarkModeFilled, LightModeFilled, MenuFilled,
-    AdminPanelSettingsFilled, MonitorHeartFilled,
-    KeyboardArrowDownOutlined
-} from '@vicons/material'
-import { Envelope, GithubAlt, Language, User } from '@vicons/fa'
+import { useEventListener, useMediaQuery } from '@vueuse/core'
+import { KeyboardArrowDownOutlined } from '@vicons/material'
+import { GithubAlt } from '@vicons/fa'
 
 import { useGlobalState } from '../store'
 import { api } from '../api'
@@ -38,12 +35,30 @@ const isMobile = computed(() => compact.value || (tablet.value && (locale.value 
 
 const showMobileMenu = ref(false)
 const brand = computed(() => openSettings.value.title || 'Kreeper Mail')
-watch(isMobile, () => { showMobileMenu.value = false })
 const menuValue = computed(() => {
-    if (route.path.includes("user")) return "user";
-    if (route.path.includes("admin")) return "admin";
-    return "home";
-});
+    const record = route.matched[0]
+    const path = record?.aliasOf?.path ?? record?.path
+    return { '/': 'home', '/user': 'user', '/admin': 'admin' }[path]
+})
+
+// 顶栏。路由、菜单和短按命令分别使用自己的激活状态。
+const pressed = ref(null)
+function pressCommand(item, event) {
+    if (item.route || !item.icon || event.button > 0) return
+    if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return
+    pressed.value = item.key
+}
+function releaseCommand() {
+    pressed.value = null
+}
+useEventListener(window, ['pointerup', 'pointercancel', 'blur'], releaseCommand)
+useEventListener(window, 'keyup', event => {
+    if (['Enter', ' '].includes(event.key)) releaseCommand()
+})
+watch(isMobile, () => {
+    showMobileMenu.value = false
+    releaseCommand()
+})
 
 const cfToken = ref('')
 const turnstileRef = ref(null)
@@ -118,12 +133,12 @@ const showGithubForCurrentUser = computed(() => {
 });
 
 const actions = computed(() => [
-    { key: 'home', label: t('mailbox'), icon: Envelope, route: '/' },
-    { key: 'user', label: t('userCenter'), icon: User, route: '/user', show: showUserSystem.value && !isTelegram.value },
-    { key: 'admin', label: t('admin'), icon: AdminPanelSettingsFilled, route: '/admin', show: showAdminPage.value },
-    { key: 'theme', label: isDark.value ? t('light') : t('dark'), icon: isDark.value ? LightModeFilled : DarkModeFilled },
-    { key: 'status', label: t('status'), icon: MonitorHeartFilled, href: openSettings.value.statusUrl, show: !!openSettings.value.statusUrl },
-    { key: 'version', label: version || 'GitHub', icon: GithubAlt, href: 'https://github.com/dreamhunter2333/cloudflare_temp_email', show: showGithubForCurrentUser.value },
+    { key: 'home', label: t('mailbox'), icon: 'mailbox', route: '/' },
+    { key: 'user', label: t('userCenter'), icon: 'account', route: '/user', show: showUserSystem.value && !isTelegram.value },
+    { key: 'admin', label: t('admin'), icon: 'admin', route: '/admin', show: showAdminPage.value },
+    { key: 'theme', label: isDark.value ? t('light') : t('dark'), icon: isDark.value ? 'light' : 'dark' },
+    { key: 'status', label: t('status'), icon: 'status', href: openSettings.value.statusUrl, show: !!openSettings.value.statusUrl },
+    { key: 'version', label: version || 'GitHub', href: 'https://github.com/dreamhunter2333/cloudflare_temp_email', show: showGithubForCurrentUser.value },
 ].filter(item => item.show !== false))
 
 function act(item) {
@@ -178,8 +193,11 @@ onMounted(async () => {
                 <n-button v-for="item in actions" :key="item.key" text :data-testid="'nav-' + item.key"
                     :tag="item.href ? 'a' : 'button'" :href="item.href" :target="item.href ? '_blank' : undefined"
                     rel="noopener noreferrer" :aria-current="menuValue === item.key ? 'page' : undefined"
-                    @click="act(item)">
-                    <template #icon><n-icon :component="item.icon" /></template>
+                    @pointerdown="pressCommand(item, $event)" @keydown="pressCommand(item, $event)" @blur="releaseCommand" @click="act(item)">
+                    <template #icon>
+                        <n-icon v-if="item.key === 'version'" :component="GithubAlt" />
+                        <SfIcon v-else :name="item.icon" :filled="menuValue === item.key || pressed === item.key" />
+                    </template>
                     {{ item.label }}
                 </n-button>
             </template>
@@ -187,7 +205,7 @@ onMounted(async () => {
                 <template #trigger="{ expanded, controls }">
                     <n-button text data-testid="language" class="header-locale-button" :aria-label="currentLocaleLabel" :title="currentLocaleLabel" aria-haspopup="menu"
                         :aria-controls="controls" :aria-expanded="expanded">
-                        <template #icon><n-icon :component="Language" /></template>
+                        <template #icon><SfIcon name="language" :filled="expanded" /></template>
                         <span class="locale-name">{{ currentLocaleLabel }}</span>
                         <n-icon :component="KeyboardArrowDownOutlined" />
                     </n-button>
@@ -196,14 +214,17 @@ onMounted(async () => {
             <MailPanel v-if="isMobile" v-model:show="showMobileMenu">
                 <template #trigger="{ expanded, controls }">
                     <n-button text data-testid="mobile-menu" :aria-label="t('menu')" :aria-expanded="expanded" :aria-controls="controls">
-                        <template #icon><n-icon :component="MenuFilled" /></template>
+                        <template #icon><SfIcon name="menu" :size="20" :filled="expanded" /></template>
                     </n-button>
                 </template>
                 <component v-for="item in actions" :key="item.key" :is="item.href ? 'a' : 'button'"
                     :href="item.href" :target="item.href ? '_blank' : undefined" rel="noopener noreferrer"
-                    class="mail-option" :aria-current="menuValue === item.key ? 'page' : undefined"
-                    :data-testid="'mobile-' + item.key" @click="act(item)">
-                    <n-icon :component="item.icon" />{{ item.label }}
+                    class="mail-option mail-nav-option" :aria-current="menuValue === item.key ? 'page' : undefined"
+                    :data-testid="'mobile-' + item.key"
+                    @pointerdown="pressCommand(item, $event)" @keydown="pressCommand(item, $event)" @blur="releaseCommand" @click="act(item)">
+                    <n-icon v-if="item.key === 'version'" :component="GithubAlt" />
+                    <SfIcon v-else :name="item.icon" :filled="menuValue === item.key || pressed === item.key" />
+                    {{ item.label }}
                 </component>
             </MailPanel>
         </nav>

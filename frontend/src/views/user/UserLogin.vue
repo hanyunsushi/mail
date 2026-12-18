@@ -1,9 +1,9 @@
 <script setup>
+import SfIcon from '@/design/components/SfIcon.vue'
 import { useFormAction } from '@/design/form-action'
 import { useMessage } from 'naive-ui'
 import { onUnmounted, ref } from "vue";
 import { useScopedI18n } from '@/i18n/app'
-import { KeyFilled } from '@vicons/material'
 
 import { api } from '../../api';
 import { useGlobalState } from '../../store'
@@ -178,7 +178,7 @@ const oauth2Login = clientID => submit(async () => {
                     <n-divider />
                     <n-button data-testid="passkey-login" :disabled="pending" @click="passkeyLogin" text block>
                         <template #icon>
-                            <n-icon :component="KeyFilled" />
+                            <n-icon><SfIcon name="passkey" /></n-icon>
                         </template>
                         {{ t('loginWithPasskey') }}
                     </n-button>

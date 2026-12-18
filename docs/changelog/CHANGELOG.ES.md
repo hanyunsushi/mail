@@ -23,6 +23,9 @@
 
 ### Correcciones de errores
 
+- fix: |Kreeper Mail| Se usan SF Symbols en la navegación, el correo y la administración. Los elementos seleccionados o desplegados muestran iconos de relleno. El indicador de actualización sigue el estado de la solicitud.
+- fix: |Kreeper Mail| El menú móvil ya no desplaza el contenido. Se corrigen el indicador lateral y la sección activa al recargar, los errores de paginación, la vista previa al quitar filtros, la última página vacía y la hora en WebKit.
+- fix: |Kreeper Mail| La barra lateral usa un árbol de navegación con desplazamiento propio. El mensaje seleccionado permanece visible. Se ajustan los formularios estrechos y se pide confirmación antes de limpiar los datos.
 - fix: |Kreeper Mail| Corrige los menús y la rotación en móviles, la búsqueda de direcciones, la paginación, los envíos duplicados al iniciar sesión y las estadísticas con versiones anteriores de Workers. Mejora la navegación por teclado, la lectura y la redacción en ambos temas.
 - fix: |Administración| Tras recargar, espera a verificar el rol de la cuenta antes de mostrar el diálogo de contraseña de administrador.
 - fix: |Correo enviado| Sanea el HTML antes de mostrar las vistas previas del correo enviado en equipos de escritorio y móviles.

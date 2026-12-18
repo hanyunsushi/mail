@@ -1,6 +1,6 @@
 <script setup>
 import { usePagedQuery } from '@/design/paged-query'
-import { useElementSize } from '@vueuse/core'
+import { useContentWidth } from '@/design/content-width'
 import RowActions from '@/design/RowActions.vue'
 import MailPagination from '@/design/MailPagination.vue'
 import { ref, h, onMounted, watch, computed } from 'vue';
@@ -240,7 +240,7 @@ const handleSorterChange = (sorter) => {
 }
 
 const tableRegion = ref(null)
-const { width: resultsWidth } = useElementSize(tableRegion)
+const resultsWidth = useContentWidth(tableRegion)
 const narrowTable = computed(() => resultsWidth.value > 0 && resultsWidth.value < 640)
 const actionWidth = computed(() => narrowTable.value ? 64 : 100)
 const columns = computed(() => [

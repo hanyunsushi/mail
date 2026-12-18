@@ -1,9 +1,11 @@
 <script setup>
+import SfIcon from '@/design/components/SfIcon.vue'
+import RefreshButton from '@/design/components/RefreshButton.vue'
 import MailPanel from '@/design/MailPanel.vue'
 import { computed, defineAsyncComponent, ref, useId, watch } from 'vue'
 import { useAsyncState } from '@vueuse/core'
 import { useThemeVars } from 'naive-ui'
-import { DateRangeOutlined, KeyboardArrowDownOutlined, RefreshOutlined } from '@vicons/material'
+import { KeyboardArrowDownOutlined } from '@vicons/material'
 import { useScopedI18n } from '@/i18n/app'
 import { dashboardData, totalMetrics } from './statistics-data'
 import { api } from '../../api'
@@ -94,7 +96,7 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = []) =>
                 <MailPanel v-if="statistics?.supportsTrends" v-model:show="showTime">
                     <template #trigger>
                         <n-button data-testid="admin-statistics-n-button" :disabled="loading" :aria-label="t('dateRange')" :aria-expanded="showTime" aria-haspopup="dialog" :title="`${from} – ${to}`">
-                            <template #icon><n-icon :component="DateRangeOutlined" /></template>
+                            <template #icon><n-icon><SfIcon name="date" :filled="showTime" /></n-icon></template>
                             {{ rangeLabel }}<n-icon :component="KeyboardArrowDownOutlined" />
                         </n-button>
                     </template>
@@ -113,9 +115,7 @@ watch([from, to, refreshVersion], ([, , version], [, , previousVersion] = []) =>
                         </n-scrollbar>
                     </div>
                 </MailPanel>
-                <n-button data-testid="admin-statistics-refresh" secondary :loading="loading" :disabled="loading" @click="refresh">
-                    <template #icon><n-icon :component="RefreshOutlined" /></template>{{ t('refresh') }}
-                </n-button>
+                <RefreshButton data-testid="admin-statistics-refresh" :label="t('refresh')" :loading="loading" @refresh="refresh" />
             </div>
         </div>
         <n-alert v-if="loadError" type="error" class="error">{{ loadError }}</n-alert>

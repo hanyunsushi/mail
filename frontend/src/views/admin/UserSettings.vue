@@ -71,21 +71,21 @@ onMounted(async () => {
                     <n-switch data-testid="admin-user-settings-user-settings-enable" v-model:value="userSettings.enable" :round="false" />
                 </n-form-item-row>
                 <n-form-item-row :label="t('enableMailVerify')">
-                    <n-input-group>
-                        <n-checkbox data-testid="admin-user-settings-user-settings-enable-mail-verify" v-model:checked="userSettings.enableMailVerify" style="width: 20%;">
+                    <div class="user-setting-controls">
+                        <n-checkbox data-testid="admin-user-settings-user-settings-enable-mail-verify" v-model:checked="userSettings.enableMailVerify">
                             {{ t('enable') }}
                         </n-checkbox>
                         <n-input data-testid="admin-user-settings-user-settings-verify-mail-sender" v-model:value="userSettings.verifyMailSender" v-if="userSettings.enableMailVerify"
-                            style="width: 80%;" :placeholder="t('verifyMailSender')" />
-                    </n-input-group>
+                            :placeholder="t('verifyMailSender')" />
+                    </div>
                 </n-form-item-row>
                 <n-form-item-row :label="t('enableMailAllowList')">
-                    <n-input-group>
-                        <n-checkbox data-testid="admin-user-settings-user-settings-enable-mail-allow-list" v-model:checked="userSettings.enableMailAllowList" style="width: 20%;">
+                    <div class="user-setting-controls">
+                        <n-checkbox data-testid="admin-user-settings-user-settings-enable-mail-allow-list" v-model:checked="userSettings.enableMailAllowList">
                             {{ t('enable') }}
                         </n-checkbox>
                         <MailSelect data-testid="admin-user-settings-user-settings-mail-allow-list" v-model:value="userSettings.mailAllowList" v-if="userSettings.enableMailAllowList"
-                            filterable multiple tag style="width: 80%;" :options="mailAllowOptions"
+                            filterable multiple tag :options="mailAllowOptions"
                             :placeholder="t('mailAllowList')">
                             <template #empty>
                                 <n-text depth="3">
@@ -93,7 +93,7 @@ onMounted(async () => {
                                 </n-text>
                             </template>
                         </MailSelect>
-                    </n-input-group>
+                    </div>
                 </n-form-item-row>
                 <n-form-item-row :label="t('maxAddressCount')">
                     <n-input-group>
@@ -102,13 +102,13 @@ onMounted(async () => {
                     </n-input-group>
                 </n-form-item-row>
                 <n-form-item-row :label="t('enableEmailCheckRegex')">
-                    <n-flex align="center" :wrap="false" style="width: 100%;">
+                    <n-flex align="center" class="user-setting-controls">
                         <n-checkbox data-testid="admin-user-settings-user-settings-enable-email-check-regex" v-model:checked="userSettings.enableEmailCheckRegex" style="flex: 0 0 auto;">
                             {{ t('enable') }}
                         </n-checkbox>
                         <n-input data-testid="admin-user-settings-user-settings-email-check-regex" v-model:value="userSettings.emailCheckRegex"
                             v-show="userSettings.enableEmailCheckRegex"
-                            style="flex: 1 1 auto;" :placeholder="t('emailCheckRegex')" />
+                            :placeholder="t('emailCheckRegex')" />
                     </n-flex>
                 </n-form-item-row>
             </n-form>
@@ -123,4 +123,7 @@ onMounted(async () => {
     place-items: center;
     justify-content: center;
 }
+/* 表单。开关说明不参与输入框的宽度压缩。 */
+.user-setting-controls { display:flex; align-items:center; flex-wrap:wrap; width:100%; gap:8px 16px; }
+.user-setting-controls > :is(.n-input,.mail-select) { flex:1 1 240px; min-width:0; }
 </style>

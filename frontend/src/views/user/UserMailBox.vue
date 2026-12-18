@@ -60,15 +60,14 @@ onMounted(fetchAddresses)
 </script>
 
 <template>
-    <div style="margin-top: 10px;">
-        <n-input-group>
+    <div>
+        <n-input-group class="mail-address-query">
             <MailSelect data-testid="user-user-mail-box-address-filter" class="mail-address-select" :loading="addressLoading" @scroll="loadMore" v-model:value="addressFilter" :options="addressFilterOptions" clearable
                 :placeholder="t('addressQueryTip')" />
             <n-button data-testid="user-user-mail-box-query-mail" @click="queryMail" type="primary" tertiary>
                 {{ t('query') }}
             </n-button>
         </n-input-group>
-        <div style="margin-top: 10px;"></div>
         <MailBox :key="mailBoxKey" :enableUserDeleteEmail="openSettings.enableUserDeleteEmail" :fetchMailData="fetchMailData"
             :deleteMail="deleteMail" :showFilterInput="true" />
     </div>

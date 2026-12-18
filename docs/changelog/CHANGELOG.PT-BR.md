@@ -23,6 +23,9 @@
 
 ### Correções de erros
 
+- fix: |Kreeper Mail| Usa SF Symbols na navegação, no correio e na administração. Itens selecionados ou expandidos usam ícones preenchidos. O indicador de atualização acompanha o estado da solicitação.
+- fix: |Kreeper Mail| O menu móvel não desloca mais o conteúdo. Corrige o indicador lateral e a seção ativa ao recarregar, a paginação em caso de erro, a prévia ao limpar filtros, a última página vazia e a hora no WebKit.
+- fix: |Kreeper Mail| A barra lateral usa uma árvore de navegação com rolagem própria. A mensagem selecionada permanece visível. Os formulários foram ajustados para telas estreitas e a limpeza manual exige confirmação.
 - fix: |Kreeper Mail| Corrige os menus e a rotação no celular, a busca de endereços, a paginação, os envios duplicados no login e as estatísticas com Workers antigos. Melhora a navegação pelo teclado, a leitura e a redação nos dois temas.
 - fix: |Administração| Após recarregar, aguarda a verificação da função da conta antes de exibir a janela de senha do administrador.
 - fix: |E-mails enviados| Sanitiza o HTML antes de exibir prévias de e-mails enviados no desktop e em dispositivos móveis.

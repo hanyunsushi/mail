@@ -1,4 +1,7 @@
 <script setup>
+import RowActions from '@/design/RowActions.vue'
+import { getNaiveLocaleConfig } from '@/i18n/naive-locale'
+import { useContentWidth } from '@/design/content-width'
 import { usePagedQuery } from '@/design/paged-query'
 import MailPagination from '@/design/MailPagination.vue'
 import { computed, ref, h, onMounted } from 'vue';
@@ -11,7 +14,7 @@ import { utcToLocalDate } from '../../utils';
 const { loading, useUTCDate } = useGlobalState()
 const message = useMessage()
 
-const { t } = useScopedI18n('views.admin.SenderAccess')
+const { t, locale } = useScopedI18n('views.admin.SenderAccess')
 
 const curRow = ref({})
 const showModal = ref(false)
@@ -48,6 +51,30 @@ const searchData = () => {
   search({ address: addressQuery.value })
 }
 
+const tableRegion = ref(null)
+const width = useContentWidth(tableRegion)
+const narrow = computed(() => width.value > 0 && width.value < 640)
+const actionWidth = computed(() => narrow.value ? 64 : 100)
+const removing = ref(null)
+const cancel = computed(() => getNaiveLocaleConfig(locale.value).locale.Popconfirm.negativeText)
+
+function edit(row) {
+  curRow.value = row
+  senderEnabled.value = !!row.enabled
+  senderBalance.value = row.balance
+  showModal.value = true
+}
+async function remove() {
+  if (!removing.value || loading.value) return
+  try {
+    await api.fetch(`/admin/address_sender/${removing.value.id}`, { method: 'DELETE' })
+    removing.value = null
+    await fetchData()
+  } catch (error) {
+    message.error(error.message || 'error')
+  }
+}
+
 const columns = computed(() => [
   {
     title: "ID",
@@ -55,7 +82,7 @@ const columns = computed(() => [
   },
   {
     title: t('address'),
-    key: "address", width: 250
+    key: "address", width: narrow.value ? Math.max(140, width.value - 76 - actionWidth.value) : 250
   },
   {
     title: t('created_at'),
@@ -79,41 +106,16 @@ const columns = computed(() => [
   },
   {
     title: t('action'),
-    key: 'actions', width: 162,
+    key: 'actions', width: actionWidth.value, fixed: 'right',
     render(row) {
-      return h('div', [
-        h(NButton,
-          {'data-testid': 'sender-access-row-button-1',
-            type: 'success',
-            tertiary: true,
-            onClick: () => {
-              showModal.value = true;
-              curRow.value = row;
-              senderEnabled.value = row.enabled ? true : false;
-              senderBalance.value = row.balance;
-            }
-          },
-          { default: () => t('modify') }
-        ),
-        h(NPopconfirm,
-          {
-            onPositiveClick: async () => {
-              await api.fetch(`/admin/address_sender/${row.id}`, { method: 'DELETE' });
-              await fetchData();
-            }
-          },
-          {
-            trigger: () => h(NButton,
-              {'data-testid': 'sender-access-row-button-2',
-                tertiary: true,
-                type: "error",
-              },
-              { default: () => t('delete') }
-            ),
-            default: () => t('deleteTip')
-          }
-        ),
-      ])
+      return h(RowActions, {
+        'data-row-id': row.id,
+        label: t('action'),
+        actions: [
+          { key: 'modify', label: t('modify'), run: () => edit(row) },
+          { key: 'delete', label: t('delete'), danger: true, run: () => { removing.value = row } },
+        ],
+      })
     }
   }
 ])
@@ -126,8 +128,15 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div>
-    <n-modal v-model:show="showModal" preset="dialog">
+  <div ref="tableRegion">
+    <n-modal :show="!!removing" preset="dialog" :title="t('deleteTip')" @update:show="value => { if (!value) removing = null }">
+      <p>{{ removing?.address }}</p>
+      <template #action>
+        <n-button data-testid="sender-access-cancel-delete" :disabled="loading" @click="removing = null">{{ cancel }}</n-button>
+        <n-button data-testid="sender-access-row-button-2" type="error" :loading="loading" @click="remove">{{ t('delete') }}</n-button>
+      </template>
+    </n-modal>
+    <n-modal v-model:show="showModal" preset="dialog" :title="t('modify')">
       <p>{{ curRow.address }}</p>
       <p>{{ t('modalTip') }}</p>
       <n-form-item :show-label="false">
@@ -139,7 +148,7 @@ onMounted(async () => {
         <n-input-number data-testid="admin-sender-access-sender-balance" v-model:value="senderBalance" :min="0" :max="1000" />
       </n-form-item>
       <template #action>
-        <n-button data-testid="admin-sender-access-update-data" :loading="loading" @click="updateData()" size="small" tertiary type="primary">
+        <n-button data-testid="admin-sender-access-update-data" class="mail-primary" :loading="loading" @click="updateData()" size="small" tertiary type="primary">
           {{ t('ok') }}
         </n-button>
       </template>
@@ -155,7 +164,7 @@ onMounted(async () => {
         {{ t('itemCount') }}: {{ itemCount }}
       </template>
     </MailPagination>
-    <n-data-table class="mail-table" :scroll-x="data.length ? tableWidth : undefined" :scrollbar-props="{ trigger: 'none' }"
+    <n-data-table class="mail-table" :class="{ 'mail-table--compact': narrow }" :scroll-x="data.length ? tableWidth : undefined" :scrollbar-props="{ trigger: 'none' }"
             :columns="columns" :data="data" :bordered="false" embedded />
   </div>
 </template>

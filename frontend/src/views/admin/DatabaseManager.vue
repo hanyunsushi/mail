@@ -2,7 +2,6 @@
 import MailSelect from '@/design/MailSelect.vue'
 import { computed, ref, onMounted } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
-import { CleaningServicesFilled } from '@vicons/material'
 
 import { api } from '../../api'
 import { init } from 'vooks/lib/on-fonts-ready';

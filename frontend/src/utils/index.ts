@@ -19,22 +19,19 @@ export const getRouterPathWithLang = (path: string, lang: string) => {
     return getPathWithLocale(path, normalizedLang);
 }
 
-export const utcToLocalDate = (utcDate: string | null | undefined, useUTCDate: boolean) => {
-    if (!utcDate) return '';
-    const utcDateString = `${utcDate} UTC`;
-    if (useUTCDate) {
-        return utcDateString;
-    }
-    try {
-        const date = new Date(utcDateString);
-        // if invalid date string
-        if (isNaN(date.getTime())) return utcDateString;
+// D1 returns UTC without a zone. Avoid non-standard "YYYY-MM-DD HH:mm:ss UTC"
+// parsing, which fails on WebKit. Leave explicitly zoned ISO timestamps intact.
+export const parseWorkerDate = (value: string): Date => {
+    const bare = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(value);
+    return new Date(bare ? value.replace(' ', 'T') + 'Z' : value);
+}
 
-        return date.toLocaleString();
-    } catch (e) {
-        console.error(e);
-    }
-    return utcDateString;
+export const utcToLocalDate = (value: string | null | undefined, useUTCDate: boolean) => {
+    if (!value) return '';
+    const date = parseWorkerDate(value);
+    if (Number.isNaN(date.getTime())) return value;
+    if (useUTCDate) return date.toISOString().slice(0, 19).replace('T', ' ') + ' UTC';
+    return date.toLocaleString();
 }
 
 export const EXPIRY_PRESET_SECONDS: Record<string, number> = {

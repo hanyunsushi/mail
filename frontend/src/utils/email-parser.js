@@ -1,4 +1,22 @@
 import PostalMime from 'postal-mime';
+import DOMPurify from 'dompurify';
+
+// The parser can join adjacent HTML blocks in its plain-text fallback.
+// Inspect a bounded prefix in an inert fragment. Only plain text leaves here.
+export function mailPreview(mail) {
+    const compact = value => value.slice(0, 640).replace(/\s+/g, ' ').trim();
+    const text = compact(mail.text || '');
+    if (mail.bodyFormat !== 'html' || !mail.message) return text;
+    const blocks = ['br', 'p', 'div', 'li', 'td', 'th', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
+    const fragment = DOMPurify.sanitize(mail.message.slice(0, 4096), {
+        RETURN_DOM_FRAGMENT: true,
+        ALLOWED_TAGS: blocks,
+        ALLOWED_ATTR: [],
+    });
+    for (const node of fragment.querySelectorAll(blocks.join(','))) node.after(' ');
+    return compact(fragment.textContent) || text;
+}
+
 
 function humanFileSize(size) {
     const i = size === 0 ? 0 : Math.floor(Math.log(size) / Math.log(1024));

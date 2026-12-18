@@ -2,7 +2,8 @@
 import { computed } from 'vue';
 import { useThemeVars } from 'naive-ui';
 import { useGlobalState } from '../store';
-import { utcToLocalDate } from '../utils';
+import { mailPreview } from '../utils/email-parser';
+import { parseWorkerDate, utcToLocalDate } from '../utils';
 import AiExtractInfo from './AiExtractInfo.vue';
 import { useScopedI18n } from '@/i18n/app';
 
@@ -20,7 +21,12 @@ const props = defineProps({
   previewLineClamp: { type: Number, default: 0 },
 });
 
-const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
+const receivedAt = computed(() => parseWorkerDate(props.mail.created_at ?? ''))
+const preview = computed(() => props.previewLineClamp > 0 ? mailPreview(props.mail) : '')
+const sender = computed(() => {
+  const address = props.mail.source || ''
+  return address.replace(/\s*<[^<>]+>$/, '').trim() || address || '—'
+})
 </script>
 
 <template>
@@ -28,8 +34,8 @@ const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
     <n-flex align="center" :wrap="false" :size="6">
       <div class="mail-summary-sender" :title="mail.source">
         <span v-if="enableMailReadStatus && mail.is_unread === 1" class="mail-summary-unread-dot" />
-        <n-ellipsis>
-          <n-text v-if="showEMailTo" depth="3" class="mail-summary-muted">{{ t('from') }}: </n-text><n-text depth="2">{{ mail.source || '—' }}</n-text>
+        <n-ellipsis :tooltip="false">
+          <n-text depth="2">{{ sender }}</n-text>
         </n-ellipsis>
       </div>
       <n-text depth="3" class="mail-summary-date mail-summary-muted" :title="utcToLocalDate(mail.created_at, useUTCDate)">
@@ -44,10 +50,10 @@ const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
       </n-ellipsis>
     </div>
     <div class="mail-summary-subject" :title="`ID: ${mail.id}\n${mail.subject || ''}`">
-      <n-ellipsis><n-text strong depth="1">{{ mail.subject || '—' }}</n-text></n-ellipsis>
+      <n-ellipsis :line-clamp="2"><n-text strong depth="1">{{ mail.subject || '—' }}</n-text></n-ellipsis>
     </div>
-    <div v-if="mail.text && previewLineClamp > 0" class="mail-summary-preview">
-      <n-ellipsis :line-clamp="previewLineClamp" :tooltip="false"><n-text depth="3" class="mail-summary-muted">{{ mail.text }}</n-text></n-ellipsis>
+    <div v-if="preview && previewLineClamp > 0" class="mail-summary-preview">
+      <n-ellipsis :line-clamp="previewLineClamp" :tooltip="false"><n-text depth="3" class="mail-summary-muted">{{ preview }}</n-text></n-ellipsis>
     </div>
     <AiExtractInfo :metadata="mail.metadata" compact />
   </div>
@@ -97,9 +103,10 @@ const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
 .mail-summary-preview {
   font-size: 13px;
   line-height: 18px;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
+.mail-summary-subject :deep(.n-ellipsis),
 .mail-summary-preview :deep(.n-ellipsis) {
   display: -webkit-box;
   overflow-wrap: anywhere;

@@ -1,7 +1,9 @@
 <script setup>
+import WorkspaceNav from '@/design/WorkspaceNav.vue'
+import { useSessionStorage } from '@vueuse/core'
 import { useFormAction } from '@/design/form-action'
 import { useWorkspaceTabs } from '@/design/tabs'
-import { computed, onMounted, ref } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue';
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
 
@@ -35,32 +37,17 @@ import AiExtractSettings from './admin/AiExtractSettings.vue';
 import RedeemCodes from './admin/RedeemCodes.vue';
 
 const {
-  adminAuth, showAdminAuth, adminTab, adminMailView, loading,
+  adminAuth, showAdminAuth, adminTab, adminMailView, loading, beginRequest,
   globalTabplacement, showAdminPage, userSettings,
   openSettings, showUserSystem
 } = useGlobalState()
-
-const tabPlacement = useWorkspaceTabs(adminTab, globalTabplacement, openSettings, 'account', {
-  qucickSetup: () => true,
-  account: () => true,
-  user: s => !s.disableUserSystem,
-  mails: () => true,
-  telegram: () => true,
-  statistics: () => true,
-  redeemCodes: s => s.enableRedeemCode,
-  maintenance: () => true,
-  appearance: () => true,
-  adminAccount: () => true,
-  about: () => true,
-})
 
 const message = useMessage()
 const router = useRouter()
 
 const SendMail = defineAsyncComponent(() => {
-  loading.value = true;
-  return import('./admin/SendMail.vue')
-    .finally(() => loading.value = false);
+  const finish = beginRequest()
+  return import('./admin/SendMail.vue').finally(finish)
 });
 
 const cfToken = ref('')
@@ -99,6 +86,74 @@ const handleLogout = async () => {
 }
 
 const { t, locale } = useScopedI18n('views.Admin')
+const { t: inboxT } = useScopedI18n('views.Index')
+
+// 二级侧边栏。两个层级共用同一份菜单和权限判断，重名子页以所属分区区分。
+const sections = useSessionStorage('mailAdminSections', {})
+function leaf(value, label, component) {
+  return { value, label: t(label), component }
+}
+function group(value, label, entries) {
+  const children = entries.filter(Boolean).map(item => ({ ...item, value: value + '/' + item.value }))
+  const remembered = value === 'mails' ? adminMailView.value : sections.value?.[value]
+  const selected = children.find(item => item.value === value + '/' + remembered)?.value ?? children[0].value
+  return { value, label: t(label), children, selected }
+}
+const items = computed(() => [
+  group('qucickSetup', 'qucickSetup', [
+    leaf('database', 'database', DatabaseManager),
+    leaf('account_settings', 'mailbox_settings', AccountSettings),
+    showUserSystem.value && leaf('user_settings', 'user_settings', UserSettings),
+    leaf('workerconfig', 'workerconfig', WorkerConfig),
+  ]),
+  group('account', 'mailbox_management', [
+    leaf('account', 'mailbox_list', Account),
+    leaf('account_create', 'mailbox_create', CreateAccount),
+    leaf('account_settings', 'mailbox_settings', AccountSettings),
+    leaf('senderAccess', 'senderAccess', SenderAccess),
+    leaf('ipBlacklistSettings', 'ipBlacklistSettings', IpBlacklistSettings),
+    leaf('aiExtractSettings', 'aiExtractSettings', AiExtractSettings),
+    leaf('webhook', 'webhookSettings', Webhook),
+  ]),
+  showUserSystem.value && group('user', 'user', [
+    leaf('user_management', 'user_management', UserManagement),
+    leaf('user_settings', 'user_settings', UserSettings),
+    leaf('userOauth2Settings', 'userOauth2Settings', UserOauth2Settings),
+    leaf('roleAddressConfig', 'roleAddressConfig', RoleAddressConfig),
+  ]),
+  group('mails', 'mails', [
+    { value: 'mails', label: inboxT('inbox'), component: Mails },
+    leaf('unknow', 'unknow', MailsUnknow),
+    leaf('sendBox', 'sendBox', SendBox),
+    leaf('sendMail', 'sendMail', SendMail),
+    leaf('mailWebhook', 'mailWebhook', MailWebhook),
+  ]),
+  leaf('telegram', 'telegram', Telegram),
+  leaf('statistics', 'statistics', Statistics),
+  openSettings.value.enableRedeemCode && leaf('redeemCodes', 'redeemCodes', RedeemCodes),
+  group('maintenance', 'maintenance', [
+    leaf('database', 'database', DatabaseManager),
+    leaf('workerconfig', 'workerconfig', WorkerConfig),
+    leaf('maintenance', 'maintenance', Maintenance),
+  ]),
+  leaf('appearance', 'appearance', Appearance),
+  leaf('adminAccount', 'adminAccount'),
+  leaf('about', 'about', About),
+].filter(Boolean))
+const tabPlacement = useWorkspaceTabs(adminTab, globalTabplacement, openSettings, 'account', items)
+const current = computed(() => items.value.find(item => item.value === adminTab.value))
+const page = computed({
+  get: () => current.value?.selected ?? adminTab.value,
+  set: value => {
+    const [section, child] = value.split('/')
+    if (section === 'mails') adminMailView.value = child
+    else if (child) sections.value = { ...sections.value, [section]: child }
+    adminTab.value = section
+  },
+})
+const activeScreen = computed(() => current.value?.children
+  ? current.value.children.find(child => child.value === page.value)?.component
+  : current.value?.component)
 
 const showAdminPasswordModal = computed(() => !showAdminPage.value || showAdminAuth.value)
 const { t: headerT } = useScopedI18n('views.Header')
@@ -142,111 +197,10 @@ onMounted(async () => {
         </n-button>
       </template>
     </n-modal>
-    <n-tabs v-visible-tab v-if="showAdminPage" type="card" v-model:value="adminTab" :placement="tabPlacement">
-      <n-tab-pane name="qucickSetup" :tab="t('qucickSetup')">
-        <n-tabs v-visible-tab key="quick-setup-tabs" type="bar" justify-content="center" animated>
-          <n-tab-pane name="database" :tab="t('database')">
-            <DatabaseManager />
-          </n-tab-pane>
-          <n-tab-pane name="account_settings" :tab="t('mailbox_settings')">
-            <AccountSettings />
-          </n-tab-pane>
-          <n-tab-pane v-if="showUserSystem" name="user_settings" :tab="t('user_settings')">
-            <UserSettings />
-          </n-tab-pane>
-          <n-tab-pane name="workerconfig" :tab="t('workerconfig')">
-            <WorkerConfig />
-          </n-tab-pane>
-        </n-tabs>
-      </n-tab-pane>
-      <n-tab-pane name="account" :tab="t('mailbox_management')">
-        <n-tabs v-visible-tab key="account-tabs" type="bar" justify-content="center" animated>
-          <n-tab-pane name="account" :tab="t('mailbox_list')">
-            <Account />
-          </n-tab-pane>
-          <n-tab-pane name="account_create" :tab="t('mailbox_create')">
-            <CreateAccount />
-          </n-tab-pane>
-          <n-tab-pane name="account_settings" :tab="t('mailbox_settings')">
-            <AccountSettings />
-          </n-tab-pane>
-          <n-tab-pane name="senderAccess" :tab="t('senderAccess')">
-            <SenderAccess />
-          </n-tab-pane>
-          <n-tab-pane name="ipBlacklistSettings" :tab="t('ipBlacklistSettings')">
-            <IpBlacklistSettings />
-          </n-tab-pane>
-          <n-tab-pane name="aiExtractSettings" :tab="t('aiExtractSettings')">
-            <AiExtractSettings />
-          </n-tab-pane>
-          <n-tab-pane name="webhook" :tab="t('webhookSettings')">
-            <Webhook />
-          </n-tab-pane>
-        </n-tabs>
-      </n-tab-pane>
-      <n-tab-pane v-if="showUserSystem" name="user" :tab="t('user')">
-        <n-tabs v-visible-tab key="user-tabs" type="bar" justify-content="center" animated>
-          <n-tab-pane name="user_management" :tab="t('user_management')">
-            <UserManagement />
-          </n-tab-pane>
-          <n-tab-pane name="user_settings" :tab="t('user_settings')">
-            <UserSettings />
-          </n-tab-pane>
-          <n-tab-pane name="userOauth2Settings" :tab="t('userOauth2Settings')">
-            <UserOauth2Settings />
-          </n-tab-pane>
-          <n-tab-pane name="roleAddressConfig" :tab="t('roleAddressConfig')">
-            <RoleAddressConfig />
-          </n-tab-pane>
-        </n-tabs>
-      </n-tab-pane>
-      <n-tab-pane name="mails" :tab="t('mails')">
-        <n-tabs v-visible-tab key="mails-tabs" v-model:value="adminMailView" type="bar" justify-content="center" animated>
-          <n-tab-pane name="mails" :tab="t('mails')">
-            <Mails />
-          </n-tab-pane>
-          <n-tab-pane name="unknow" :tab="t('unknow')">
-            <MailsUnknow />
-          </n-tab-pane>
-          <n-tab-pane name="sendBox" :tab="t('sendBox')">
-            <SendBox />
-          </n-tab-pane>
-          <n-tab-pane name="sendMail" :tab="t('sendMail')">
-            <SendMail />
-          </n-tab-pane>
-          <n-tab-pane name="mailWebhook" :tab="t('mailWebhook')">
-            <MailWebhook />
-          </n-tab-pane>
-        </n-tabs>
-      </n-tab-pane>
-      <n-tab-pane name="telegram" :tab="t('telegram')">
-        <Telegram />
-      </n-tab-pane>
-      <n-tab-pane name="statistics" :tab="t('statistics')">
-        <Statistics />
-      </n-tab-pane>
-      <n-tab-pane v-if="openSettings.enableRedeemCode" name="redeemCodes" :tab="t('redeemCodes')">
-        <RedeemCodes />
-      </n-tab-pane>
-      <n-tab-pane name="maintenance" :tab="t('maintenance')">
-        <n-tabs v-visible-tab key="maintenance-tabs" type="bar" justify-content="center" animated>
-          <n-tab-pane name="database" :tab="t('database')">
-            <DatabaseManager />
-          </n-tab-pane>
-          <n-tab-pane name="workerconfig" :tab="t('workerconfig')">
-            <WorkerConfig />
-          </n-tab-pane>
-          <n-tab-pane name="maintenance" :tab="t('maintenance')">
-            <Maintenance />
-          </n-tab-pane>
-        </n-tabs>
-      </n-tab-pane>
-      <n-tab-pane name="appearance" :tab="t('appearance')">
-        <Appearance />
-      </n-tab-pane>
-      <n-tab-pane name="adminAccount" :tab="t('adminAccount')">
-        <div style="display: flex; justify-content: center; padding: 20px;">
-          <n-card style="width: 600px;">
+    <WorkspaceNav v-if="showAdminPage" v-model="page" :items="items" :placement="tabPlacement" :label="headerT('admin')">
+      <template v-if="page === 'adminAccount'">
+        <div class="admin-identity">
+          <n-card style="width: min(100%, 600px);">
             <n-space vertical>
               <n-text strong>{{ t('loginMethod') }}</n-text>
               <n-text>{{ currentLoginMethod }}</n-text>
@@ -257,11 +211,9 @@ onMounted(async () => {
             </n-space>
           </n-card>
         </div>
-      </n-tab-pane>
-      <n-tab-pane name="about" :tab="t('about')">
-        <About />
-      </n-tab-pane>
-    </n-tabs>
+      </template>
+      <component v-else-if="activeScreen" :is="activeScreen" :key="page" />
+    </WorkspaceNav>
     <n-modal v-model:show="showLogoutModal" preset="dialog" :title="t('logoutConfirmTitle')">
       <p>{{ t('logoutConfirmContent') }}</p>
       <template #action>
@@ -274,8 +226,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.n-pagination {
-  margin-top: 10px;
-  margin-bottom: 10px;
-}
+/* 展示卡片。账户信息在窄屏保持正文宽度。 */
+.admin-identity { display:flex; justify-content:center; }
 </style>

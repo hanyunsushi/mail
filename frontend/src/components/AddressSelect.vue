@@ -1,11 +1,11 @@
 <script setup>
+import SfIcon from '@/design/components/SfIcon.vue'
 import MailSelect from '@/design/MailSelect.vue'
 import { computed, h, onMounted, ref, watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
 import { NTag, useMessage } from 'naive-ui'
 import useClipboard from 'vue-clipboard3'
-import { Copy } from '@vicons/fa'
 
 import { useGlobalState } from '../store'
 import { api } from '../api'
@@ -228,7 +228,7 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
             class="address-select" />
         <slot name="actions" />
         <n-button data-testid="address-select-copy" v-if="showCopy" class="address-copy mail-primary" @click="copy" :size="size" type="primary">
-            <n-icon :component="Copy" /> {{ t('copy') }}
+            <n-icon><SfIcon name="copy" /></n-icon> {{ t('copy') }}
         </n-button>
     </n-flex>
 </template>

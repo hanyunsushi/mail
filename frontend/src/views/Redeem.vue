@@ -1,14 +1,9 @@
 <script setup>
+import SfIcon from '@/design/components/SfIcon.vue'
 import MailSelect from '@/design/MailSelect.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import {
-    AlternateEmailOutlined,
-    ArrowBackOutlined,
-    CheckCircleOutlined,
-    RedeemOutlined,
-    SendOutlined,
-} from '@vicons/material'
+import { ArrowBackOutlined } from '@vicons/material'
 
 import { api } from '../api'
 import AddressCredentialContent from '../components/AddressCredentialContent.vue'
@@ -49,17 +44,17 @@ const codeStatusType = computed(() => {
 const redeemTypes = computed(() => [
     {
         type: 'role',
-        icon: RedeemOutlined,
+        icon: 'redeem',
         title: t('roleTitle'),
     },
     {
         type: 'send_balance',
-        icon: SendOutlined,
+        icon: 'send',
         title: t('balanceTitle'),
     },
     {
         type: 'address_prefix_once',
-        icon: AlternateEmailOutlined,
+        icon: 'prefix',
         title: t('prefixTitle'),
     },
 ])
@@ -274,7 +269,7 @@ onMounted(loadContext)
                 </n-button>
                 <div class="heading-copy">
                     <div class="heading-icon">
-                        <n-icon :component="RedeemOutlined" />
+                        <n-icon><SfIcon name="redeem" /></n-icon>
                     </div>
                     <div>
                         <h1>{{ t('title') }}</h1>
@@ -286,7 +281,7 @@ onMounted(loadContext)
                     <div class="type-grid">
                         <div v-for="item in redeemTypes" :key="item.type" class="type-card"
                             :class="{ active: activeRedeemType === item.type }">
-                            <n-icon :component="item.icon" />
+                            <n-icon><SfIcon :name="item.icon" :filled="activeRedeemType === item.type" /></n-icon>
                             <span>{{ item.title }}</span>
                         </div>
                     </div>
@@ -294,7 +289,7 @@ onMounted(loadContext)
 
                 <n-divider />
                 <div v-if="completed" class="success-state">
-                    <n-icon :component="CheckCircleOutlined" />
+                    <n-icon><SfIcon name="success" :filled="true" /></n-icon>
                     <h2>{{ t('success') }}</h2>
                     <p v-if="completed.type === 'role'">
                         {{ t('roleSuccess', { role: completed.role, email: completed.user_email }) }}
@@ -334,7 +329,7 @@ onMounted(loadContext)
 
                         <template v-if="codeInfo.redeem_type === 'role'">
                             <div class="detail-heading">
-                                <n-icon :component="RedeemOutlined" />
+                                <n-icon><SfIcon name="redeem" /></n-icon>
                                 <div>
                                     <h2>{{ t('roleTitle') }}</h2>
                                     <p>{{ t('roleDescription', { role: codeInfo.value }) }}</p>
@@ -364,7 +359,7 @@ onMounted(loadContext)
 
                         <template v-else-if="codeInfo.redeem_type === 'send_balance'">
                             <div class="detail-heading">
-                                <n-icon :component="SendOutlined" />
+                                <n-icon><SfIcon name="send" /></n-icon>
                                 <div>
                                     <h2>{{ t('balanceTitle') }}</h2>
                                     <p>{{ t('balanceDescription', { amount: codeInfo.value }) }}</p>
@@ -394,7 +389,7 @@ onMounted(loadContext)
 
                         <template v-else>
                             <div class="detail-heading">
-                                <n-icon :component="AlternateEmailOutlined" />
+                                <n-icon><SfIcon name="prefix" /></n-icon>
                                 <div>
                                     <h2>{{ t('prefixTitle') }}</h2>
                                     <p>{{ codeInfo.value

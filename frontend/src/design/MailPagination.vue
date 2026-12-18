@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { useElementSize, useMediaQuery } from '@vueuse/core'
+import { useContentWidth } from './content-width'
+import { useMediaQuery } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 import { getNaiveLocaleConfig } from '@/i18n/naive-locale'
 import MailSelect from './MailSelect.vue'
@@ -13,7 +14,7 @@ const suffix = computed(() => getNaiveLocaleConfig(locale.value).locale.Paginati
 const options = computed(() => (props.pageSizes ?? []).map(value => ({ value, label: value + ' / ' + suffix.value })))
 const pages = computed(() => Math.max(1, Math.ceil((props.itemCount || 0) / size.value)))
 const track = ref(null)
-const { width } = useElementSize(track)
+const width = useContentWidth(track)
 const touch = useMediaQuery('(pointer: coarse)')
 // 分页。按实际页码区宽度决定是否使用可编辑的页码，避免总数、操作和选择器争抢空间。
 const capacity = computed(() => Math.floor(width.value / (touch.value ? 48 : 36)) - 2)

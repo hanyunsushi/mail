@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest'
-import { effectScope, nextTick, ref } from 'vue'
+import { computed, effectScope, nextTick, ref } from 'vue'
 import { useFormAction } from './form-action'
 import { usePagedQuery } from './paged-query'
 import { useLoadingIndicator } from './request-state'
@@ -8,7 +8,7 @@ import { splitRange } from './reader'
 import { useWorkspaceTabs } from './tabs'
 import { panelTarget } from './panel'
 import { dashboardData } from '../views/admin/statistics-data'
-import { releaseAttachments } from '../utils/email-parser'
+import { mailPreview, releaseAttachments } from '../utils/email-parser'
 
 describe('mail workspace', () => {
   it('keeps one indicator through the handover to a nested request without delaying business state', () => {
@@ -53,9 +53,9 @@ describe('mail workspace', () => {
     const tab = ref('sent')
     const settings = ref({ fetched: false })
     const placement = ref('bad')
-    const result = scope.run(() => useWorkspaceTabs(tab, placement, settings, 'inbox', {
-      inbox: () => true, sent: s => s.enableSendMail,
-    }))
+    const items = computed(() => settings.value.enableSendMail
+      ? [{ value: 'inbox' }, { value: 'sent' }] : [{ value: 'inbox' }])
+    const result = scope.run(() => useWorkspaceTabs(tab, placement, settings, 'inbox', items))
     expect(tab.value).toBe('sent')
     expect(result.value).toBe('top')
     expect(placement.value).toBe('bad')
@@ -75,6 +75,14 @@ describe('mail workspace', () => {
     root.innerHTML = '<div class="n-drawer"><div class="n-modal"><button></button></div></div>'
     expect(panelTarget(root.querySelector('button'))).toBe(root.querySelector('.n-modal'))
     expect(panelTarget(root)).toBe('body')
+  })
+  it('separates adjacent HTML blocks in previews while retaining supplied text and inline words', () => {
+    const mail = { bodyFormat: 'html', text: 'HeadingBody', message:
+      '<style>p{color:red}</style><h2>Heading</h2><p>Bo<b>dy</b><br>More &amp; more</p>' }
+    expect(mailPreview(mail)).toBe('Heading Body More & more')
+    expect(mailPreview({ ...mail, bodyFormat: 'both', text: 'Plain text' })).toBe('Plain text')
+    expect(mailPreview({ bodyFormat: 'text', text: 'x'.repeat(900) })).toHaveLength(640)
+    expect(mail.text).toBe('HeadingBody')
   })
   it('only releases attachment object URLs owned by the message', () => {
     const revoke = vi.fn()
@@ -121,6 +129,7 @@ describe('authentication forms', () => {
 describe('table queries', () => {
   it('encodes plus addresses, starts searches on page one and resets a stale total', async () => {
     const read = vi.fn().mockResolvedValueOnce({ results: [1], count: 80 })
+      .mockResolvedValueOnce({ results: [21], count: 0 })
       .mockResolvedValue({ results: [], count: 0 })
     const table = usePagedQuery(read, vi.fn())
     await table.fetchData()

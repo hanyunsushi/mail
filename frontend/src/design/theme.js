@@ -14,7 +14,7 @@ export function mailTheme(dark) {
       infoColor: secondary, infoColorHover: ink, infoColorPressed: secondary, infoColorSuppl: secondary,
       errorColor: '#ff383c', warningColor: '#ff8d28', successColor: '#34c759',
       bodyColor: bg, baseColor: bg, cardColor: card, modalColor: bg, popoverColor: bg,
-      textColorBase: ink, textColor1: ink, textColor2: secondary, dividerColor: line,
+      textColorBase: ink, textColor1: ink, textColor2: secondary, textColor3: dark ? '#b8b8b8' : '#606060', dividerColor: line,
       borderColor: line, hoverColor: track, borderRadius: '18px', borderRadiusSmall: '8px',
     },
     Button: { borderRadiusMedium: '8px', textColorPrimary: bg, textColorHoverPrimary: bg, textColorPressedPrimary: bg },

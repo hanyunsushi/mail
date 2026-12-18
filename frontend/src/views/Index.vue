@@ -1,13 +1,14 @@
 <script setup>
+import SfIcon from '@/design/components/SfIcon.vue'
+import WorkspaceNav from '@/design/WorkspaceNav.vue'
 import { useWorkspaceTabs } from '@/design/tabs'
-import { defineAsyncComponent, watch } from 'vue'
+import { computed, defineAsyncComponent, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRoute } from 'vue-router'
 
 import { useGlobalState } from '../store'
 import { api } from '../api'
 import { useIsMobile } from '../utils/composables'
-import { FullscreenExitOutlined } from '@vicons/material'
 
 import AddressBar from './index/AddressBar.vue';
 import MailBox from '../components/MailBox.vue';
@@ -20,28 +21,15 @@ import Attachment from './index/Attachment.vue';
 import About from './common/About.vue';
 import SimpleIndex from './index/SimpleIndex.vue';
 
-const { loading, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex } = useGlobalState()
-
-const tabPlacement = useWorkspaceTabs(indexTab, globalTabplacement, openSettings, 'mailbox', {
-  mailbox: () => true,
-  sendbox: s => s.enableSendMail,
-  sendmail: s => s.enableSendMail,
-  accountSettings: () => true,
-  appearance: () => true,
-  auto_reply: s => s.enableAutoReply,
-  webhook: s => s.enableWebhook,
-  s3_attachment: s => s.isS3Enabled,
-  about: s => s.enableIndexAbout,
-})
+const { beginRequest, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex } = useGlobalState()
 
 const message = useMessage()
 const route = useRoute()
 const isMobile = useIsMobile()
 
 const SendMail = defineAsyncComponent(() => {
-  loading.value = true;
-  return import('./index/SendMail.vue')
-    .finally(() => loading.value = false);
+  const finish = beginRequest()
+  return import('./index/SendMail.vue').finally(finish)
 });
 
 const { t } = useScopedI18n('views.Index')
@@ -108,6 +96,19 @@ watch(() => route.query.mail_id, id => {
   mailIdQuery.value = id || ''
   queryMail()
 }, { immediate: true })
+const { t: navT } = useScopedI18n('views.Header')
+const items = computed(() => [
+  { value: 'mailbox', label: t('inbox') },
+  openSettings.value.enableSendMail && { value: 'sendbox', label: t('sendbox') },
+  openSettings.value.enableSendMail && { value: 'sendmail', label: t('sendmail') },
+  { value: 'accountSettings', label: t('mailboxSettings') },
+  { value: 'appearance', label: t('appearance') },
+  openSettings.value.enableAutoReply && { value: 'auto_reply', label: t('auto_reply') },
+  openSettings.value.enableWebhook && { value: 'webhook', label: t('webhookSettings') },
+  openSettings.value.isS3Enabled && { value: 's3_attachment', label: t('s3Attachment') },
+  openSettings.value.enableIndexAbout && { value: 'about', label: t('about') },
+].filter(Boolean))
+const tabPlacement = useWorkspaceTabs(indexTab, globalTabplacement, openSettings, 'mailbox', items)
 </script>
 
 <template>
@@ -117,18 +118,16 @@ watch(() => route.query.mail_id, id => {
     </div>
     <div v-else>
       <AddressBar />
-      <n-tabs v-visible-tab v-if="settings.address" type="card" v-model:value="indexTab" :placement="tabPlacement">
-        <template #prefix v-if="!isMobile">
+      <WorkspaceNav v-if="settings.address" :items="items" :label="navT('mailbox')" v-model="indexTab" :placement="tabPlacement">
+        <template #extra v-if="!isMobile">
           <n-button data-testid="index-use-simple-index" @click="useSimpleIndex = true" tertiary size="small">
             <template #icon>
-              <n-icon>
-                <FullscreenExitOutlined />
-              </n-icon>
+              <n-icon><SfIcon name="compact" /></n-icon>
             </template>
             {{ t('enterSimpleMode') }}
           </n-button>
         </template>
-        <n-tab-pane name="mailbox" :tab="t('inbox')">
+        <template v-if="indexTab === 'mailbox'">
           <div v-if="showMailIdQuery" style="margin-bottom: 10px;">
             <n-input-group>
               <n-input data-testid="index-mail-id-query" v-model:value="mailIdQuery" />
@@ -142,33 +141,33 @@ watch(() => route.query.mail_id, id => {
             :fetchMailData="fetchMailData" :deleteMail="deleteMail" :showFilterInput="true"
             :enableMailReadStatus="openSettings.enableMailReadStatus" :updateMailReadStatus="updateMailReadStatus"
             :enableMailProcessing="settings.enableMailProcessing || settings.enableCustomMailProcessing" />
-        </n-tab-pane>
-        <n-tab-pane v-if="openSettings.enableSendMail" name="sendbox" :tab="t('sendbox')">
+        </template>
+        <template v-if="indexTab === 'sendbox' && openSettings.enableSendMail">
           <SendBox :fetchMailData="fetchSenboxData" :enableUserDeleteEmail="openSettings.enableUserDeleteEmail"
             :deleteMail="deleteSenboxMail" />
-        </n-tab-pane>
-        <n-tab-pane v-if="openSettings.enableSendMail" name="sendmail" :tab="t('sendmail')">
+        </template>
+        <template v-if="indexTab === 'sendmail' && openSettings.enableSendMail">
           <SendMail />
-        </n-tab-pane>
-        <n-tab-pane name="accountSettings" :tab="t('mailboxSettings')">
+        </template>
+        <template v-if="indexTab === 'accountSettings'">
           <AccountSettings />
-        </n-tab-pane>
-        <n-tab-pane name="appearance" :tab="t('appearance')">
+        </template>
+        <template v-if="indexTab === 'appearance'">
           <Appearance :showUseSimpleIndex="true" />
-        </n-tab-pane>
-        <n-tab-pane v-if="openSettings.enableAutoReply" name="auto_reply" :tab="t('auto_reply')">
+        </template>
+        <template v-if="indexTab === 'auto_reply' && openSettings.enableAutoReply">
           <AutoReply />
-        </n-tab-pane>
-        <n-tab-pane v-if="openSettings.enableWebhook" name="webhook" :tab="t('webhookSettings')">
+        </template>
+        <template v-if="indexTab === 'webhook' && openSettings.enableWebhook">
           <Webhook />
-        </n-tab-pane>
-        <n-tab-pane v-if="openSettings.isS3Enabled" name="s3_attachment" :tab="t('s3Attachment')">
+        </template>
+        <template v-if="indexTab === 's3_attachment' && openSettings.isS3Enabled">
           <Attachment />
-        </n-tab-pane>
-        <n-tab-pane v-if="openSettings.enableIndexAbout" name="about" :tab="t('about')">
+        </template>
+        <template v-if="indexTab === 'about' && openSettings.enableIndexAbout">
           <About />
-        </n-tab-pane>
-      </n-tabs>
+        </template>
+      </WorkspaceNav>
     </div>
   </div>
 </template>

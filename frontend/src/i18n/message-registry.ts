@@ -510,8 +510,8 @@ export const MESSAGE_REGISTRY = {
   },
   "views.user.UserMailBox": {
     "addressQueryTip": {
-      "en": "Leave blank to query all addresses",
-      "zh": "留空查询所有地址"
+      "en": "All addresses",
+      "zh": "全部邮箱地址"
     },
     "query": {
       "en": "Query",
@@ -1159,8 +1159,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "操作"
     },
     "addressQueryTip": {
-      "en": "Leave blank to query all email addresses",
-      "zh": "留空查询所有邮箱地址"
+      "en": "All addresses",
+      "zh": "全部邮箱地址"
     },
     "address": {
       "en": "Mailboxes",
@@ -1638,8 +1638,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "查询"
     },
     "queryTip": {
-      "en": "Please input address to query, leave blank to query all",
-      "zh": "请输入地址查询, 留空则查询所有"
+      "en": "All addresses",
+      "zh": "全部邮箱地址"
     }
   },
   "views.admin.AiExtractSettings": {
@@ -1809,8 +1809,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "请复制邮箱地址凭证，你可以使用它登录你的邮箱。"
     },
     "addressQueryTip": {
-      "en": "Leave blank to query all email addresses",
-      "zh": "留空查询所有邮箱地址"
+      "en": "All addresses",
+      "zh": "全部邮箱地址"
     },
     "clearInbox": {
       "en": "Clear Inbox",
@@ -3022,8 +3022,8 @@ export const MESSAGE_REGISTRY = {
   },
   "views.admin.Mails": {
     "addressQueryTip": {
-      "en": "Leave blank to query all addresses",
-      "zh": "留空查询所有地址"
+      "en": "All addresses",
+      "zh": "全部邮箱地址"
     },
     "query": {
       "en": "Query",
@@ -3031,6 +3031,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.admin.Maintenance": {
+    "zeroDaysWarning": { "en": "A zero-day limit deletes all matching records. This cannot be undone.", "zh": "设为 0 天会清空所有符合条件的记录，操作无法撤销。" },
     "expiredAddressLabel": {
       "en": "Cleanup expired addresses",
       "zh": "清理已过期的邮箱地址"

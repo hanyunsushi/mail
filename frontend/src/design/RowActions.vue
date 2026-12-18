@@ -1,6 +1,6 @@
 <script setup>
+import SfIcon from '@/design/components/SfIcon.vue'
 import { computed } from 'vue'
-import { MenuFilled } from '@vicons/material'
 import MailPanel from './MailPanel.vue'
 defineOptions({ inheritAttrs: false })
 const props = defineProps({ label: String, actions: Array })
@@ -14,7 +14,7 @@ function run(key) {
   <MailPanel :options="available" :label="label" @select="run">
     <template #trigger="{ expanded, controls }">
       <n-button text class="mail-row-action" :aria-label="label" :title="label" v-bind="$attrs" data-testid="row-actions" aria-haspopup="menu" :aria-expanded="expanded" :aria-controls="controls">
-        <template #icon><n-icon :component="MenuFilled" /></template>
+        <template #icon><n-icon><SfIcon name="menu" :filled="expanded" /></n-icon></template>
         <span class="mail-action-name">{{ label }}</span>
       </n-button>
     </template>

@@ -1,4 +1,6 @@
 <script setup>
+import RefreshButton from '@/design/components/RefreshButton.vue'
+import { usePagedRows } from '@/design/paged-query'
 import MailPagination from '@/design/MailPagination.vue'
 import { watch, onMounted, ref, computed } from "vue";
 import { useMessage } from 'naive-ui'
@@ -7,7 +9,6 @@ import { useGlobalState } from '../store'
 import { useReader } from '@/design/reader'
 import { sanitizeHtml } from '../utils/sanitize-html'
 import SentSummary from './SentSummary.vue'
-import { SendRound } from '@vicons/material'
 
 const message = useMessage()
 const props = defineProps({
@@ -33,72 +34,53 @@ const props = defineProps({
 })
 
 const { mailboxSplitSize, beginRequest, loading } = useGlobalState()
-const { pane, isMobile, range, curMail, drawer, read } = useReader(mailboxSplitSize)
-const data = ref([])
-
-const count = ref(0)
-const fetched = ref(false)
-const page = ref(1)
-const pageSize = ref(20)
-
+const { pane, isMobile, compactTools, range, curMail, drawer, read } = useReader(mailboxSplitSize)
+const { rows: data, count, page, pageSize, fetched, pending, refresh, remove } = usePagedRows({
+  fetchPage: props.fetchMailData,
+  parse: parseSentMail,
+  beginRequest,
+  onError: error => message.error(error.message || 'error'),
+})
 
 const sanitizedMailContent = computed(() => sanitizeHtml(curMail.value?.content));
 const showCode = ref(false)
 
 const multiActionMode = ref(false)
-watch(isMobile, mobile => {
+watch(compactTools, mobile => {
   if (mobile && multiActionMode.value) multiActionModeClick(false)
 })
 
 const { t } = useScopedI18n('components.SendBox')
 
-watch([page, pageSize], async ([page, pageSize], [oldPage, oldPageSize]) => {
-  if (page !== oldPage || pageSize !== oldPageSize) {
-    await refresh();
-  }
-})
-
-let generation = 0
-const refresh = async () => {
-  const request = ++generation
+function parseSentMail(item) {
   try {
-    const { results, count: totalCount } = await props.fetchMailData(
-      pageSize.value, (page.value - 1) * pageSize.value
-    );
-    if (request !== generation) return
-    data.value = results.map((item) => {
-      try {
-        const data = JSON.parse(item.raw);
-        if (data.version == "v2") {
-          item.to_mail = data.to_name ? `${data.to_name} <${data.to_mail}>` : data.to_mail;
-          item.subject = data.subject;
-          item.is_html = data.is_html;
-          item.content = data.content;
-          item.raw = JSON.stringify(data, null, 2);
-        } else {
-          item.to_mail = data?.personalizations?.map(
-            (p) => p.to?.map((t) => t.email).join(',')
-          ).join(';');
-          item.subject = data.subject;
-          item.is_html = (data.content[0]?.type != 'text/plain');
-          item.content = data.content[0]?.value;
-          item.raw = JSON.stringify(data, null, 2);
-        }
-      } catch (error) {
-        console.log(error);
-      }
-      return item;
-    });
-    if (page.value === 1 || totalCount > 0) count.value = totalCount ?? 0
-    fetched.value = true
-    const current = data.value.find(row => row.id === curMail.value?.id)
-    if (!current) curMail.value = null
-    curMail.value = current || (!isMobile.value && data.value[0]) || null
-  } catch (error) {
-    if (request !== generation) return
-    message.error(error.message || "error");
+    const data = JSON.parse(item.raw);
+    if (data.version == "v2") {
+      item.to_mail = data.to_name ? `${data.to_name} <${data.to_mail}>` : data.to_mail;
+      item.subject = data.subject;
+      item.is_html = data.is_html;
+      item.content = data.content;
+      item.raw = JSON.stringify(data, null, 2);
+    } else {
+      item.to_mail = data?.personalizations?.map(
+        (p) => p.to?.map((t) => t.email).join(',')
+      ).join(';');
+      item.subject = data.subject;
+      item.is_html = (data.content[0]?.type != 'text/plain');
+      item.content = data.content[0]?.value;
+      item.raw = JSON.stringify(data, null, 2);
+    }
+  } catch {
+    item.content = item.raw;
   }
-};
+  return item;
+}
+
+watch([data, isMobile], () => {
+  const current = data.value.find(row => row.id === curMail.value?.id)
+  if (!current) curMail.value = null
+  curMail.value = current ?? (!isMobile.value ? data.value[0] ?? null : null)
+})
 
 const clickRow = (row) => {
   if (multiActionMode.value) row.checked = !row.checked
@@ -114,14 +96,20 @@ const onSpiltSizeChange = (size) => {
   mailboxSplitSize.value = size;
 }
 
+const deleting = ref(false)
 const deleteMail = async () => {
+  if (pending.value || deleting.value || !curMail.value) return
+  const id = curMail.value.id
+  deleting.value = true
   try {
-    await props.deleteMail(curMail.value.id);
+    await props.deleteMail(id)
+    remove(new Set([id]))
     message.success(t("success"));
-    curMail.value = null;
     await refresh();
   } catch (error) {
     message.error(error.message || "error");
+  } finally {
+    deleting.value = false
   }
 };
 
@@ -150,7 +138,7 @@ const multiActionSelectAll = (checked) => {
 }
 
 const multiActionDeleteMail = async () => {
-  if (loading.value) return
+  if (loading.value || deleting.value) return
   const finish = beginRequest()
   const deletedIds = new Set()
   try {
@@ -163,12 +151,11 @@ const multiActionDeleteMail = async () => {
       await props.deleteMail(mail.id)
       deletedIds.add(mail.id)
     }
+    remove(deletedIds)
     message.success(t("success"))
     await refresh()
   } catch (error) {
-    data.value = data.value.filter(mail => !deletedIds.has(mail.id))
-    count.value = Math.max(0, count.value - deletedIds.size)
-    if (deletedIds.has(curMail.value?.id)) curMail.value = null
+    remove(deletedIds)
     message.error(error.message || "error")
   } finally {
     finish()
@@ -182,36 +169,40 @@ onMounted(async () => {
 
 <template>
   <div ref="pane" class="mail-reader" data-design-id="mail-reader">
-    <div v-if="!isMobile" class="left">
-      <div style="margin-bottom: 10px;">
-        <n-space v-if="multiActionMode">
-          <n-button data-testid="send-box-multi-action-mode-click" @click="multiActionModeClick(false)" tertiary>
-            {{ t('cancelMultiAction') }}
-          </n-button>
-          <n-button data-testid="send-box-multi-action-select-all" @click="multiActionSelectAll(true)" tertiary>
-            {{ t('selectAll') }}
-          </n-button>
-          <n-button data-testid="send-box-multi-action-select-all-2" @click="multiActionSelectAll(false)" tertiary>
-            {{ t('unselectAll') }}
-          </n-button>
-          <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="multiActionDeleteMail">
-            <template #trigger>
-              <n-button data-testid="send-box-n-button" tertiary type="error">{{ t('delete') }}</n-button>
-            </template>
-            {{ t('deleteMailTip') }}
-          </n-popconfirm>
-        </n-space>
-        <div v-else class="mail-tools">
-          <n-button data-testid="send-box-multi-action-mode-click-2" v-if="showMultiActionMode" @click="multiActionModeClick(true)" type="primary" tertiary>
-            {{ t('multiAction') }}
-          </n-button>
-          <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
-              :page-sizes="[20, 50, 100]" />
-          <n-button data-testid="send-box-refresh" @click="refresh" type="primary" tertiary>
-            {{ t('refresh') }}
-          </n-button>
-        </div>
+    <div v-if="!compactTools" class="mail-toolbar">
+      <n-space v-if="multiActionMode">
+        <n-button data-testid="send-box-multi-action-mode-click" @click="multiActionModeClick(false)" tertiary>
+          {{ t('cancelMultiAction') }}
+        </n-button>
+        <n-button data-testid="send-box-multi-action-select-all" @click="multiActionSelectAll(true)" tertiary>
+          {{ t('selectAll') }}
+        </n-button>
+        <n-button data-testid="send-box-multi-action-select-all-2" @click="multiActionSelectAll(false)" tertiary>
+          {{ t('unselectAll') }}
+        </n-button>
+        <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="multiActionDeleteMail">
+          <template #trigger>
+            <n-button data-testid="send-box-n-button" tertiary type="error">{{ t('delete') }}</n-button>
+          </template>
+          {{ t('deleteMailTip') }}
+        </n-popconfirm>
+      </n-space>
+      <div v-else class="mail-tools">
+        <n-button data-testid="send-box-multi-action-mode-click-2" v-if="showMultiActionMode" @click="multiActionModeClick(true)" type="primary" tertiary>
+          {{ t('multiAction') }}
+        </n-button>
+        <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count"
+            :page-sizes="[20, 50, 100]" />
+        <RefreshButton data-testid="send-box-refresh" :label="t('refresh')" :loading="pending" @refresh="refresh" />
       </div>
+    </div>
+    <template v-else>
+      <div class="mail-tools mobile-tools">
+        <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple />
+        <RefreshButton data-testid="send-box-refresh-2" :label="t('refresh')" :loading="pending" @refresh="refresh" />
+      </div>
+    </template>
+    <div v-if="!isMobile" class="left">
       <n-split direction="horizontal" :max="range.max" :min="range.min" :resize-trigger-size="8"
         :size="range.size" :on-update:size="onSpiltSizeChange">
         <template #resize-trigger>
@@ -223,7 +214,7 @@ onMounted(async () => {
           <div class="mail-list-scroll mail-list-compact">
             <n-list hoverable clickable>
               <n-list-item data-testid="send-box-n-list-item" v-for="row in data" :key="row.id" :data-row-id="row.id" role="button" tabindex="0"
-                :aria-pressed="curMail?.id === row.id" @click="clickRow(row)"
+                :aria-pressed="multiActionMode ? !!row.checked : curMail?.id === row.id" @click="clickRow(row)"
                 @keydown.enter.self.prevent="clickRow(row)" @keydown.space.self.prevent="clickRow(row)"
                 :class="mailItemClass(row)">
                 <template #prefix v-if="multiActionMode">
@@ -253,28 +244,21 @@ onMounted(async () => {
             <div v-else class="sent-html" v-html="sanitizedMailContent"></div>
           </n-card>
           <n-card :bordered="false" embedded class="mail-item" v-else>
-            <n-result v-if="fetched" status="info" :title="count === 0 ? t('emptySent') : t('pleaseSelectMail')">
-              <template #icon>
-                <n-icon :component="SendRound" :size="100" />
-              </template>
-            </n-result>
+            <n-result v-if="fetched" status="info" :title="count === 0 ? t('emptySent') : t('pleaseSelectMail')" />
           </n-card>
         </template>
       </n-split>
     </div>
     <div class="left" v-else>
-      <div class="mail-tools mobile-tools">
-        <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple />
-        <n-button data-testid="send-box-refresh-2" text @click="refresh" size="small">
-          {{ t('refresh') }}
-        </n-button>
-      </div>
       <div class="mail-list-scroll mail-list-compact">
         <n-empty v-if="fetched && !data.length" class="mail-empty" :description="t('emptySent')" />
         <n-list hoverable clickable>
           <n-list-item data-testid="send-box-n-list-item-2" v-for="row in data" :key="row.id" :data-row-id="row.id" role="button" tabindex="0"
-                :aria-pressed="curMail?.id === row.id" @click="clickRow(row)"
+                :aria-pressed="multiActionMode ? !!row.checked : curMail?.id === row.id" @click="clickRow(row)"
                 @keydown.enter.self.prevent="clickRow(row)" @keydown.space.self.prevent="clickRow(row)">
+            <template #prefix v-if="multiActionMode">
+              <n-checkbox data-testid="send-box-row-checked-wide" v-model:checked="row.checked" @click.stop />
+            </template>
             <SentSummary :mail="row" :show-sender="showEMailFrom" />
           </n-list-item>
         </n-list>

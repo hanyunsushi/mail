@@ -1,18 +1,12 @@
 import { computed, watchEffect } from 'vue'
-import { useMediaQuery } from '@vueuse/core'
 
-// 路由切换组件。仅在公开配置返回后校验记忆的页签，窄屏临时横排，不覆盖用户偏好。
-export function useWorkspaceTabs(tab, placement, settings, fallback, options) {
-  const narrow = useMediaQuery('(max-width: 860px)')
+// 路由切换组件。以实际可见的菜单项校验会话选择，保留四种布局偏好。
+export function useWorkspaceTabs(tab, placement, settings, fallback, items) {
   watchEffect(() => {
     if (!settings.value.fetched) return
-    const key = tab.value
-    if (!Object.hasOwn(options, key) || !options[key](settings.value)) tab.value = fallback
+    if (!items.value.some(item => item.value === tab.value)) tab.value = fallback
   })
-  return computed(() => {
-    if (!['left', 'right', 'top', 'bottom'].includes(placement.value)) return 'top'
-    return narrow.value && ['left', 'right'].includes(placement.value) ? 'top' : placement.value
-  })
+  return computed(() => ['left', 'right', 'top', 'bottom'].includes(placement.value) ? placement.value : 'top')
 }
 
 const cleanup = new WeakMap()

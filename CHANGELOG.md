@@ -23,6 +23,9 @@
 
 ### Bug Fixes
 
+- fix: |Kreeper Mail| Use the Kreeper SF Symbols set for navigation, mail and admin actions. Switch to filled variants on selection and expansion, and show refresh activity while a request is pending.
+- fix: |Kreeper Mail| Keep the mobile menu from shifting content, align sidebar markers and restore the selected section on reload. Keep rows and page numbers together on errors, restore previews after filtering and recover from an empty last page. Fix message times in WebKit.
+- fix: |Kreeper Mail| Replace stretched vertical tabs with a scrollable section tree. Keep navigation, selected messages and keyboard focus in sync. Fix compact forms and confirm manual cleanup before submitting.
 - fix: |Kreeper Mail| Fix mobile mail menus and rotation, address searches, paging, duplicate sign-in attempts and statistics on older Workers. Improve keyboard navigation, reading and composing in both themes.
 - fix: |Admin| Wait for the account role before showing the admin password dialog after a refresh.
 - fix: |Sent Mail| Sanitize HTML before rendering sent mail previews on desktop and mobile.

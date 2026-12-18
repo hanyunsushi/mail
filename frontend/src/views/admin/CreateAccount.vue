@@ -176,15 +176,20 @@ onMounted(async () => {
                         <n-button data-testid="admin-create-account-generate-name" v-if="creationMode === 'single'" :disabled="busy" @click="generateName" style="margin-bottom: 10px;">
                             {{ t('generateName') }}
                         </n-button>
-                        <n-input-group class="mail-domain-group">
-                            <n-input-group-label v-if="creationMode === 'single' && enablePrefix && openSettings.prefix">
-                                {{ openSettings.prefix }}
-                            </n-input-group-label>
-                            <n-input data-testid="admin-create-account-email-name" v-if="creationMode === 'single'" :disabled="busy" v-model:value="emailName" />
-                            <n-input-group-label v-if="creationMode === 'single'">@</n-input-group-label>
-                            <MailSelect data-testid="admin-create-account-email-domain" :disabled="busy" v-model:value="emailDomain" :consistent-menu-width="false"
-                                :options="openSettings.domains" />
-                        </n-input-group>
+                        <!-- 填写框 / 选择下拉菜单。前缀与名称、@ 与域名各自成组。 -->
+                        <div class="mail-domain-group">
+                            <n-input-group v-if="creationMode === 'single'" class="mail-local">
+                                <n-input-group-label v-if="enablePrefix && openSettings.prefix">
+                                    {{ openSettings.prefix }}
+                                </n-input-group-label>
+                                <n-input data-testid="admin-create-account-email-name" :disabled="busy" v-model:value="emailName" />
+                            </n-input-group>
+                            <div class="mail-domain">
+                                <span v-if="creationMode === 'single'" aria-hidden="true">@</span>
+                                <MailSelect data-testid="admin-create-account-email-domain" :disabled="busy" v-model:value="emailDomain" :consistent-menu-width="false"
+                                    :options="openSettings.domains" />
+                            </div>
+                        </div>
                     </div>
                 </n-spin>
             </n-form-item-row>
@@ -232,6 +237,5 @@ onMounted(async () => {
     text-align: left;
     place-items: center;
     justify-content: center;
-    margin: 20px;
 }
 </style>

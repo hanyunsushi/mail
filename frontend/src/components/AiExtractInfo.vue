@@ -1,7 +1,7 @@
 <script setup>
+import SfIcon from '@/design/components/SfIcon.vue'
 import { computed } from 'vue';
 import { useScopedI18n } from '@/i18n/app';
-import { ContentCopyOutlined, LinkRound, CodeRound } from '@vicons/material';
 import { useMessage } from 'naive-ui';
 import { useGlobalState } from '../store';
 
@@ -70,11 +70,11 @@ const typeLabel = computed(() => {
 const typeIcon = computed(() => {
   if (!aiExtract.value) return null;
   const iconMap = {
-    auth_code: CodeRound,
-    auth_link: LinkRound,
-    service_link: LinkRound,
-    subscription_link: LinkRound,
-    other_link: LinkRound,
+    auth_code: 'code',
+    auth_link: 'link',
+    service_link: 'link',
+    subscription_link: 'link',
+    other_link: 'link',
   };
   return iconMap[aiExtract.value.type] || null;
 });
@@ -113,7 +113,7 @@ const openLink = () => {
   <div v-if="aiExtract && aiExtract.result" class="ai-extract-info">
     <n-alert v-if="!compact" type="success" closable :theme-overrides="alertThemeOverrides">
       <template #icon>
-        <n-icon :component="typeIcon" />
+        <n-icon v-if="typeIcon"><SfIcon :name="typeIcon" /></n-icon>
       </template>
       <template #header>
         {{ typeLabel }}
@@ -125,9 +125,9 @@ const openLink = () => {
         <n-ellipsis v-else style="max-width: 400px;">
           {{ displayText }}
         </n-ellipsis>
-        <n-button data-testid="ai-extract-info-copy-to-clipboard" size="small" @click="copyToClipboard" tertiary>
+        <n-button data-testid="ai-extract-info-copy-to-clipboard" :aria-label="$t('components.AddressSelect.copy')" size="small" @click="copyToClipboard" tertiary>
           <template #icon>
-            <n-icon :component="ContentCopyOutlined" />
+            <n-icon><SfIcon name="copy" /></n-icon>
           </template>
         </n-button>
         <n-button data-testid="ai-extract-info-open-link" v-if="isLink" size="small" @click="openLink" tertiary type="primary">
@@ -137,7 +137,7 @@ const openLink = () => {
     </n-alert>
     <n-tag data-testid="ai-extract-info-copy-to-clipboard-2" v-else type="success" @click="copyToClipboard" style="cursor: pointer;" size="small" :theme-overrides="tagThemeOverrides">
       <template #icon>
-        <n-icon :component="typeIcon" />
+        <n-icon v-if="typeIcon"><SfIcon :name="typeIcon" /></n-icon>
       </template>
       <n-ellipsis style="max-width: 150px;">
         {{ typeLabel }}: {{ displayText }}

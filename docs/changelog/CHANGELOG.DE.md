@@ -23,6 +23,9 @@
 
 ### Fehlerbehebungen
 
+- fix: |Kreeper Mail| SF Symbols für Navigation, E-Mail und Verwaltung eingeführt. Ausgewählte und aufgeklappte Elemente verwenden gefüllte Symbole. Die Aktualisierungsanzeige folgt dem Anfragestatus.
+- fix: |Kreeper Mail| Das mobile Menü verschiebt den Inhalt nicht mehr. Die Markierung und der gewählte Bereich bleiben auch nach dem Neuladen korrekt. Seitenwechsel bei Fehlern, Vorschau nach dem Filtern, leere letzte Seiten und Zeitangaben in WebKit korrigiert.
+- fix: |Kreeper Mail| Die vertikale Navigation nutzt einen separat scrollbaren Menübaum. Die gewählte Nachricht bleibt sichtbar. Schmale Formulare und die Bestätigung vor der manuellen Bereinigung wurden verbessert.
 - fix: |Kreeper Mail| Menüs und Drehung auf Mobilgeräten, Adresssuche, Seitennavigation, doppelte Anmeldungen und Statistiken mit älteren Workern korrigiert. Tastatursteuerung sowie Lese- und Schreibansicht in beiden Designs verbessert.
 - fix: |Verwaltung| Nach dem Neuladen zuerst die Benutzerrolle prüfen, bevor der Dialog für das Admin-Passwort angezeigt wird.
 - fix: |Gesendete E-Mails| Bereinigt HTML vor der Anzeige gesendeter E-Mails in der Desktop- und Mobilvorschau.

@@ -1,4 +1,6 @@
 <script setup>
+import WorkspaceNav from '@/design/WorkspaceNav.vue'
+import { computed } from 'vue'
 import { useWorkspaceTabs } from '@/design/tabs'
 import { useScopedI18n } from '@/i18n/app'
 
@@ -15,43 +17,43 @@ const {
     userTab, globalTabplacement, userSettings, openSettings, showUserSystem
 } = useGlobalState()
 
-const tabPlacement = useWorkspaceTabs(userTab, globalTabplacement, openSettings, 'address_management', {
-  address_management: () => true,
-  user_mail_box_tab: () => true,
-  user_sendbox: s => s.enableSendMail,
-  user_send_mail: s => s.enableSendMail,
-  user_settings: () => true,
-  bind_address: () => true,
-})
-
-
 const { t } = useScopedI18n('views.User')
 const { t: userMailT } = useScopedI18n('views.user.UserSendBox')
 
+const { t: navT } = useScopedI18n('views.Header')
+const items = computed(() => [
+  { value: 'address_management', label: t('address_management') },
+  { value: 'user_mail_box_tab', label: t('user_mail_box_tab') },
+  openSettings.value.enableSendMail && { value: 'user_sendbox', label: userMailT('sendbox') },
+  openSettings.value.enableSendMail && { value: 'user_send_mail', label: t('send_mail') },
+  { value: 'user_settings', label: t('user_settings') },
+  { value: 'bind_address', label: t('bind_address') },
+].filter(Boolean))
+const tabPlacement = useWorkspaceTabs(userTab, globalTabplacement, openSettings, 'address_management', items)
 </script>
 
 <template>
     <div v-if="showUserSystem">
         <UserBar />
-        <n-tabs v-visible-tab v-if="userSettings.user_email" type="card" v-model:value="userTab" :placement="tabPlacement">
-            <n-tab-pane name="address_management" :tab="t('address_management')">
+        <WorkspaceNav v-if="userSettings.user_email" :items="items" :label="navT('userCenter')" v-model="userTab" :placement="tabPlacement">
+            <template v-if="userTab === 'address_management'">
                 <AddressMangement />
-            </n-tab-pane>
-            <n-tab-pane name="user_mail_box_tab" :tab="t('user_mail_box_tab')">
+            </template>
+            <template v-if="userTab === 'user_mail_box_tab'">
                 <UserMailBox />
-            </n-tab-pane>
-            <n-tab-pane v-if="openSettings.enableSendMail" name="user_sendbox" :tab="userMailT('sendbox')">
+            </template>
+            <template v-if="userTab === 'user_sendbox' && openSettings.enableSendMail">
                 <UserSendBox mode="sendbox" />
-            </n-tab-pane>
-            <n-tab-pane v-if="openSettings.enableSendMail" name="user_send_mail" :tab="t('send_mail')">
+            </template>
+            <template v-if="userTab === 'user_send_mail' && openSettings.enableSendMail">
                 <UserSendBox mode="send_mail" @sent="userTab = 'user_sendbox'" />
-            </n-tab-pane>
-            <n-tab-pane name="user_settings" :tab="t('user_settings')">
+            </template>
+            <template v-if="userTab === 'user_settings'">
                 <UserSettingsPage />
-            </n-tab-pane>
-            <n-tab-pane name="bind_address" :tab="t('bind_address')">
+            </template>
+            <template v-if="userTab === 'bind_address'">
                 <BindAddress />
-            </n-tab-pane>
-        </n-tabs>
+            </template>
+        </WorkspaceNav>
     </div>
 </template>

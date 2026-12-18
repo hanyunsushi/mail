@@ -4,7 +4,7 @@ import { createApp, defineComponent, h, nextTick } from 'vue'
 import { createI18n } from 'vue-i18n'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { isAddressExpiredAt, resolveExpiryPayload, utcToLocalDate } from '../index'
+import { isAddressExpiredAt, parseWorkerDate, resolveExpiryPayload, utcToLocalDate } from '../index'
 import { renderAddressExpiryCell, useNowMs } from '../address-expiry-cell'
 import { I18N_MESSAGES } from '../../i18n/messages'
 
@@ -215,6 +215,14 @@ describe('isAddressExpiredAt & renderAddressExpiryCell', () => {
     expect(isAddressExpiredAt('2026-11-22 10:00:01', nowMs)).toBe(false)
     expect(isAddressExpiredAt('2020-01-01T00:00:00.000Z', nowMs)).toBe(true)
     expect(isAddressExpiredAt('2099-01-01T00:00:00.000Z', nowMs)).toBe(false)
+  })
+
+  it('renders the same instant for UTC database values and explicitly zoned timestamps', () => {
+    const iso = '2026-12-17T23:30:00.000Z'
+    expect(parseWorkerDate('2026-12-17 23:30:00').toISOString()).toBe(iso)
+    expect(utcToLocalDate('2026-12-17 23:30:00', false)).toBe(new Date(iso).toLocaleString())
+    expect(utcToLocalDate('2026-12-18T07:30:00+08:00', true)).toBe('2026-12-17 23:30:00 UTC')
+    expect(utcToLocalDate('unavailable', false)).toBe('unavailable')
   })
 
   it('renders neverExpires, plain formatted date, and Expired (Pending Deletion) tag', () => {

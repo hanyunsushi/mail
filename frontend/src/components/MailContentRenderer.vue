@@ -1,12 +1,10 @@
 <script setup>
+import SfIcon from '@/design/components/SfIcon.vue'
 import { useElementSize } from '@vueuse/core'
 import MailPanel from '@/design/MailPanel.vue'
 import { ref, computed, watch, onBeforeUnmount } from "vue";
 import { useThemeVars } from 'naive-ui';
 import { useScopedI18n } from '@/i18n/app'
-import { CloudDownloadRound, ReplyFilled, ForwardFilled, FullscreenRound, ImageRound, AttachFileRound,
-  MarkEmailReadRound, MarkEmailUnreadRound, MoreHorizRound, DeleteOutlineRound, TextSnippetRound, InfoOutlined,
-  TranslateRound } from '@vicons/material'
 import ShadowHtmlComponent from "./ShadowHtmlComponent.vue";
 import AiExtractInfo from "./AiExtractInfo.vue";
 import { useMailProcessing } from "./mail-ai-processing/useMailProcessing";
@@ -220,40 +218,34 @@ const handleSaveToS3 = async (filename, blob) => {
         <n-text depth="3" class="mail-address-label">{{ t('to') }}</n-text>
         <n-text depth="2">{{ mail.address }}</n-text>
       </div>
-      <div class="mail-details-footer">
-        <n-text depth="3">{{ utcToLocalDate(mail.created_at, useUTCDate) }}</n-text>
-      </div>
     </div>
     <n-flex ref="actionBar" class="mail-actions" align="center" :size="4">
+      <n-text class="mail-time" depth="3">{{ utcToLocalDate(mail.created_at, useUTCDate) }}</n-text>
       <template v-if="canProcessMail">
         <n-button data-testid="mail-content-renderer-process-mail" :title="aiT('summarize')" :aria-label="aiT('summarize')" ref="summarizeButton" size="small" quaternary :loading="pending === 'summarize'"
           :aria-disabled="!!pending" @click="processMail('summarize')">
           <template #icon>
-            <n-icon aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M10 4c1.1 5.2 2.8 6.9 8 8-5.2 1.1-6.9 2.8-8 8-1.1-5.2-2.8-6.9-8-8 5.2-1.1 6.9-2.8 8-8Zm9.5-2c.5 2.3 1.2 3 3.5 3.5-2.3.5-3 1.2-3.5 3.5-.5-2.3-1.2-3-3.5-3.5 2.3-.5 3-1.2 3.5-3.5Z" />
-              </svg>
-            </n-icon>
+            <n-icon><SfIcon name="summary" :filled="!!summary || pending === 'summarize'" /></n-icon>
           </template>
           {{ aiT('summarize') }}
         </n-button>
         <n-button data-testid="mail-content-renderer-process-mail-2" :title="aiT(translated ? 'showOriginal' : 'translate')" :aria-label="aiT(translated ? 'showOriginal' : 'translate')" size="small" quaternary :loading="pending === 'translate'" :aria-disabled="!!pending && !translated"
           @click="processMail('translate')">
-          <template #icon><n-icon :component="TranslateRound" aria-hidden="true" /></template>
+          <template #icon><n-icon><SfIcon name="translate" :filled="!!translated || pending === 'translate'" /></n-icon></template>
           {{ aiT(translated ? 'showOriginal' : 'translate') }}
         </n-button>
       </template>
       <n-button data-testid="mail-content-renderer-handle-reply" :title="t('reply')" :aria-label="t('reply')" v-if="showReply" size="small" quaternary type="info" :color="replyColor" @click="handleReply">
-        <template #icon><n-icon :component="ReplyFilled" /></template>
+        <template #icon><n-icon><SfIcon name="reply" /></n-icon></template>
         {{ t('reply') }}
       </n-button>
       <n-button data-testid="mail-content-renderer-handle-forward" :title="t('forward')" :aria-label="t('forward')" class="mail-forward" v-if="showReply" size="small" quaternary :color="neutralActionColor" @click="handleForward">
-        <template #icon><n-icon :component="ForwardFilled" /></template>
+        <template #icon><n-icon><SfIcon name="forward" /></n-icon></template>
         {{ t('forward') }}
       </n-button>
       <n-button data-testid="mail-content-renderer-handle-view-attachments" v-if="mail.attachments?.length" size="small" quaternary :color="neutralActionColor"
         :title="t('attachments')" :aria-label="t('attachments')" @click="handleViewAttachments">
-        <template #icon><n-icon :component="AttachFileRound" /></template>
+        <template #icon><n-icon><SfIcon name="attachment" :filled="showAttachments" /></n-icon></template>
         <n-space align="center" :size="4">
           <span>{{ t('attachments') }}</span>
           <n-badge :value="mail.attachments.length" :color="themeVars.tagColor" />
@@ -265,37 +257,37 @@ const handleSaveToS3 = async (filename, blob) => {
             <template #trigger>
               <n-button data-testid="mail-content-renderer-n-button" ref="moreActionsButton" size="small" quaternary :color="neutralActionColor" :title="t('moreActions')" :aria-label="t('moreActions')"
                 :aria-expanded="showMoreActions" @keydown.esc.stop.prevent="closeMoreActions">
-                <template #icon><n-icon :component="MoreHorizRound" /></template>
+                <template #icon><n-icon><SfIcon name="more" :filled="showMoreActions" /></n-icon></template>
                 {{ t('more') }}
               </n-button>
             </template>
             <div class="mail-more-actions" @keydown.esc.stop.prevent="closeMoreActions">
               <n-button v-if="moveForward" data-testid="more-forward" block text @click="showMoreActions = false; handleForward()">
-                <template #icon><n-icon :component="ForwardFilled" /></template>
+                <template #icon><n-icon><SfIcon name="forward" /></n-icon></template>
                 {{ t('forward') }}
               </n-button>
               <n-button data-testid="mail-content-renderer-close-more-actions" tag="a" target="_blank" block quaternary size="small" :download="mail.id + '.eml'"
                 :href="downloadUrl" @click="closeMoreActions">
-                <template #icon><n-icon :component="CloudDownloadRound" /></template>
+                <template #icon><n-icon><SfIcon name="download" /></n-icon></template>
                 {{ t('downloadMail') }}
               </n-button>
               <n-button data-testid="mail-content-renderer-handle-update-mail-read-status" v-if="enableMailReadStatus" block quaternary size="small" :loading="readStatusUpdating"
                 @click="handleUpdateMailReadStatus">
                 <template #icon>
-                  <n-icon :component="mail.is_unread === 1 ? MarkEmailReadRound : MarkEmailUnreadRound" />
+                  <n-icon><SfIcon :name="mail.is_unread === 1 ? 'read' : 'unread'" /></n-icon>
                 </template>
                 {{ mail.is_unread === 1 ? t('markAsRead') : t('markAsUnread') }}
               </n-button>
               <n-button data-testid="mail-content-renderer-toggle-text-mail" v-if="mail.bodyFormat === 'both'" block quaternary size="small" @click="toggleTextMail">
-                <template #icon><n-icon :component="TextSnippetRound" /></template>
+                <template #icon><n-icon><SfIcon name="text" :filled="showTextMail" /></n-icon></template>
                 {{ showTextMail ? t('showHtmlMail') : t('showTextMail') }}
               </n-button>
               <n-button data-testid="mail-content-renderer-open-fullscreen" block quaternary size="small" @click="openFullscreen">
-                <template #icon><n-icon :component="FullscreenRound" /></template>
+                <template #icon><n-icon><SfIcon name="fullscreen" :filled="showFullscreen" /></n-icon></template>
                 {{ t('fullscreen') }}
               </n-button>
               <n-button data-testid="mail-content-renderer-open-mail-details" block quaternary size="small" @click="openMailDetails">
-                <template #icon><n-icon :component="InfoOutlined" /></template>
+                <template #icon><n-icon><SfIcon name="details" :filled="showMailDetails" /></n-icon></template>
                 {{ t('mailDetails') }}
               </n-button>
             </div>
@@ -303,7 +295,7 @@ const handleSaveToS3 = async (filename, blob) => {
           <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="handleDelete">
             <template #trigger>
               <n-button data-testid="mail-content-renderer-n-button-2" size="small" quaternary type="error" :color="deleteColor" :title="t('delete')" :aria-label="t('delete')">
-                <template #icon><n-icon :component="DeleteOutlineRound" /></template>
+                <template #icon><n-icon><SfIcon name="delete" /></n-icon></template>
                 {{ t('delete') }}
               </n-button>
             </template>
@@ -320,7 +312,7 @@ const handleSaveToS3 = async (filename, blob) => {
         <span>{{ t('remoteImagesBlocked', { count: processedMail.blocked }) }}</span>
         <n-button data-testid="mail-content-renderer-handle-load-remote-images" size="tiny" tertiary type="warning" @click="handleLoadRemoteImages">
           <template #icon>
-            <n-icon :component="ImageRound" />
+            <n-icon><SfIcon name="image" /></n-icon>
           </template>
           {{ t('loadRemoteImages') }}
         </n-button>
@@ -406,7 +398,7 @@ const handleSaveToS3 = async (filename, blob) => {
           <template #suffix>
             <n-button data-testid="mail-content-renderer-row-url" tag="a" target="_blank" tertiary type="info" size="small" :download="row.filename"
               :href="row.url">
-              <n-icon :component="CloudDownloadRound" />
+              <n-icon><SfIcon name="download" /></n-icon>
             </n-button>
           </template>
         </n-list-item>
@@ -419,15 +411,13 @@ const handleSaveToS3 = async (filename, blob) => {
 .mail-content-renderer {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   min-width: 0;
 }
 
 .mail-details {
   font-size: 13px;
   line-height: 22px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--n-border-color);
 }
 
 .mail-address {
@@ -441,16 +431,18 @@ const handleSaveToS3 = async (filename, blob) => {
   font-size: 12px;
 }
 
-.mail-details-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-top: 6px;
+.mail-time {
   font-size: 12px;
+  margin-right: auto;
+}
+
+.mail-actions {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
 }
 
 .mail-secondary-actions {
-  margin-left: auto;
+  flex: none;
 }
 
 .mail-actions :deep(.n-badge-sup) {
@@ -480,7 +472,7 @@ const handleSaveToS3 = async (filename, blob) => {
 }
 
 .mail-content {
-  margin-top: 10px;
+  margin-top: 4px;
   flex: 1;
   min-width: 0;
   overflow-x: auto;

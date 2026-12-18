@@ -1,10 +1,10 @@
 <script setup>
+import SfIcon from '@/design/components/SfIcon.vue'
 import '@wangeditor/editor/dist/css/style.css'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { useSessionStorage } from '@vueuse/core'
-import { SendRound } from '@vicons/material'
 import { api } from '../../api'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 import { useGlobalState } from '../../store'
@@ -235,13 +235,13 @@ const handleCreated = (editor) => {
                     <n-input data-testid="admin-send-mail-send-mail-model-content" v-else class="compose-textarea" type="textarea" :bordered="false"
                         v-model:value="sendMailModel.content" :placeholder="t('contentPlaceholder')"
                         :input-props="{ 'aria-label': t('content') }"
-                        :autosize="{ minRows: 14, maxRows: 24 }" />
+                        autosize />
                 </div>
 
                 <div class="composer-actions">
                     <n-text depth="3" class="draft-status">{{ t('draftSaved') }}</n-text>
                     <n-button data-testid="admin-send-mail-send" class="mail-primary" type="primary" :loading="sending" :disabled="sending" @click="send">
-                        <template #icon><n-icon :component="SendRound" /></template>
+                        <template #icon><n-icon><SfIcon name="send" /></n-icon></template>
                         {{ t('send') }}
                     </n-button>
                 </div>
@@ -281,8 +281,9 @@ const handleCreated = (editor) => {
 
 .editor-panel {
     overflow: hidden;
-    border: 1px solid rgba(128, 128, 128, 0.24);
-    border-radius: 3px;
+    border: 1px solid var(--field);
+    background: var(--paper);
+    border-radius: 18px;
 }
 
 .editor-panel-header {
@@ -292,7 +293,7 @@ const handleCreated = (editor) => {
     gap: 16px;
     min-height: 46px;
     padding: 6px 10px 6px 14px;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+    border-bottom: 1px solid var(--line);
 }
 
 .editor-controls {
@@ -302,7 +303,7 @@ const handleCreated = (editor) => {
 }
 
 .required-mark {
-    color: #d03050;
+    color: var(--error);
 }
 
 .format-options {
@@ -315,27 +316,17 @@ const handleCreated = (editor) => {
 }
 
 .compose-preview {
-    min-height: 360px;
+    min-height: clamp(200px, 40dvh, 360px);
     padding: 18px;
 }
 
-.rich-editor {
-    background: #fff;
-}
-
 .rich-editor :deep(.w-e-toolbar) {
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--line);
 }
 
 .rich-editor :deep(.w-e-text-container),
 .rich-editor :deep(.w-e-scroll) {
-    min-height: 360px;
-}
-
-.compose-textarea :deep(.n-input__textarea-el),
-.compose-textarea :deep(.n-input__placeholder) {
-    line-height: 1.7;
-    text-align: left;
+    min-height: clamp(200px, 40dvh, 360px);
 }
 
 .composer-form :deep(.n-input__input-el) {

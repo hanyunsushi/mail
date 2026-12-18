@@ -1,10 +1,10 @@
 <script setup>
+import SfIcon from '@/design/components/SfIcon.vue'
 import MailSelect from '@/design/MailSelect.vue'
 import '@wangeditor/editor/dist/css/style.css'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
-import { SendRound } from '@vicons/material'
 import AdminContact from '../common/AdminContact.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
 
@@ -310,7 +310,7 @@ onMounted(async () => {
                     <div class="composer-actions">
                         <n-text depth="3" class="draft-status">{{ t('draftSaved') }}</n-text>
                         <n-button data-testid="user-send-mail-send" class="mail-primary" type="primary" :loading="sending" :disabled="sending" @click="send">
-                            <template #icon><n-icon :component="SendRound" /></template>
+                            <template #icon><n-icon><SfIcon name="send" /></n-icon></template>
                             {{ t('send') }}
                         </n-button>
                     </div>

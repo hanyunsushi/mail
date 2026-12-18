@@ -1,10 +1,13 @@
 <script setup>
+import SfIcon from '@/design/components/SfIcon.vue'
+import RefreshButton from '@/design/components/RefreshButton.vue'
+import { usePagedRows } from '@/design/paged-query'
 import MailPagination from '@/design/MailPagination.vue'
 import { watch, onMounted, ref, onBeforeUnmount, computed } from "vue";
 import { useMessage } from 'naive-ui'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
-import { CloudDownloadRound, ArrowBackIosNewFilled, ArrowForwardIosFilled, InboxRound } from '@vicons/material'
+import { ArrowBackIosNewFilled, ArrowForwardIosFilled } from '@vicons/material'
 import { useReader } from '@/design/reader'
 import { processItem, releaseAttachments } from '../utils/email-parser'
 import { buildReplyModel, buildForwardModel } from '../utils/mail-actions'
@@ -71,15 +74,16 @@ const {
   mailboxSplitSize, mailListView, mailListPreviewLineClamp, indexTab, loading, beginRequest,
   autoRefresh, configAutoRefreshInterval, sendMailModel
 } = useGlobalState()
-const { pane, isMobile, range, curMail, drawer, read } = useReader(mailboxSplitSize)
+const { pane, isMobile, compactTools, range, curMail, drawer, read } = useReader(mailboxSplitSize)
 const autoRefreshInterval = ref(configAutoRefreshInterval.value)
-const rawData = ref([])
 const timer = ref(null)
-
-const count = ref(0)
-const fetched = ref(false)
-const page = ref(1)
-const pageSize = ref(20)
+const { rows: rawData, count, page, pageSize, fetched, pending, refresh, remove } = usePagedRows({
+  fetchPage: props.fetchMailData,
+  parse: item => processItem({ ...item, checked: false }),
+  release: releaseAttachments,
+  beginRequest,
+  onError: error => message.error(error.message || 'error'),
+})
 
 const mailListPreviewLineClampValue = computed(() => {
   const value = Number(mailListPreviewLineClamp.value)
@@ -96,6 +100,7 @@ const data = computed(() => {
   return rawData.value.filter(mail => {
     // Search in subject, text, message fields
     const searchFields = [
+      mail.address || '',
       mail.source || '',
       mail.subject || '',
       mail.text || '',
@@ -129,15 +134,15 @@ const toggleCurrentMailUnread = async () => {
 }
 
 const canGoPrevMail = computed(() => {
-  if (!curMail.value) return false
+  if (pending.value || !curMail.value) return false
   const currentIndex = data.value.findIndex(mail => mail.id === curMail.value.id)
-  return currentIndex > 0 || page.value > 1
+  return currentIndex > 0 || (!localFilterKeyword.value.trim() && page.value > 1)
 })
 
 const canGoNextMail = computed(() => {
-  if (!curMail.value) return false
+  if (pending.value || !curMail.value) return false
   const currentIndex = data.value.findIndex(mail => mail.id === curMail.value.id)
-  return currentIndex < data.value.length - 1 || count.value > page.value * pageSize.value
+  return currentIndex < data.value.length - 1 || (!localFilterKeyword.value.trim() && count.value > page.value * pageSize.value)
 })
 
 const prevMail = async () => {
@@ -175,7 +180,7 @@ const mailTranslation = ref(null);
 watch([() => curMail.value?.id, isMobile], () => { mailTranslation.value = null; });
 
 const multiActionMode = ref(false)
-watch(isMobile, mobile => {
+watch(compactTools, mobile => {
   if (mobile && multiActionMode.value) multiActionModeClick(false)
 })
 const showMultiActionDownload = ref(false)
@@ -190,11 +195,12 @@ const multiActionDeleteProgress = ref({ percentage: 0, tip: '0/0' })
 
 const { t } = useScopedI18n('components.MailBox')
 const emptyText = computed(() => localFilterKeyword.value.trim() ? t('noMatches') : t('emptyInbox'))
-watch(localFilterKeyword, () => {
-  if (curMail.value && !data.value.some(item => item.id === curMail.value.id)) {
-    curMail.value = null
-    if (!isMobile.value && !mailListView.value) curMail.value = data.value[0] ?? null
-  }
+// A local filter is confined to this page. Clearing an empty result or
+// returning from a phone layout should restore a readable split view.
+watch([data, isMobile], () => {
+  const selected = data.value.find(row => row.id === curMail.value?.id)
+  if (!selected) curMail.value = null
+  curMail.value = selected ?? (!isMobile.value && !mailListView.value ? data.value[0] ?? null : null)
 })
 
 const setupAutoRefresh = async (autoRefresh) => {
@@ -207,7 +213,7 @@ const setupAutoRefresh = async (autoRefresh) => {
       autoRefreshInterval.value--;
       if (autoRefreshInterval.value <= 0) {
         autoRefreshInterval.value = configAutoRefreshInterval.value;
-        await backFirstPageAndRefresh();
+        await refresh();
       }
     }, 1000)
   } else {
@@ -220,55 +226,6 @@ watch(autoRefresh, async (autoRefresh, old) => {
   setupAutoRefresh(autoRefresh)
 }, { immediate: true })
 
-let loadedPage = { page: page.value, pageSize: pageSize.value }
-let requestedPage = null
-watch([page, pageSize], async ([page, pageSize]) => {
-  if (requestedPage?.page === page && requestedPage.pageSize === pageSize) return
-  if (loadedPage.page !== page || loadedPage.pageSize !== pageSize) {
-    await refresh();
-  }
-})
-
-const refresh = async () => {
-  const finish = beginRequest()
-  const pagination = { page: page.value, pageSize: pageSize.value }
-  requestedPage = pagination
-  try {
-    const { results, count: totalCount } = await props.fetchMailData(
-      pagination.pageSize, (pagination.page - 1) * pagination.pageSize
-    );
-    if (requestedPage !== pagination) return false
-    const parsed = await Promise.all(results.map(async (item) => {
-      item.checked = false;
-      return await processItem(item);
-    }));
-    if (requestedPage !== pagination) {
-      parsed.forEach(releaseAttachments)
-      return false
-    }
-    rawData.value.forEach(releaseAttachments)
-    rawData.value = parsed
-    loadedPage = pagination
-    if (pagination.page === 1 || totalCount > 0) count.value = totalCount ?? 0
-    fetched.value = true
-    const selected = data.value.find(item => item.id === curMail.value?.id)
-    if (!selected) curMail.value = null
-    curMail.value = selected ?? (!isMobile.value && !mailListView.value ? data.value[0] ?? null : null)
-    return true
-  } catch (error) {
-    if (requestedPage !== pagination) return false
-    message.error(error.message || "error");
-    console.error(error);
-    if (requestedPage === pagination && page.value === pagination.page && pageSize.value === pagination.pageSize) {
-      page.value = loadedPage.page
-      pageSize.value = loadedPage.pageSize
-    }
-  } finally {
-    if (requestedPage === pagination) requestedPage = null
-    finish()
-  }
-};
-
 const backFirstPageAndRefresh = async () => {
   page.value = 1;
   await refresh();
@@ -277,7 +234,7 @@ const backFirstPageAndRefresh = async () => {
 const clickRow = (row) => {
   if (multiActionMode.value) {
     row.checked = !row.checked;
-    curMail.value = row;
+    if (!isMobile.value) curMail.value = row;
     return;
   }
   if (!isMobile.value && mailListView.value && curMail.value?.id === row.id) {
@@ -292,14 +249,20 @@ const mailItemClass = (row) => {
   return curMail.value && row.id == curMail.value.id ? 'overlay' : '';
 };
 
+const deleting = ref(false)
 const deleteMail = async () => {
+  if (pending.value || deleting.value || !curMail.value) return
+  const id = curMail.value.id
+  deleting.value = true
   try {
-    await props.deleteMail(curMail.value.id);
+    await props.deleteMail(id)
+    remove(new Set([id]))
     message.success(t("success"));
-    curMail.value = null;
     await refresh();
   } catch (error) {
     message.error(error.message || "error");
+  } finally {
+    deleting.value = false
   }
 };
 
@@ -342,7 +305,7 @@ const multiActionSelectAll = (checked) => {
 }
 
 const multiActionDeleteMail = async () => {
-  if (loading.value) return
+  if (loading.value || deleting.value) return
   const finish = beginRequest()
   const deletedIds = new Set()
   try {
@@ -363,14 +326,12 @@ const multiActionDeleteMail = async () => {
         tip: `${index + 1}/${selectedMails.length}`
       };
     }
+    remove(deletedIds)
     showMultiActionDelete.value = true;
     message.success(t("success"));
     await refresh();
   } catch (error) {
-    rawData.value.filter(mail => deletedIds.has(mail.id)).forEach(releaseAttachments)
-    rawData.value = rawData.value.filter(mail => !deletedIds.has(mail.id))
-    count.value = Math.max(0, count.value - deletedIds.size)
-    if (deletedIds.has(curMail.value?.id)) curMail.value = null
+    remove(deletedIds)
     message.error(error.message || "error");
   } finally {
     finish()
@@ -378,7 +339,7 @@ const multiActionDeleteMail = async () => {
 }
 
 const multiActionDownload = async () => {
-  if (loading.value) return
+  if (loading.value || deleting.value) return
   const finish = beginRequest()
   try {
     const selectedMails = data.value.filter((item) => item.checked);
@@ -412,8 +373,6 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
-  requestedPage = null
-  rawData.value.forEach(releaseAttachments)
   releaseDownload()
   clearInterval(timer.value)
 })
@@ -421,50 +380,64 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="pane" class="mail-reader" data-design-id="mail-reader">
-    <div v-if="!isMobile" class="left">
-      <div style="margin-bottom: 10px;">
-        <n-space v-if="multiActionMode" align="center">
-          <n-button data-testid="mail-box-multi-action-mode-click" @click="multiActionModeClick(false)" tertiary>
-            {{ t('cancelMultiAction') }}
-          </n-button>
-          <n-button data-testid="mail-box-multi-action-select-all" @click="multiActionSelectAll(true)" tertiary>
-            {{ t('selectAll') }}
-          </n-button>
-          <n-button data-testid="mail-box-multi-action-select-all-2" @click="multiActionSelectAll(false)" tertiary>
-            {{ t('unselectAll') }}
-          </n-button>
-          <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="multiActionDeleteMail">
-            <template #trigger>
-              <n-button data-testid="mail-box-n-button" tertiary type="error">{{ t('delete') }}</n-button>
-            </template>
-            {{ t('deleteMailTip') }}
-          </n-popconfirm>
-          <n-button data-testid="mail-box-multi-action-download" @click="multiActionDownload" tertiary type="info">
-            <template #icon>
-              <n-icon :component="CloudDownloadRound" />
-            </template>
-            {{ t('downloadMail') }}
-          </n-button>
-        </n-space>
-        <div class="mail-tools" v-else>
-          <n-button data-testid="mail-box-multi-action-mode-click-2" @click="multiActionModeClick(true)" type="primary" tertiary>
-            {{ t('multiAction') }}
-          </n-button>
-          <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]" />
-          <div class="refresh-group">
-            <label class="refresh-control">
-              <n-switch data-testid="mail-box-auto-refresh" v-model:value="autoRefresh" :round="false" :aria-label="t('autoRefresh')" />
-              <span data-testid="refresh-label" @click.prevent="autoRefresh = !autoRefresh">{{ autoRefresh ? t('refreshAfter', { msg: autoRefreshInterval }) : t('autoRefresh') }}</span>
-            </label>
-            <n-button data-testid="mail-box-back-first-page-and-refresh" @click="backFirstPageAndRefresh" type="primary" tertiary>
-              {{ t('refresh') }}
-            </n-button>
-          </div>
-          <n-input data-testid="mail-box-local-filter-keyword" v-if="showFilterInput" v-model:value="localFilterKeyword"
-            :placeholder="t('keywordQueryTip')" class="mail-filter"
-            clearable />
+    <div v-if="!compactTools" class="mail-toolbar">
+      <n-space v-if="multiActionMode" align="center">
+        <n-button data-testid="mail-box-multi-action-mode-click" @click="multiActionModeClick(false)" tertiary>
+          {{ t('cancelMultiAction') }}
+        </n-button>
+        <n-button data-testid="mail-box-multi-action-select-all" @click="multiActionSelectAll(true)" tertiary>
+          {{ t('selectAll') }}
+        </n-button>
+        <n-button data-testid="mail-box-multi-action-select-all-2" @click="multiActionSelectAll(false)" tertiary>
+          {{ t('unselectAll') }}
+        </n-button>
+        <n-popconfirm v-if="enableUserDeleteEmail" @positive-click="multiActionDeleteMail">
+          <template #trigger>
+            <n-button data-testid="mail-box-n-button" tertiary type="error">{{ t('delete') }}</n-button>
+          </template>
+          {{ t('deleteMailTip') }}
+        </n-popconfirm>
+        <n-button data-testid="mail-box-multi-action-download" @click="multiActionDownload" tertiary type="info">
+          <template #icon>
+            <n-icon><SfIcon name="download" /></n-icon>
+          </template>
+          {{ t('downloadMail') }}
+        </n-button>
+      </n-space>
+      <div class="mail-tools" v-else>
+        <n-button data-testid="mail-box-multi-action-mode-click-2" @click="multiActionModeClick(true)" type="primary" tertiary>
+          {{ t('multiAction') }}
+        </n-button>
+        <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" :page-sizes="[20, 50, 100]" />
+        <div class="refresh-group">
+          <label class="refresh-control">
+            <n-switch data-testid="mail-box-auto-refresh" v-model:value="autoRefresh" :round="false" :aria-label="t('autoRefresh')" />
+            <span data-testid="refresh-label" @click.prevent="autoRefresh = !autoRefresh">{{ autoRefresh ? t('refreshAfter', { msg: autoRefreshInterval }) : t('autoRefresh') }}</span>
+          </label>
+          <RefreshButton data-testid="mail-box-back-first-page-and-refresh" :label="t('refresh')" :loading="pending" @refresh="backFirstPageAndRefresh" />
+        </div>
+        <n-input data-testid="mail-box-local-filter-keyword" v-if="showFilterInput" v-model:value="localFilterKeyword"
+          :placeholder="t('keywordQueryTip')" class="mail-filter"
+          clearable />
+      </div>
+    </div>
+    <template v-else>
+      <div class="mail-tools mobile-tools">
+        <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple />
+        <div class="refresh-group">
+          <label class="refresh-control">
+            <n-switch data-testid="mail-box-auto-refresh-2" v-model:value="autoRefresh" size="small" :round="false" :aria-label="t('autoRefresh')" />
+            <span data-testid="refresh-label-2" @click.prevent="autoRefresh = !autoRefresh">{{ autoRefresh ? t('refreshAfter', { msg: autoRefreshInterval }) : t('autoRefresh') }}</span>
+          </label>
+          <RefreshButton data-testid="mail-box-back-first-page-and-refresh-2" :label="t('refresh')" :loading="pending" @refresh="backFirstPageAndRefresh" />
         </div>
       </div>
+      <div v-if="showFilterInput" class="mobile-filter">
+        <n-input data-testid="mail-box-local-filter-keyword-2" v-model:value="localFilterKeyword"
+          :placeholder="t('keywordQueryTip')" size="small" clearable />
+      </div>
+    </template>
+    <div v-if="!isMobile" class="left">
       <n-split class="left" direction="horizontal" :max="range.max" :min="range.min" :resize-trigger-size="8"
         :size="range.size" :on-update:size="onSpiltSizeChange" v-if="!mailListView || curMail">
         <template #resize-trigger>
@@ -476,7 +449,7 @@ onBeforeUnmount(() => {
           <div class="mail-list-scroll mail-list-compact">
             <n-list hoverable clickable>
               <n-list-item data-testid="mail-box-n-list-item" v-for="row in data" :key="row.id" :data-row-id="row.id" role="button" tabindex="0"
-                :aria-pressed="curMail?.id === row.id" @click="clickRow(row)"
+                :aria-pressed="multiActionMode ? !!row.checked : curMail?.id === row.id" @click="clickRow(row)"
                 @keydown.enter.self.prevent="clickRow(row)" @keydown.space.self.prevent="clickRow(row)"
                 :class="[mailItemClass(row), { 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }]">
                 <template #prefix v-if="multiActionMode">
@@ -527,11 +500,7 @@ onBeforeUnmount(() => {
               :onDelete="deleteMail" :onReply="replyMail" :onForward="forwardMail" :onSaveToS3="saveToS3Proxy" />
           </n-card>
           <n-card :bordered="false" embedded class="mail-item" v-else>
-            <n-result v-if="fetched" status="info" :title="!data.length ? emptyText : t('pleaseSelectMail')">
-              <template #icon>
-                <n-icon :component="InboxRound" :size="100" />
-              </template>
-            </n-result>
+            <n-result v-if="fetched" status="info" :title="!data.length ? emptyText : t('pleaseSelectMail')" />
           </n-card>
         </template>
       </n-split>
@@ -539,7 +508,7 @@ onBeforeUnmount(() => {
         <n-empty v-if="fetched && !data.length" class="mail-empty" :description="emptyText" />
         <n-list hoverable clickable>
           <n-list-item data-testid="mail-box-n-list-item-2" v-for="row in data" :key="row.id" :data-row-id="row.id" role="button" tabindex="0"
-                :aria-pressed="curMail?.id === row.id" @click="clickRow(row)"
+                :aria-pressed="multiActionMode ? !!row.checked : curMail?.id === row.id" @click="clickRow(row)"
                 @keydown.enter.self.prevent="clickRow(row)" @keydown.space.self.prevent="clickRow(row)"
             :class="[mailItemClass(row), { 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }]">
             <template #prefix v-if="multiActionMode">
@@ -552,29 +521,16 @@ onBeforeUnmount(() => {
       </div>
     </div>
     <div class="left" v-else>
-      <div class="mail-tools mobile-tools">
-        <MailPagination v-model:page="page" v-model:page-size="pageSize" :item-count="count" simple />
-        <div class="refresh-group">
-          <label class="refresh-control">
-            <n-switch data-testid="mail-box-auto-refresh-2" v-model:value="autoRefresh" size="small" :round="false" :aria-label="t('autoRefresh')" />
-            <span data-testid="refresh-label-2" @click.prevent="autoRefresh = !autoRefresh">{{ autoRefresh ? t('refreshAfter', { msg: autoRefreshInterval }) : t('autoRefresh') }}</span>
-          </label>
-          <n-button data-testid="mail-box-back-first-page-and-refresh-2" @click="backFirstPageAndRefresh" tertiary size="small" type="primary">
-            {{ t('refresh') }}
-          </n-button>
-        </div>
-      </div>
-      <div v-if="showFilterInput" class="mobile-filter">
-        <n-input data-testid="mail-box-local-filter-keyword-2" v-model:value="localFilterKeyword"
-          :placeholder="t('keywordQueryTip')" size="small" clearable />
-      </div>
       <div class="mail-list-scroll mail-list-compact">
         <n-empty v-if="fetched && !data.length" class="mail-empty" :description="emptyText" />
         <n-list hoverable clickable>
           <n-list-item data-testid="mail-box-n-list-item-3" v-for="row in data" :key="row.id" :data-row-id="row.id" role="button" tabindex="0"
-                :aria-pressed="curMail?.id === row.id" @click="clickRow(row)"
+                :aria-pressed="multiActionMode ? !!row.checked : curMail?.id === row.id" @click="clickRow(row)"
                 @keydown.enter.self.prevent="clickRow(row)" @keydown.space.self.prevent="clickRow(row)"
             :class="{ 'mail-list-unread': enableMailReadStatus && row.is_unread === 1 }">
+            <template #prefix v-if="multiActionMode">
+              <n-checkbox data-testid="mail-box-row-checked-wide" v-model:checked="row.checked" @click.stop />
+            </template>
             <MailSummary :mail="row" :showEMailTo="showEMailTo" :enableMailReadStatus="enableMailReadStatus"
               :previewLineClamp="mailListPreviewLineClampValue" />
           </n-list-item>
@@ -599,7 +555,7 @@ onBeforeUnmount(() => {
       </n-tag>
       <n-button data-testid="mail-box-multi-action-download-zip-url" tag="a" target="_blank" tertiary type="info" size="small" :download="multiActionDownloadZip.filename"
         :href="multiActionDownloadZip.url">
-        <n-icon :component="CloudDownloadRound" />
+        <n-icon><SfIcon name="download" /></n-icon>
         {{ t('downloadMail') + " zip" }}
       </n-button>
     </n-modal>

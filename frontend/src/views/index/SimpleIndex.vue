@@ -1,15 +1,10 @@
 <script setup>
+import SfIcon from '@/design/components/SfIcon.vue'
+import RefreshButton from '@/design/components/RefreshButton.vue'
 import { ref, onMounted, computed, watch, onBeforeUnmount } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useMessage } from 'naive-ui'
-import {
-    ExitToAppFilled,
-    ContentCopyFilled,
-    RefreshFilled,
-    ArrowBackIosNewFilled,
-    ArrowForwardIosFilled,
-    SettingsFilled
-} from '@vicons/material'
+import { ArrowBackIosNewFilled, ArrowForwardIosFilled } from '@vicons/material'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -181,35 +176,22 @@ onBeforeUnmount(() => {
                     <AddressSelect :showCopy="false" size="small" />
                 </div>
                 <n-flex justify="center">
-                    <n-button data-testid="index-simple-index-refresh-mails" @click="refreshMails" :loading="loading" type="primary" tertiary size="small">
-                        <template #icon>
-                            <n-icon>
-                                <RefreshFilled />
-                            </n-icon>
-                        </template>
-                        {{ t('refreshMails') }}
-                    </n-button>
+                    <RefreshButton data-testid="index-simple-index-refresh-mails" :label="t('refreshMails')" :loading="loading" @refresh="refreshMails" />
                     <n-button data-testid="index-simple-index-copy-address" @click="copyAddress" tertiary size="small">
                         <template #icon>
-                            <n-icon>
-                                <ContentCopyFilled />
-                            </n-icon>
+                            <n-icon><SfIcon name="copy" /></n-icon>
                         </template>
                         {{ t('copyAddress') }}
                     </n-button>
                     <n-button data-testid="index-simple-index-use-simple-index" @click="useSimpleIndex = false" tertiary size="small">
                         <template #icon>
-                            <n-icon>
-                                <ExitToAppFilled />
-                            </n-icon>
+                            <n-icon><SfIcon name="fullscreen" /></n-icon>
                         </template>
                         {{ t('exitSimpleIndex') }}
                     </n-button>
                     <n-button data-testid="index-simple-index-open-account-settings" @click="openAccountSettings" tertiary size="small">
                         <template #icon>
-                            <n-icon>
-                                <SettingsFilled />
-                            </n-icon>
+                            <n-icon><SfIcon name="settings" :filled="showAccountSettingsCard" /></n-icon>
                         </template>
                         {{ t('mailboxSettings') }}
                     </n-button>

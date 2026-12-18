@@ -1,4 +1,5 @@
 <script setup>
+import RefreshButton from '@/design/components/RefreshButton.vue'
 import { ref, watch } from "vue";
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
@@ -73,9 +74,7 @@ watch([isDark, locale, () => openSettings.value.cfTurnstileSiteKey], rerenderTur
             <n-form-item-row>
                 <n-flex vertical>
                     <div :id="containerId"></div>
-                    <n-button data-testid="turnstile-rerender-turnstile" text @click="rerenderTurnstile">
-                        {{ t('refresh') }}
-                    </n-button>
+                    <RefreshButton data-testid="turnstile-rerender-turnstile" :label="t('refresh')" :loading="turnstileLoading" @refresh="rerenderTurnstile" />
                 </n-flex>
             </n-form-item-row>
         </n-spin>

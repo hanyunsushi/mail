@@ -541,6 +541,5 @@ onMounted(async () => {
     text-align: left;
     place-items: center;
     justify-content: center;
-    margin: 20px;
 }
 </style>
