@@ -1,41 +1,39 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "release": "v1.15.0",
   "upstream": "7145d48eecbba2d54dbff9f2eec1065ca381c93a",
-  "source": "966bc1c8d2bdf2f2c5e9cf24ea1d296d09a49045",
-  "workerVersion": "9a365189-5f48-49cd-9fa0-f0cdecb08d62",
+  "source": "b3552e4203f4d18faa58fd4d67cecbb7a6451449",
+  "workerVersion": "b71335db-d259-4561-8baf-5bb5299a2c2c",
   "distributionPercent": 100,
   "rollback": [
+    "9a365189-5f48-49cd-9fa0-f0cdecb08d62",
     "d39a0823-5858-4f5f-909c-f07605fcae5a",
-    "11b8ce1d-83b6-4355-8740-0ed1fd0b02b6",
-    "8b6d66db-5920-4482-b159-d5bece8e5594"
+    "11b8ce1d-83b6-4355-8740-0ed1fd0b02b6"
   ],
   "staticFiles": 45,
-  "manifestSHA256": "7b474830b23098a0274f0d01bfbb7d1d950e534c44e9c6534c4c49955211aece",
-  "entrySHA256": "1ee87cd75142974495f5afbb86fdba76dc1dd135dfe754a9213b769b33b2a6a8",
+  "manifestSHA256": "dfda95e54c15c775219edbe338ad842b316b65b01e24b0c290ad8fe2eeae4ea3",
+  "entrySHA256": "d58c2cd6a687da4a44fe6f60871d9cda97d970b704c8e6993f221f7ace6a34b3",
   "apiVersion": "v1.12.0",
   "apiDeploymentChanged": false,
-  "unitTests": 170,
-  "localBrowserChecks": 262,
+  "unitTests": 188,
+  "localBrowserChecks": 16,
   "publicAnonymousChecks": 16,
   "browsers": [
     "Chromium",
     "WebKit"
   ],
   "widths": [
-    320,
     390,
-    768,
     844,
     1024,
     1280
   ],
   "publicRoutes": 8,
   "staticResponses": 44,
-  "verification": "Verified all 8 production routes after excluding Cloudflare JS detection. All 44 static responses matched byte for byte. The initial request for the Telegram reader chunk returned the previous HTML entry during cutover. A full retry and both browsers verified the new version.",
+  "verification": "The frontend rollout retained the API deployment. All eight public routes matched the release entry after excluding Cloudflare JS detection. All 44 static resources matched byte for byte. Chromium and WebKit checked the home, user, admin and Telegram entry pages. Isolated checks of the same build covered both sidebar placements, layout changes, compose navigation and the send icon.",
   "limits": [
-    "Public browser checks used 390 and 1280 px anonymous sessions on the production domain with third-party challenge scripts isolated. Local checks used simulated data.",
-    "No real login, email operations, admin writes, third-party authorization or physical iOS trial.",
-    "workers.dev is outside the production route checks."
+    "Public browser checks used 390 and 1280 px anonymous sessions with external scripts isolated. Local admin checks used synthetic responses and did not submit mail.",
+    "No real login, mail delivery, admin writes, third-party authorization or physical iOS trial.",
+    "The production checks cover the custom domain only."
   ]
 }
