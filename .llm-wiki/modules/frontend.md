@@ -1,6 +1,6 @@
 ---
 title: 前端组件
-updated: 2026-12-18
+updated: 2026-12-19
 sources:
   - frontend/src/design/components/SfIcon.vue
   - frontend/src/design/components/RefreshButton.vue
@@ -66,3 +66,7 @@ MailSelect 保留分组对象、过滤、多选标签和翻页滚动。MailPagin
 - SfIcon 通过 interfaceSymbols 从固定版本的 SF Symbols Regular 选取 38 对真实轮廓。项目只保存所用路径、原始 viewBox、导出名和逐项来源摘要，[来源说明](../../frontend/src/design/reference/svg/THIRD_PARTY_NOTICES.md)区分封装和图形本身的许可。无需加载外部图标字体。
 - 顶栏按实际路由和菜单展开状态切换 Fill。主题等命令只在按下时切换。功能按钮内的 Fill 单独使用 Apple 蓝，文字和方向箭头继承原前景。刷新使用 RefreshButton，真实请求期间禁用并切换填充，尊重减少动态效果设置。
 - 保留品牌、OAuth 提供商、方向箭头、二级侧栏原分支线及第三方控件内部图形。不要给分支菜单追加图标列。功能 SVG 本身默认不参与键盘交互，按钮负责可读名称。
+
+## 长列表与窄屏尺寸更新
+
+`MailSelect.vue` 在多选模式按值索引首个选项，保留标签顺序、自定义值、对象匹配和禁用语义。`WorkspaceNav.vue` 展开前同步测量触发区，展开期间合并窗口和元素尺寸通知，在下一帧更新菜单宽度并重新容纳完整行。关闭或卸载时取消旧帧。

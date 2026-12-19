@@ -1,39 +1,34 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "release": "v1.15.0",
   "upstream": "7145d48eecbba2d54dbff9f2eec1065ca381c93a",
-  "source": "b3552e4203f4d18faa58fd4d67cecbb7a6451449",
-  "workerVersion": "b71335db-d259-4561-8baf-5bb5299a2c2c",
+  "source": "00fecbcd3e22893bbbfa98797eb3eeefb97dac4e",
+  "workerVersion": "2c072875-8eab-409a-bf9f-d47d2cecce2c",
   "distributionPercent": 100,
   "rollback": [
+    "b71335db-d259-4561-8baf-5bb5299a2c2c",
     "9a365189-5f48-49cd-9fa0-f0cdecb08d62",
-    "d39a0823-5858-4f5f-909c-f07605fcae5a",
-    "11b8ce1d-83b6-4355-8740-0ed1fd0b02b6"
+    "d39a0823-5858-4f5f-909c-f07605fcae5a"
   ],
   "staticFiles": 45,
-  "manifestSHA256": "dfda95e54c15c775219edbe338ad842b316b65b01e24b0c290ad8fe2eeae4ea3",
-  "entrySHA256": "d58c2cd6a687da4a44fe6f60871d9cda97d970b704c8e6993f221f7ace6a34b3",
+  "manifestSHA256": "09c3b70f892ae46ed4d139a7e33b00d7a2673abd69b223af3040c27bcfc6e546",
+  "entrySHA256": "2c12e3159b2788324f02bdfd560173eb7377976b3a55c0e1ed72d1b335bee692",
   "apiVersion": "v1.12.0",
   "apiDeploymentChanged": false,
-  "unitTests": 188,
-  "localBrowserChecks": 16,
-  "publicAnonymousChecks": 16,
+  "unitTests": 190,
+  "publicAnonymousChecks": 6,
   "browsers": [
     "Chromium",
     "WebKit"
   ],
   "widths": [
     390,
-    844,
-    1024,
     1280
   ],
   "publicRoutes": 8,
   "staticResponses": 44,
-  "verification": "The frontend rollout retained the API deployment. All eight public routes matched the release entry after excluding Cloudflare JS detection. All 44 static resources matched byte for byte. Chromium and WebKit checked the home, user, admin and Telegram entry pages. Isolated checks of the same build covered both sidebar placements, layout changes, compose navigation and the send icon.",
+  "verification": "Eight public routes and 44 asset responses matched the release. The API deployment was unchanged.",
   "limits": [
-    "Public browser checks used 390 and 1280 px anonymous sessions with external scripts isolated. Local admin checks used synthetic responses and did not submit mail.",
-    "No real login, mail delivery, admin writes, third-party authorization or physical iOS trial.",
-    "The production checks cover the custom domain only."
+    "No production login, mail delivery, authenticated writes or physical device tests."
   ]
 }
