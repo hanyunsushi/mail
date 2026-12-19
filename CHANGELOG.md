@@ -23,6 +23,7 @@
 
 ### Bug Fixes
 
+- fix: |Kreeper Mail| Reuse option lookups in long multi-select lists while preserving selection order and labels. Coalesce sidebar resizing in WebKit.
 - fix: |Kreeper Mail| Use the Kreeper SF Symbols set for navigation, mail and admin actions. Switch to filled variants on selection and expansion, and show refresh activity while a request is pending.
 - fix: |Kreeper Mail| Keep the mobile menu from shifting content, align sidebar markers and restore the selected section on reload. Keep rows and page numbers together on errors, restore previews after filtering and recover from an empty last page. Fix message times in WebKit.
 - fix: |Kreeper Mail| Replace stretched vertical tabs with a scrollable section tree. Keep navigation, selected messages and keyboard focus in sync. Fix compact forms and confirm manual cleanup before submitting.

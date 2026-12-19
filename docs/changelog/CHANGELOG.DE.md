@@ -23,6 +23,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |Kreeper Mail| Die Suche in langen Mehrfachauswahllisten ist effizienter. Beschriftungen und Auswahlreihenfolge bleiben erhalten. Größenänderungen der Seitenleiste in WebKit werden gebündelt.
 - fix: |Kreeper Mail| SF Symbols für Navigation, E-Mail und Verwaltung eingeführt. Ausgewählte und aufgeklappte Elemente verwenden gefüllte Symbole. Die Aktualisierungsanzeige folgt dem Anfragestatus.
 - fix: |Kreeper Mail| Das mobile Menü verschiebt den Inhalt nicht mehr. Die Markierung und der gewählte Bereich bleiben auch nach dem Neuladen korrekt. Seitenwechsel bei Fehlern, Vorschau nach dem Filtern, leere letzte Seiten und Zeitangaben in WebKit korrigiert.
 - fix: |Kreeper Mail| Die vertikale Navigation nutzt einen separat scrollbaren Menübaum. Die gewählte Nachricht bleibt sichtbar. Schmale Formulare und die Bestätigung vor der manuellen Bereinigung wurden verbessert.

@@ -67,6 +67,22 @@ describe('mail selector', () => {
     expect(value.value).toEqual(saved)
     expect(document.querySelector('[role=listbox]')).toBeNull()
   })
+  it('indexes long multi-selects without losing duplicate precedence, zero or missing tags', async () => {
+    const options = Array.from({ length: 500 }, (_, value) => ({ value, label: 'Item ' + value }))
+    options.push({ value: 0, label: 'duplicate' })
+    const { input, value } = mount({ multiple: true, filterable: true, options }, [499, 0, 'tag'])
+    const chips = () => [...document.querySelectorAll('.mail-chip')].map(el => el.textContent.trim())
+    expect(chips()).toEqual(['Item 499 ×', 'Item 0 ×', 'tag ×'])
+    input.value = 'ITEM 499'
+    input.dispatchEvent(new Event('input'))
+    await nextTick()
+    const option = document.querySelector('[role=option]')
+    expect(option.getAttribute('aria-selected')).toBe('true')
+    option.click()
+    await nextTick()
+    expect(value.value).toEqual([0, 'tag'])
+    expect(chips()).toEqual(['Item 0 ×', 'tag ×'])
+  })
   it('supports multiple tags, input filtering, keyboard deletion and escape', async () => {
     const { input, key, value } = mount({ multiple: true, tag: true, filterable: true }, ['one'])
     input.value = 'two'

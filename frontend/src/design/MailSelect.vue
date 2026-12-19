@@ -31,12 +31,30 @@ const editable = computed(() => props.filterable || props.tag)
 const all = computed(() => props.options.flatMap(o =>
   o.children ? o.children.map(child => ({ ...child, group: o.label })) : [o]))
 const values = computed(() => props.multiple ? (props.value || []) : props.value == null ? [] : [props.value])
-const chosen = computed(() => values.value.map(value => all.value.find(o => o.value === value)
-  || { value, label: typeof value === 'object' ? '' : String(value) }))
+// 选择下拉菜单：多选沿用输入顺序，重名值仍取第一项，单选不预建整表索引。
+const byValue = computed(() => {
+  const index = new Map()
+  for (const option of all.value) {
+    if (!index.has(option.value)) index.set(option.value, option)
+  }
+  return index
+})
+const selectedValues = computed(() => new Set(values.value))
+function isSelected(value) {
+  return typeof value === 'object' ? values.value.includes(value) : selectedValues.value.has(value)
+}
+const chosen = computed(() => values.value.map(value => {
+  const match = props.multiple && !Number.isNaN(value)
+    ? byValue.value.get(value)
+    : all.value.find(o => o.value === value)
+  return match || { value, label: typeof value === 'object' ? '' : String(value) }
+}))
 const Label = ({ option }) => props.renderLabel ? props.renderLabel(option) : option.label
 const rows = computed(() => {
   const term = search.value.trim()
-  const list = all.value.filter(o => String(o.label).toLowerCase().includes(term.toLowerCase()))
+  if (!term) return all.value
+  const query = term.toLowerCase()
+  const list = all.value.filter(o => String(o.label).toLowerCase().includes(query))
   if (props.tag && term && !list.some(o => o.value === term)) list.unshift({ value: term, label: term })
   return list
 })
@@ -67,7 +85,7 @@ function toggle() {
 function show(back = false) {
   if (props.disabled || open.value) return
   open.value = true
-  const selected = enabled.value.find(i => values.value.includes(rows.value[i].value))
+  const selected = enabled.value.find(i => isSelected(rows.value[i].value))
   focusOption(selected ?? enabled.value.at(back ? -1 : 0))
 }
 function remove(value) {
@@ -78,7 +96,7 @@ function remove(value) {
 function choose(option) {
   if (!option || option.disabled || props.disabled) return
   if (props.multiple) {
-    if (values.value.includes(option.value)) remove(option.value)
+    if (isSelected(option.value)) remove(option.value)
     else emit('update:value', [...values.value, option.value])
     search.value = ''
   } else {
@@ -147,7 +165,7 @@ watch(rows, () => { if (open.value && !enabled.value.includes(active.value)) foc
       <template v-for="(option, i) in rows" :key="i">
         <div v-if="option.group && option.group !== rows[i - 1]?.group" class="mail-group">{{ option.group }}</div>
         <div :id="id + '-' + i" class="mail-option" role="option" data-testid="selector-option"
-          :aria-selected="values.includes(option.value)" :aria-disabled="!!option.disabled"
+          :aria-selected="isSelected(option.value)" :aria-disabled="!!option.disabled"
           :data-active="i === active || undefined" @mousemove="!option.disabled && (active = i)" @click="choose(option)">
           <Label :option="option" />
         </div>

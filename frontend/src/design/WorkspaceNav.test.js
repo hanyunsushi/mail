@@ -113,6 +113,37 @@ describe('Mail workspace sidebar', () => {
     expect(row('mails/list').tabIndex).toBe(0)
   })
 
+  it('coalesces compact panel resizes and cancels pending work on close', async () => {
+    const pending = new Map()
+    let id = 0
+    vi.stubGlobal('requestAnimationFrame', callback => {
+      pending.set(++id, callback)
+      return id
+    })
+    vi.stubGlobal('cancelAnimationFrame', id => pending.delete(id))
+    const { key } = mount('left', true)
+    const button = document.querySelector('.section-toggle')
+    let width = 360
+    button.getBoundingClientRect = () => ({ width, height: 44, top: 0, bottom: 44, left: 0, right: width })
+    button.click()
+    await nextTick()
+    const panel = document.querySelector('.section-popover')
+    expect(panel.style.width).toBe('360px')
+    width = 343.5
+    window.dispatchEvent(new Event('resize'))
+    window.dispatchEvent(new Event('resize'))
+    expect(panel.style.width).toBe('360px')
+    expect(pending.size).toBe(1)
+    const [frame, resize] = [...pending][0]
+    pending.delete(frame)
+    resize()
+    await nextTick()
+    expect(panel.style.width).toBe('343.5px')
+    window.dispatchEvent(new Event('resize'))
+    await key(button, 'Escape')
+    expect(pending.size).toBe(0)
+  })
+
   it('closes a compact menu after selection or Escape and restores focus', async () => {
     const { row, key, selected } = mount('right', true)
     const button = document.querySelector('[data-testid=section-toggle]')

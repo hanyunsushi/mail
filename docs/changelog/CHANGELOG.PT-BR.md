@@ -23,6 +23,7 @@
 
 ### Correções de erros
 
+- fix: |Kreeper Mail| Otimiza a busca em listas de seleção múltipla mantendo os rótulos e a ordem. Agrupa as atualizações de tamanho da barra lateral no WebKit.
 - fix: |Kreeper Mail| Usa SF Symbols na navegação, no correio e na administração. Itens selecionados ou expandidos usam ícones preenchidos. O indicador de atualização acompanha o estado da solicitação.
 - fix: |Kreeper Mail| O menu móvel não desloca mais o conteúdo. Corrige o indicador lateral e a seção ativa ao recarregar, a paginação em caso de erro, a prévia ao limpar filtros, a última página vazia e a hora no WebKit.
 - fix: |Kreeper Mail| A barra lateral usa uma árvore de navegação com rolagem própria. A mensagem selecionada permanece visível. Os formulários foram ajustados para telas estreitas e a limpeza manual exige confirmação.

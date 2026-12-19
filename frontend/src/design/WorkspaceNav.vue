@@ -17,7 +17,8 @@ const menuId = useId()
 const toggleButton = ref(null)
 // Measure the trigger before mounting the menu. The SVG marker uses the
 // heading's initial offset, including any lines wrapped at first layout.
-const { width: menuWidth } = useElementSize(toggleButton, undefined, { box: 'border-box' })
+const { width: triggerWidth } = useElementSize(toggleButton, undefined, { box: 'border-box' })
+const menuWidth = ref(0)
 const panel = ref(null)
 const rail = ref(null)
 const layout = ref(null)
@@ -87,7 +88,26 @@ function fitMenu() {
   revealActive()
 }
 usePanel(toggleButton, panel, () => { expanded.value = false }, () => true, fitMenu)
-useEventListener(window, 'resize', () => { if (expanded.value) nextTick(fitMenu) })
+// 二级侧边栏：WebKit 在同轮尺寸回调里修改浮层宽度会再次触发观察器。
+// 窗口与触发器同时变化时只排一次，关闭或卸载后取消。
+let resizeFrame = 0
+function scheduleMenuFit() {
+  if (!expanded.value || resizeFrame) return
+  resizeFrame = requestAnimationFrame(() => {
+    resizeFrame = 0
+    if (!expanded.value) return
+    menuWidth.value = toggleButton.value?.getBoundingClientRect().width ?? 0
+    nextTick(fitMenu)
+  })
+}
+watch(triggerWidth, scheduleMenuFit)
+useEventListener(window, 'resize', scheduleMenuFit)
+watch(expanded, (open, _, cleanup) => {
+  if (open) cleanup(() => {
+    if (resizeFrame) cancelAnimationFrame(resizeFrame)
+    resizeFrame = 0
+  })
+}, { flush: 'sync' })
 // WebKit pointer clicks can leave focus on the document rather than a button.
 useEventListener(document, 'keydown', event => {
   if (expanded.value && event.key === 'Escape' && !event.defaultPrevented) {
@@ -120,6 +140,7 @@ function close() {
 }
 function toggleMenu() {
   toggleButton.value?.focus({ preventScroll: true })
+  if (!expanded.value) menuWidth.value = toggleButton.value?.getBoundingClientRect().width ?? 0
   expanded.value = !expanded.value
 }
 function select(value) {
